@@ -242,14 +242,22 @@ describe('the CV Studio workflow', () => {
       }
     );
 
-    assert.equal(res.status, 200, `the export was refused: ${await res.text()}`);
+    // The body is read once, here. An assertion message that read it would
+    // leave nothing for the checks that follow — a Response can only be
+    // consumed a single time.
+    const buffer = Buffer.from(await res.arrayBuffer());
+
+    assert.equal(
+      res.status,
+      200,
+      `the export was refused: ${buffer.toString('utf8').slice(0, 300)}`
+    );
     assert.match(
       res.headers.get('content-type') ?? '',
       /wordprocessingml/,
       'the file is a Word document'
     );
 
-    const buffer = Buffer.from(await res.arrayBuffer());
     assert.equal(buffer.subarray(0, 2).toString('latin1'), 'PK', 'the file is a Word ZIP');
 
     const xml = new TextDecoder().decode(unzipSync(new Uint8Array(buffer))['word/document.xml']);

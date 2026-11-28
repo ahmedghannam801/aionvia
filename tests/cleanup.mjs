@@ -206,7 +206,17 @@ export async function deleteTestIdentity(admin, userId) {
     throw new Error('Refusing test cleanup without an exact user id.');
   }
   const { data, error: lookupError } = await admin.auth.admin.getUserById(userId);
-  if (lookupError || !data?.user?.email?.startsWith(runEmailPrefix())) {
+
+  // An identity that no longer exists is not an identity belonging to somebody
+  // else — it is one this run has already removed. A test that deletes its own
+  // account (to prove the cascade works) hands the cleanup an id that is gone.
+  //
+  // The guard below exists to protect identities that are NOT ours, so a
+  // missing identity is not something to protect: the sweep continues, by id,
+  // and removes whatever the identity still owns. A lookup that failed for any
+  // other reason is still a refusal.
+  const alreadyRemoved = Boolean(lookupError) && /not found/i.test(lookupError?.message ?? '');
+  if (!alreadyRemoved && (lookupError || !data?.user?.email?.startsWith(runEmailPrefix()))) {
     throw new Error(`Refusing to clean identity outside this test run: ${userId}`);
   }
 
