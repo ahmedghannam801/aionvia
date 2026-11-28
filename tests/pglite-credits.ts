@@ -30,14 +30,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  * Neither of them touches the credit system, and both are known facts about
  * the repository rather than accidents of the harness:
  *
- *   * `20261116000001_daily_credit_allowance_three.sql` does not parse. It
- *     closes a loop with `END LOOP` where the block it opens is an `END IF`,
- *     which is a syntax error. The file was superseded by
- *     `20261117000001_daily_token_claim.sql`, which rewrites every function
- *     it had written, so the production database — which took the later file
- *     — never carries the broken body. A database rebuilt from this folder
- *     alone would have failed on it. The credit functions under test come
- *     from the later file and from the migration this work adds.
+ *   * `20261116000001_daily_credit_allowance_three.sql` is superseded. It
+ *     used to close a block with `END LOOP` where the block it opened was an
+ *     `END IF`, which was a syntax error; that is fixed, so the file applies
+ *     and the migration chain runs from a clean checkout. It is still skipped
+ *     here because `20261117000001_daily_token_claim.sql` rewrites every
+ *     function it had written, so applying it would only write bodies that
+ *     are replaced a moment later. The credit functions under test come from
+ *     the later file and from the migration this work adds.
  *
  *   * `20261118000002_semantic_matching_and_approval_gate.sql` needs the
  *     `vector` extension, which PGlite does not ship. It is about the
