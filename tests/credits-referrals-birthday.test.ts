@@ -415,7 +415,7 @@ test.describe('the daily credit allowance', () => {
     }
   });
 
-  test('the claim endpoint pays the allowance out once, and only once', async () => {
+  test('the claim endpoint is retired, and it grants nothing', async () => {
     await clearCredits(user.id);
 
     // The balance before the claim. Reading it must not grant anything: the
@@ -423,66 +423,62 @@ test.describe('the daily credit allowance', () => {
     //
     // The read may grant the one-time trial allowance to an account that has
     // never had one, so the balance it reports is a starting point rather
-    // than a fixed number, and the assertions below are about the DIFFERENCE
-    // the claim makes.
-    const beforeRead = await api('GET', '/api/credits/balance', { token: user.token });
-    assert.equal(beforeRead.status, 200, beforeRead.body?.error);
+    // than a fixed number. It is read twice so that the trial grant has
+    // landed before the starting point is taken.
+    const firstRead = await api('GET', '/api/credits/balance', { token: user.token });
+    assert.equal(firstRead.status, 200, firstRead.body?.error);
     assert.equal(
-      (beforeRead.body?.daily as { claimedToday?: boolean } | undefined)?.claimedToday,
+      (firstRead.body?.daily as { claimedToday?: boolean } | undefined)?.claimedToday,
       false,
       'the balance read must not claim the reward'
     );
     assert.equal(
-      (beforeRead.body?.daily as { remaining?: number } | undefined)?.remaining,
+      (firstRead.body?.daily as { remaining?: number } | undefined)?.remaining,
       0,
       'the balance read must not grant the reward'
     );
+
+    const beforeRead = await api('GET', '/api/credits/balance', { token: user.token });
+    assert.equal(beforeRead.status, 200, beforeRead.body?.error);
     const beforeBalance = beforeRead.body?.balance as number;
 
-    // The claim.
+    // The claim. The platform is free, so there is nothing to claim and
+    // nothing to pay out: the route says so instead of pretending to sell an
+    // allowance.
     const claimed = await api('POST', '/api/credits/daily/claim', { token: user.token });
-    assert.equal(claimed.status, 200, claimed.body?.error);
-    assert.equal(claimed.body?.success, true, 'the claim succeeded');
-    assert.equal(
-      claimed.body?.granted,
-      DAILY_CREDIT_ALLOWANCE,
-      'the claim granted the full allowance'
-    );
-    assert.equal(
-      (claimed.body?.daily as { claimedToday?: boolean } | undefined)?.claimedToday,
-      true,
-      'the account has claimed today'
-    );
+    assert.equal(claimed.status, 410, claimed.body?.error);
+    assert.equal(claimed.body?.code, 'PLATFORM_IS_FREE', 'the route says why');
 
-    // The balance went up by exactly the allowance.
+    // And it granted nothing: no balance, no bucket, no ledger row.
     const afterRead = await api('GET', '/api/credits/balance', { token: user.token });
     assert.equal(afterRead.status, 200, afterRead.body?.error);
     assert.equal(
       afterRead.body?.balance,
-      beforeBalance + DAILY_CREDIT_ALLOWANCE,
-      'the balance grew by exactly the allowance'
+      beforeBalance,
+      'a retired claim must not change the balance'
     );
-
-    // A second claim on the same day pays nothing. A double press, a retried
-    // request or two tabs open at once must not pay twice.
-    const again = await api('POST', '/api/credits/daily/claim', { token: user.token });
-    assert.equal(again.status, 200, again.body?.error);
-    assert.equal(again.body?.granted, 0, 'the second claim paid nothing');
     assert.equal(
-      again.body?.balance,
-      afterRead.body?.balance,
-      'the balance did not change'
+      (afterRead.body?.daily as { remaining?: number } | undefined)?.remaining,
+      0,
+      'a retired claim must not grant the allowance'
     );
 
-    // And the ledger says so: one grant of the allowance, and nothing else.
+    const { data: buckets } = await admin
+      .from('daily_credit_grants')
+      .select('id')
+      .eq('profile_id', user.id);
+    assert.equal((buckets ?? []).length, 0, 'a retired claim must not create a bucket');
+
     const { data: ledger } = await admin
       .from('ai_credit_ledger')
       .select('amount, operation, source_type')
       .eq('profile_id', user.id)
       .eq('source_type', 'daily_allowance');
-    const grants = (ledger ?? []).filter((row) => row.operation === 'grant');
-    assert.equal(grants.length, 1, 'the allowance was granted exactly once');
-    assert.equal(grants[0]?.amount, DAILY_CREDIT_ALLOWANCE, 'the grant is the allowance');
+    assert.equal(
+      (ledger ?? []).length,
+      0,
+      'a retired claim must not write to the ledger'
+    );
   });
 
   test('the claim endpoint needs a session', async () => {

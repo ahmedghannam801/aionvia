@@ -90,6 +90,16 @@ async function uploadCv(
   return { status: res.status, body };
 }
 
+/**
+ * The CV list, as the studio reads it.
+ *
+ * The route answers with `{ success, cvs }` — the same envelope the client
+ * unwraps in `src/lib/coreApi.ts` — so the list lives under `cvs`.
+ */
+function cvsOf(body: any): any[] {
+  return Array.isArray(body?.cvs) ? body.cvs : [];
+}
+
 /* -------------------------------------------------------------------------- */
 /* The journey                                                                 */
 /* -------------------------------------------------------------------------- */
@@ -110,7 +120,7 @@ describe('the CV Studio workflow', () => {
   test('step 1 — the account starts with a studio waiting for a CV', async () => {
     const res = await api('GET', '/api/cvs', { token });
     assert.equal(res.status, 200);
-    assert.ok(Array.isArray(res.body), 'the studio asks the API for a list of CVs');
+    assert.ok(Array.isArray(cvsOf(res.body)), 'the studio asks the API for a list of CVs');
   });
 
   test('step 2 — a PDF is uploaded and read', async () => {
@@ -151,15 +161,15 @@ describe('the CV Studio workflow', () => {
 
     const list = await api('GET', '/api/cvs', { token });
     assert.equal(list.status, 200);
-    assert.ok(list.body.length >= 1, 'the account holds a CV');
+    assert.ok(cvsOf(list.body).length >= 1, 'the account holds a CV');
 
-    const active = list.body.find((entry: any) => entry.isActive) ?? list.body[0];
+    const active = cvsOf(list.body).find((entry: any) => entry.isActive) ?? cvsOf(list.body)[0];
     assert.ok(active, 'one of the CVs is the active one');
   });
 
   test('step 5 — an edit is saved and comes back', async () => {
     const list = await api('GET', '/api/cvs', { token });
-    const cv = list.body.find((entry: any) => entry.isActive) ?? list.body[0];
+    const cv = cvsOf(list.body).find((entry: any) => entry.isActive) ?? cvsOf(list.body)[0];
 
     const edited = await api('PATCH', `/api/cvs/${cv.id}`, {
       token,
@@ -190,7 +200,7 @@ describe('the CV Studio workflow', () => {
 
   test('step 7 — the Word export holds the document as it is now', async () => {
     const list = await api('GET', '/api/cvs', { token });
-    const cv = list.body.find((entry: any) => entry.isActive) ?? list.body[0];
+    const cv = cvsOf(list.body).find((entry: any) => entry.isActive) ?? cvsOf(list.body)[0];
 
     const template = CV_TEMPLATES.find((entry) => entry.id === FREE_CV_TEMPLATE_ID)!;
     const baseUrl =
@@ -253,7 +263,7 @@ describe('the CV Studio workflow', () => {
 
     const list = await api('GET', '/api/cvs', { token: fresh });
     assert.equal(list.status, 200);
-    assert.ok(list.body.length >= 1, 'the CV survived the refresh');
+    assert.ok(cvsOf(list.body).length >= 1, 'the CV survived the refresh');
 
     const catalogue = await api('GET', '/api/cv-templates', { token: fresh });
     assert.equal(catalogue.status, 200);
