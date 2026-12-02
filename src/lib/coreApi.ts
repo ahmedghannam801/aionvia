@@ -1,6 +1,7 @@
 // The shared client: the same Bearer header, JSON parsing and non-OK
 // handling every API module uses.
 import { apiRequest as request } from './apiClient';
+import { forgetIdempotencyKey, idempotencyKeyFor } from './idempotency';
 
 // Typed client for the B.3.7 core-domain endpoints.
 // Every call is authenticated with the current Supabase access token.
@@ -592,11 +593,29 @@ export async function postJobApplication(input: {
   notes?: string;
   salaryDiscussed?: string;
   interviewStageDetails?: string;
-}): Promise<JobApplicationDTO> {
+}, idempotencyKey?: string): Promise<JobApplicationDTO> {
+  // The key says which operation this is. A retry of the same attempt
+  // carries the same key, and the server answers it with the application
+  // that already exists instead of creating a second one.
+  //
+  // The key is kept while the attempt is in flight and while it has failed,
+  // so pressing "add" twice — or pressing it again after the answer was
+  // lost — is one application, not two. A successful attempt drops it: a
+  // second, deliberate application to the same company is a new operation.
+  const key = idempotencyKey ?? idempotencyKeyFor(input);
+
   const data = await request<{ success: boolean; application: JobApplicationDTO }>(
     '/api/job-applications',
-    { method: 'POST', body: JSON.stringify(input) }
+    {
+      method: 'POST',
+      body: JSON.stringify(input),
+      headers: { 'Idempotency-Key': key },
+    }
   );
+
+  // The application is there. Nothing is waiting to be retried.
+  forgetIdempotencyKey(input);
+
   return data.application;
 }
 
