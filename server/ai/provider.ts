@@ -5,12 +5,13 @@
  */
 
 import { GoogleGenAI } from '@google/genai/web';
-import { CircuitBreaker } from './circuitBreaker.ts';
+import { CircuitBreaker, type CircuitBreakerSnapshot } from './circuitBreaker.ts';
 import {
   getGeminiModel,
   isGeminiConfigured,
   isModelOverloaded,
 } from './geminiConfig.ts';
+import { isQuotaError } from './quota.ts';
 import {
   callOpenRouterChat,
   getOpenRouterModel,
@@ -61,16 +62,90 @@ const inFlightRequests = new Map<string, Promise<UnifiedAIResponse>>();
 
 // Per-isolate breakers prevent repeated calls to an unhealthy provider. The
 // secondary provider remains eligible for fallback while the primary is open.
+const PROVIDER_CIRCUIT_FAILURE_THRESHOLD = 3;
+const PROVIDER_CIRCUIT_RESET_TIMEOUT_MS = 30_000;
+
 const providerBreakers: Record<AIProviderName, CircuitBreaker> = {
-  gemini: new CircuitBreaker({ failureThreshold: 3, resetTimeoutMs: 30_000 }),
-  openrouter: new CircuitBreaker({ failureThreshold: 3, resetTimeoutMs: 30_000 }),
+  gemini: new CircuitBreaker({
+    failureThreshold: PROVIDER_CIRCUIT_FAILURE_THRESHOLD,
+    resetTimeoutMs: PROVIDER_CIRCUIT_RESET_TIMEOUT_MS,
+  }),
+  openrouter: new CircuitBreaker({
+    failureThreshold: PROVIDER_CIRCUIT_FAILURE_THRESHOLD,
+    resetTimeoutMs: PROVIDER_CIRCUIT_RESET_TIMEOUT_MS,
+  }),
 };
 
 export class AIProviderCircuitOpenError extends Error {
+  readonly provider: AIProviderName;
+  readonly retryAfterMs: number;
+
   constructor(provider: AIProviderName, retryAfterMs: number) {
     super(`AI provider ${provider} circuit is open; retry in approximately ${Math.ceil(retryAfterMs / 1000)} seconds.`);
     this.name = 'AIProviderCircuitOpenError';
+    this.provider = provider;
+    this.retryAfterMs = retryAfterMs;
   }
+}
+
+/**
+ * The state of every provider's circuit breaker, for monitoring.
+ *
+ * The breaker is per-isolate, so this is the view of THIS instance. It is
+ * still the answer to the question an operator asks first when the assistant
+ * is slow or failing: "is a provider being held back right now, and why".
+ */
+export function getAiProviderCircuitState(): Record<AIProviderName, CircuitBreakerSnapshot> {
+  return {
+    gemini: providerBreakers.gemini.getSnapshot(),
+    openrouter: providerBreakers.openrouter.getSnapshot(),
+  };
+}
+
+/**
+ * Returns every breaker to its initial state.
+ *
+ * The breakers are module-level singletons, so a test that opens one would
+ * otherwise decide what the next test sees. Nothing in the application calls
+ * this; it exists so a test can state its own starting point.
+ */
+export function resetAiProviderCircuits(): void {
+  providerBreakers.gemini = new CircuitBreaker({
+    failureThreshold: PROVIDER_CIRCUIT_FAILURE_THRESHOLD,
+    resetTimeoutMs: PROVIDER_CIRCUIT_RESET_TIMEOUT_MS,
+  });
+  providerBreakers.openrouter = new CircuitBreaker({
+    failureThreshold: PROVIDER_CIRCUIT_FAILURE_THRESHOLD,
+    resetTimeoutMs: PROVIDER_CIRCUIT_RESET_TIMEOUT_MS,
+  });
+}
+
+/**
+ * Whether a provider failure says something about the PROVIDER.
+ *
+ * This distinction decides whether the circuit breaker counts the failure, so
+ * it is the difference between one caller's bad request taking the assistant
+ * down for everybody and the breaker doing its job.
+ *
+ *   * A quota error is the provider refusing on policy, not an outage. The
+ *     daily allowance is the mechanism for that, and the breaker must not turn
+ *     "come back tomorrow" into "try again in a moment". It is neutral.
+ *   * A rejection caused by the request itself (a malformed prompt, an
+ *     empty body) proves the provider is alive. It is neutral too.
+ *   * An overload, a timeout, a dropped connection or a 5xx is the provider
+ *     failing to serve. Only these count.
+ */
+export function isProviderAvailabilityFailure(
+  provider: AIProviderName,
+  error: unknown
+): boolean {
+  if (isQuotaError(error)) return false;
+
+  if (provider === 'gemini') {
+    return isModelOverloaded(error);
+  }
+
+  return normalizeOpenRouterError(error).retryable;
 }
 
 /**
@@ -331,7 +406,14 @@ async function executeProviderWithRetry(
       }
     }
   } catch (error) {
-    breaker.recordFailure();
+    // Only an availability failure moves the breaker. A rejection caused by
+    // the request, or a quota refusal, leaves the circuit where it is: one
+    // caller's malformed input must not open the circuit for everybody.
+    if (isProviderAvailabilityFailure(provider, error)) {
+      breaker.recordFailure();
+    } else {
+      breaker.recordNeutral();
+    }
     throw error;
   }
 }

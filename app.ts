@@ -74,7 +74,12 @@ import {
 } from './server/credits/middleware.ts';
 import { boundedList } from './server/ai/boundedList.ts';
 import { generateCoverLetter } from './server/cv/coverLetter.ts';
-import { universalAi, isAnyAiConfigured, getDefaultProvider } from './server/ai/provider.ts';
+import {
+  universalAi,
+  isAnyAiConfigured,
+  getDefaultProvider,
+  AIProviderCircuitOpenError,
+} from './server/ai/provider.ts';
 
 // Express request augmentation.
 //
@@ -1601,6 +1606,28 @@ function respondAiFailure(
   refundBudget = true
 ): Response {
   console.error('AI request unavailable:', error);
+
+  // A provider whose circuit is open was never called. The caller gets a
+  // 503 that says when to come back, and the daily allowance gets its unit
+  // back, because no provider request was made and therefore nothing was
+  // spent.
+  //
+  // The name is checked as well as the type: the unified provider wraps a
+  // failure in a plain Error when both providers fail, and a wrapped error
+  // must still be recognised.
+  if (error instanceof AIProviderCircuitOpenError || (error as { name?: string })?.name === 'AIProviderCircuitOpenError') {
+    if (refundBudget) refundDailyAiBudget(userId);
+    const circuitError = error as AIProviderCircuitOpenError;
+    const retryAfterSeconds = Math.max(1, Math.ceil((circuitError.retryAfterMs ?? 0) / 1000));
+    res.setHeader('Retry-After', String(retryAfterSeconds));
+    return res.status(503).json({
+      error: message,
+      code: 'ai_circuit_open',
+      provider: circuitError.provider,
+      retryAfterSeconds,
+    });
+  }
+
   if (isQuotaError(error)) {
     // Only give the unit back when the route actually took one. A route that
     // does not use the daily allowance must not refund somebody else's call.
