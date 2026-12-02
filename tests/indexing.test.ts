@@ -13,8 +13,14 @@
 
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { createCreditDatabase, type CreditDatabase } from './pglite-credits.ts';
+
+/** The repository root, resolved from this file. */
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 interface ForeignKey {
   tableName: string;
@@ -135,6 +141,7 @@ describe('every foreign key has an index behind it', () => {
 
     for (const name of [
       'idx_ai_messages_profile_id',
+      'idx_stripe_disputes_profile_id',
       'idx_subscriptions_plan_id',
       'idx_subscriptions_latest_payment_id',
       'idx_payment_requests_plan_id',
@@ -142,6 +149,7 @@ describe('every foreign key has an index behind it', () => {
       'idx_email_events_email_queue_id',
       'idx_course_skills_skill_id',
       'idx_roadmap_tasks_skill_id',
+      'idx_roadmap_tasks_evidence_id',
       'idx_cv_measurements_cv_version_id',
       'idx_subscription_events_payment_request_id',
       'idx_referral_relations_reward_ledger_id',
@@ -272,6 +280,89 @@ describe('the indexes do not fight each other', () => {
       assert.ok(
         name.startsWith(`idx_${table}_`),
         `${name} must be named after its table and its columns`
+      );
+    }
+  });
+});
+
+describe('the tables the migrations do not reproduce are covered too', () => {
+  // The production schema holds three tables that were created outside this
+  // repository, and each of them carries a foreign key with no index behind
+  // it. The migration that fixes them is guarded, because a database built
+  // from this folder alone does not have those tables.
+  //
+  // The guard is the thing under test: it must skip the statement when the
+  // table is absent, and create the index when the table is there.
+
+  const migrationFile = path.join(
+    ROOT,
+    'supabase',
+    'migrations',
+    '20261205000003_production_only_foreign_key_indexes.sql'
+  );
+
+  const guarded = [
+    { table: 'user_experience_certificates', index: 'idx_user_experience_certificates_experience_id' },
+    { table: 'user_experience_progress', index: 'idx_user_experience_progress_experience_id' },
+    { table: 'volunteer_opportunity_saves', index: 'idx_volunteer_opportunity_saves_opportunity_id' },
+  ];
+
+  test('the migration names all three tables and all three indexes', () => {
+    const sql = readFileSync(migrationFile, 'utf8');
+    for (const entry of guarded) {
+      assert.ok(
+        sql.includes(entry.table),
+        `${entry.table} must be named in the migration`
+      );
+      assert.ok(sql.includes(entry.index), `${entry.index} must be created`);
+    }
+  });
+
+  test('the index is created when the table is there', async () => {
+    await database.exec(
+      `CREATE TABLE IF NOT EXISTS public.user_experience_certificates (
+         id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+         experience_id uuid
+       );
+       CREATE TABLE IF NOT EXISTS public.user_experience_progress (
+         id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+         experience_id uuid
+       );
+       CREATE TABLE IF NOT EXISTS public.volunteer_opportunity_saves (
+         id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+         opportunity_id uuid
+       );`
+    );
+
+    // The migration is applied again, now that the tables are there. Every
+    // statement is guarded, so applying it twice is safe.
+    await database.exec(readFileSync(migrationFile, 'utf8'));
+
+    const rows = await database.query<{ index_name: string }>(
+      `SELECT indexname AS index_name
+         FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexname = ANY($1)`,
+      [guarded.map((entry) => entry.index)]
+    );
+
+    const present = new Set(rows.map((row) => row.index_name));
+    for (const entry of guarded) {
+      assert.ok(present.has(entry.index), `${entry.index} must exist`);
+    }
+  });
+
+  test('the statement is skipped when the table is not there', async () => {
+    // The guard is what makes the migration safe on a fresh database: a plain
+    // CREATE INDEX on a table that does not exist fails, and the whole
+    // migration would be rejected with it.
+    const sql = readFileSync(migrationFile, 'utf8');
+    const guardedBlocks = sql.match(/DO \$\$[\s\S]*?END \$\$;/g) ?? [];
+    assert.ok(guardedBlocks.length > 0, 'the migration must guard its statements');
+    for (const block of guardedBlocks) {
+      assert.ok(
+        block.includes('information_schema.tables'),
+        'every guarded block must check whether its table is there'
       );
     }
   });
