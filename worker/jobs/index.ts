@@ -41,6 +41,7 @@ import { runSubscriptionMaintenanceSweeps } from '../../server/jobs/maintenance.
 import { runOpportunitySyncIfDue } from '../../server/jobs/tasks/syncOpportunities.ts';
 import { processDueAnnouncements } from '../../server/db/admin.ts';
 import { processEmailQueue } from '../../server/email/queue.ts';
+import { pruneRateLimitCounters } from '../../server/rateLimit/store.ts';
 import { enqueueDueDigests } from '../../server/email/digest.ts';
 
 interface QueueBinding {
@@ -343,6 +344,21 @@ export default {
     } catch (error) {
       sweep.emailsSent = 0;
       console.error('The email queue sweep failed:', error);
+    }
+
+    // The counters that make the application's limits global.
+    //
+    // A counter whose window has ended says nothing, so it is deleted. The
+    // table then holds the counters of the last hour and no more — which also
+    // means the table never holds a record of who called from where for
+    // longer than that.
+    try {
+      const pruned = await pruneRateLimitCounters();
+      if (typeof pruned === 'number') {
+        sweep.rateLimitCountersPruned = pruned;
+      }
+    } catch (error) {
+      console.error('The rate-limit counter sweep failed:', error);
     }
 
     // The digests decide for themselves whether they are due. One idempotency

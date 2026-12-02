@@ -410,7 +410,7 @@ export function registerBackgroundJobRoutes(app: Express): void {
 
       // The allowance is spent here, where the request enters the system.
       if (spec.aiUnits > 0 && process.env.GEMINI_API_KEY) {
-        const budget = consumeDailyAiBudget(profileId, { count: spec.aiUnits });
+        const budget = await consumeDailyAiBudget(profileId, { count: spec.aiUnits });
         if (!budget.allowed) {
           res.setHeader('Retry-After', String(budget.retryAfterSeconds));
           return res.status(429).json({
@@ -537,7 +537,7 @@ export function registerBackgroundJobRoutes(app: Express): void {
 
       const spec = KIND_SPECS[job.kind];
       if (spec.aiUnits > 0 && process.env.GEMINI_API_KEY) {
-        const budget = consumeDailyAiBudget(profileId, { count: spec.aiUnits });
+        const budget = await consumeDailyAiBudget(profileId, { count: spec.aiUnits });
         if (!budget.allowed) {
           res.setHeader('Retry-After', String(budget.retryAfterSeconds));
           return res.status(429).json({

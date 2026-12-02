@@ -80,6 +80,8 @@ import {
   getDefaultProvider,
   AIProviderCircuitOpenError,
 } from './server/ai/provider.ts';
+import { rateLimit } from './server/rateLimit/middleware.ts';
+import { RATE_LIMITS } from './server/rateLimit/rules.ts';
 
 // Express request augmentation.
 //
@@ -687,6 +689,48 @@ app.use((req: Request, res: Response, next: () => void) => {
   }
   next();
 });
+
+/**
+ * The rate limits.
+ *
+ * They are counted in the database, so the same limit applies to every Worker
+ * isolate. The API runs as a Cloudflare Pages Function and every isolate has
+ * its own memory, so a counter kept in a JavaScript `Map` would be a counter
+ * per isolate: the effective limit would be the configured limit multiplied
+ * by the number of isolates serving traffic.
+ *
+ * The limiter is keyed on the VERIFIED user id (never a client-supplied
+ * value), so one user cannot exhaust another's budget by spoofing a header.
+ *
+ * The rules themselves live in `server/rateLimit/rules.ts`, so the whole
+ * surface is readable in one place.
+ */
+const aiRateLimit = rateLimit(RATE_LIMITS.ai);
+
+/**
+ * The limit for the routes that are not authenticated.
+ *
+ * It is the only limit counted against an address, because it is the only one
+ * that protects the deployment from a caller that has no account.
+ */
+const publicApiRateLimit = rateLimit(RATE_LIMITS.publicApi);
+
+/**
+ * The limit for the administration routes.
+ */
+const adminRateLimit = rateLimit(RATE_LIMITS.admin);
+
+// The administration surface is limited as a group.
+//
+// The limit is counted against the verified administrator, so it follows the
+// session rather than the address: a stolen session cannot escape it by
+// moving. `requireAuth` runs first so that the verified user id is
+// available; the routes themselves check the role afterwards, exactly as
+// before.
+//
+// The limit is generous enough for an administrator working normally and
+// tight enough that a taken-over session cannot walk the platform.
+app.use('/api/admin', requireAuth, adminRateLimit);
 
 // Background jobs (Cloudflare Queues).
 //
@@ -1464,73 +1508,6 @@ app.delete('/api/user-skills/:skillId', requireAuth, async (req: Request, res: R
 });
 
 /**
- * A small, in-process rate limiter for the AI routes.
- *
- * Those routes call Gemini with the application's key, so an authenticated
- * user could otherwise drive unbounded spend. The limiter is keyed on the
- * VERIFIED user id (never a client-supplied value), so one user cannot exhaust
- * another's budget by spoofing a header.
- *
- * It is deliberately dependency-free: the audit asked for a small, targeted
- * change rather than a new dependency or a new architecture.
- */
-interface RateBucket {
-  count: number;
-  resetAt: number;
-}
-
-const AI_RATE_LIMIT = 30;           // requests ...
-const AI_RATE_WINDOW_MS = 60_000;   // ... per minute
-const rateBuckets = new Map<string, RateBucket>();
-
-// Buckets are pruned lazily, at most once per window, on the next request that
-// uses a limiter. A module-level `setInterval` is not portable: the Workers
-// runtime rejects timers created in global scope ("Disallowed operation called
-// within global scope"), and it would also keep the Node process alive.
-let lastRateSweep = Date.now();
-
-function sweepRateBuckets(now: number): void {
-  if (now - lastRateSweep < AI_RATE_WINDOW_MS) return;
-  lastRateSweep = now;
-  for (const [key, bucket] of rateBuckets) {
-    if (bucket.resetAt <= now) rateBuckets.delete(key);
-  }
-}
-
-/**
- * Express middleware that limits a caller to a fixed number of requests per
- * window. Must run AFTER `requireAuth`, so the verified user id is available.
- */
-function rateLimit(limit: number, windowMs: number, namespace = 'global') {
-  return (req: Request, res: Response, next: () => void) => {
-    const key = `${namespace}:${req.authUser?.id ?? req.ip ?? 'anonymous'}`;
-    const now = Date.now();
-    sweepRateBuckets(now);
-    let bucket = rateBuckets.get(key);
-
-    if (!bucket || bucket.resetAt <= now) {
-      bucket = { count: 0, resetAt: now + windowMs };
-      rateBuckets.set(key, bucket);
-    }
-
-    bucket.count += 1;
-    if (bucket.count > limit) {
-      const retryAfterSeconds = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
-      res.setHeader('Retry-After', String(retryAfterSeconds));
-      return res.status(429).json({
-        error: 'Too many requests. Please slow down and try again shortly.',
-        code: 'rate_limit',
-        retryAfterSeconds,
-      });
-    }
-    next();
-  };
-}
-
-/** The limiter applied to the Gemini-backed routes. */
-const aiRateLimit = rateLimit(AI_RATE_LIMIT, AI_RATE_WINDOW_MS, 'ai');
-
-/**
  * Answers 503 when no model is configured on this server.
  *
  * This runs BEFORE the daily budget is touched: there is no model call to
@@ -1559,8 +1536,12 @@ function modelUnavailable(res: Response): Response {
  * two calls spends two units, so the allowance reflects the requests that
  * actually reach the provider.
  */
-function consumeAiBudget(res: Response, userId?: string | null, count = 1): Response | null {
-  const budget = consumeDailyAiBudget(userId, { count });
+async function consumeAiBudget(
+  res: Response,
+  userId?: string | null,
+  count = 1
+): Promise<Response | null> {
+  const budget = await consumeDailyAiBudget(userId, { count });
   if (budget.allowed) return null;
   res.setHeader('Retry-After', String(budget.retryAfterSeconds));
   return res.status(429).json({
@@ -1582,8 +1563,8 @@ function consumeAiBudget(res: Response, userId?: string | null, count = 1): Resp
  * `count` is how many units the route's model calls cost, so a route that
  * makes two calls spends two units.
  */
-function tryConsumeAiBudget(userId?: string | null, count = 1): boolean {
-  return consumeDailyAiBudget(userId, { count }).allowed;
+async function tryConsumeAiBudget(userId?: string | null, count = 1): Promise<boolean> {
+  return (await consumeDailyAiBudget(userId, { count })).allowed;
 }
 /**
  * Reports an AI failure honestly.
@@ -1597,14 +1578,14 @@ function tryConsumeAiBudget(userId?: string | null, count = 1): boolean {
  * provider refused to serve the request, so it must not count against the
  * application's allowance either.
  */
-function respondAiFailure(
+async function respondAiFailure(
   res: Response,
   error: unknown,
   message: string,
   userId?: string | null,
   /** False for a route that never consumed the daily budget. */
   refundBudget = true
-): Response {
+): Promise<Response> {
   console.error('AI request unavailable:', error);
 
   // A provider whose circuit is open was never called. The caller gets a
@@ -1616,7 +1597,7 @@ function respondAiFailure(
   // failure in a plain Error when both providers fail, and a wrapped error
   // must still be recognised.
   if (error instanceof AIProviderCircuitOpenError || (error as { name?: string })?.name === 'AIProviderCircuitOpenError') {
-    if (refundBudget) refundDailyAiBudget(userId);
+    if (refundBudget) await refundDailyAiBudget(userId);
     const circuitError = error as AIProviderCircuitOpenError;
     const retryAfterSeconds = Math.max(1, Math.ceil((circuitError.retryAfterMs ?? 0) / 1000));
     res.setHeader('Retry-After', String(retryAfterSeconds));
@@ -1631,7 +1612,7 @@ function respondAiFailure(
   if (isQuotaError(error)) {
     // Only give the unit back when the route actually took one. A route that
     // does not use the daily allowance must not refund somebody else's call.
-    if (refundBudget) refundDailyAiBudget(userId);
+    if (refundBudget) await refundDailyAiBudget(userId);
     const retryAfterSeconds = quotaRetryAfterSeconds(error);
     res.setHeader('Retry-After', String(retryAfterSeconds));
     return res.status(429).json({
@@ -1841,7 +1822,7 @@ app.post('/api/resumes/upload', requireAuth, aiRateLimit, upload.single('file'),
     // an invalid payload, the upload still succeeds but NO score is invented.
     // The version is stored with atsAnalysis = null and CV Studio offers a
     // real retry through /api/optimize-cv.
-    const atsBudget = tryConsumeAiBudget(req.authUser!.id);
+    const atsBudget = await tryConsumeAiBudget(req.authUser!.id);
     if (process.env.GEMINI_API_KEY && atsBudget) {
       const outcome = await runAtsAnalysis({
         parsedCv: parsedCV,
@@ -1852,7 +1833,7 @@ app.post('/api/resumes/upload', requireAuth, aiRateLimit, upload.single('file'),
       atsAnalysis = outcome.analysis;
       if (!atsAnalysis) {
         console.warn('ATS analysis unavailable:', outcome.reason);
-        if (isQuotaError(outcome.error)) refundDailyAiBudget(req.authUser!.id);
+        if (isQuotaError(outcome.error)) await refundDailyAiBudget(req.authUser!.id);
       }
     }
 
@@ -2178,7 +2159,7 @@ app.post('/api/cv/import/reviewed', requireAuth, async (req: Request, res: Respo
  * password or destroy the account. They are rate-limited per verified user so
  * a stolen session cannot brute-force the password or hammer the endpoint.
  */
-const accountRateLimit = rateLimit(10, 60_000, 'account');
+const accountRateLimit = rateLimit(RATE_LIMITS.account);
 
 // AI Copilot with Contextual Page Understanding & Action Proposals
 app.post('/api/copilot', requireAuth, (req: Request, res: Response, next) => {
@@ -2376,7 +2357,7 @@ app.post('/api/copilot', requireAuth, (req: Request, res: Response, next) => {
       // tell "come back tomorrow" from "try again in a moment". This route
       // never consumed the daily budget, so it must not refund a unit another
       // route spent.
-      return respondAiFailure(
+      return await respondAiFailure(
         res,
         aiErr,
         'The AI assistant is temporarily unavailable. Your message was not answered by the model; please try again shortly.',
@@ -2481,7 +2462,7 @@ Return valid JSON schema:
       return modelUnavailable(res);
     }
 
-    const blocked = consumeAiBudget(res, req.authUser!.id);
+    const blocked = await consumeAiBudget(res, req.authUser!.id);
     if (blocked) return blocked;
 
     try {
@@ -2506,7 +2487,7 @@ Return valid JSON schema:
     } catch (e) {
       // Never fabricate a career analysis. A made-up match percentage and
       // invented skill gaps would be indistinguishable from a real result.
-      return respondAiFailure(
+      return await respondAiFailure(
         res,
         e,
         'Career analysis is temporarily unavailable. No analysis was generated; please try again shortly.',
@@ -2544,7 +2525,7 @@ Return JSON schema:
       return modelUnavailable(res);
     }
 
-    const blocked = consumeAiBudget(res, req.authUser!.id);
+    const blocked = await consumeAiBudget(res, req.authUser!.id);
     if (blocked) return blocked;
 
     try {
@@ -2592,7 +2573,7 @@ Return JSON schema:
     } catch (e) {
       // An invented ATS score and invented "improvements" would be actively
       // harmful: the user could rewrite a CV around a fabricated diagnosis.
-      return respondAiFailure(
+      return await respondAiFailure(
         res,
         e,
         'CV analysis is temporarily unavailable. No ATS analysis was generated; please try again shortly.',
@@ -2660,7 +2641,7 @@ Return JSON schema:
     } catch (e) {
       // A fabricated score and a fabricated "model answer" would teach the
       // candidate nothing and could be mistaken for feedback on their answer.
-      return respondAiFailure(
+      return await respondAiFailure(
         res,
         e,
         'Interview evaluation is temporarily unavailable. No feedback was generated; please try again shortly.',
@@ -2713,7 +2694,7 @@ ${groundingRules()}
       return modelUnavailable(res);
     }
 
-    const blocked = consumeAiBudget(res, req.authUser!.id);
+    const blocked = await consumeAiBudget(res, req.authUser!.id);
     if (blocked) return blocked;
 
     try {
@@ -2754,7 +2735,7 @@ ${groundingRules()}
     } catch (e) {
       // Do not return a generic paragraph as if the model had written it for
       // this candidate. The caller must know that no suggestion was produced.
-      return respondAiFailure(
+      return await respondAiFailure(
         res,
         e,
         'Summary generation is temporarily unavailable. No suggestion was generated; please try again shortly.',
@@ -2779,7 +2760,7 @@ app.post('/api/generate-cover-letter', requireAuth, aiRateLimit, async (req: Req
       return modelUnavailable(res);
     }
 
-    const blocked = consumeAiBudget(res, req.authUser!.id);
+    const blocked = await consumeAiBudget(res, req.authUser!.id);
     if (blocked) return blocked;
 
     try {
@@ -2819,7 +2800,7 @@ app.post('/api/generate-cover-letter', requireAuth, aiRateLimit, async (req: Req
               'Cover letter generation returned an invalid response. No cover letter was accepted; please try again shortly.',
           });
         }
-        return respondAiFailure(
+        return await respondAiFailure(
           res,
           new Error('The model did not produce a cover letter.'),
           'Cover letter generation is temporarily unavailable. No cover letter was generated; please try again shortly.',
@@ -2837,7 +2818,7 @@ app.post('/api/generate-cover-letter', requireAuth, aiRateLimit, async (req: Req
     } catch (e) {
       // A cover letter full of claims the candidate never supplied is the most
       // dangerous fallback in the product: it could be sent to an employer.
-      return respondAiFailure(
+      return await respondAiFailure(
         res,
         e,
         'Cover letter generation is temporarily unavailable. No cover letter was generated; please try again shortly.',
@@ -3125,7 +3106,7 @@ app.post('/api/cv/ai-assist', requireAuth, aiRateLimit, (req: Request, res: Resp
       // The model is optional here. When the daily allowance is spent the
       // deterministic options are still returned. Release the CV reservation
       // because no model-written edit will be produced on this path.
-      if (!tryConsumeAiBudget(req.authUser!.id)) {
+      if (!await tryConsumeAiBudget(req.authUser!.id)) {
         if (headlineClaim.reserved) await refundCvAiEdit(req.authUser!.id);
         const outcome = await generateCvHeadlineSuggestions(
           req.authUser!.id,
@@ -3199,7 +3180,7 @@ app.post('/api/cv/ai-assist', requireAuth, aiRateLimit, (req: Request, res: Resp
       return cvAiEditLimitResponse(res, claim.state);
     }
 
-    const blocked = consumeAiBudget(res, req.authUser!.id);
+    const blocked = await consumeAiBudget(res, req.authUser!.id);
     if (blocked) {
       // The daily budget turned the request away, so no edit was spent either.
       if (claim.reserved) await refundCvAiEdit(req.authUser!.id);
@@ -3255,7 +3236,7 @@ app.post('/api/cv/ai-assist', requireAuth, aiRateLimit, (req: Request, res: Resp
       // is told that nothing was written — and the edit is given back, because
       // a call that produced nothing was never an edit.
       if (claim.reserved) await refundCvAiEdit(req.authUser!.id);
-      return respondAiFailure(
+      return await respondAiFailure(
         res,
         error,
         'AI assistance is temporarily unavailable. Nothing was written; please try again shortly.',
@@ -3346,7 +3327,7 @@ app.post('/api/cv/job-description/analyze', requireAuth, aiRateLimit, async (req
     // The allowance is only spent when there is a real call to make, so a
     // server with no model configured never burns a candidate's daily budget.
     const hasModel = isAnyAiConfigured();
-    const aiBudget = hasModel ? tryConsumeAiBudget(req.authUser!.id) : false;
+    const aiBudget = hasModel ? await tryConsumeAiBudget(req.authUser!.id) : false;
     const client: JobDescriptionAiClient | null = hasModel && aiBudget ? ai : null;
 
     // The model's instruction comes from the shared engine: the candidate's
@@ -3372,7 +3353,7 @@ app.post('/api/cv/job-description/analyze', requireAuth, aiRateLimit, async (req
     // A model that failed before it served the request did not spend the
     // allowance either.
     if (fallbackReason === 'model_error') {
-      refundDailyAiBudget(req.authUser!.id);
+      await refundDailyAiBudget(req.authUser!.id);
     }
 
     // The deterministic reader can answer on its own. Only a result the model
@@ -3433,7 +3414,7 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCr
       return cvAiEditLimitResponse(res, claim.state);
     }
 
-    const blocked = consumeAiBudget(res, req.authUser!.id, 2);
+    const blocked = await consumeAiBudget(res, req.authUser!.id, 2);
     if (blocked) {
       if (claim.reserved) await refundCvAiEdit(req.authUser!.id);
       return blocked;
@@ -3491,7 +3472,7 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCr
       // Nothing is written on a failed call, so the candidate's CV is
       // untouched and the studio keeps working — and the edit is given back.
       if (claim.reserved) await refundCvAiEdit(req.authUser!.id);
-      return respondAiFailure(
+      return await respondAiFailure(
         res,
         error,
         'The CV for this job description could not be written. Nothing was changed; please try again shortly.',
@@ -3532,7 +3513,7 @@ app.post('/api/projects/recommendations', requireAuth, aiRateLimit, requireCredi
     const hasModel = isAnyAiConfigured();
     const hasJobDescription = readJobDescription(body).ok;
     const aiBudget = hasModel
-      ? tryConsumeAiBudget(req.authUser!.id, hasJobDescription ? 2 : 1)
+      ? await tryConsumeAiBudget(req.authUser!.id, hasJobDescription ? 2 : 1)
       : false;
     const client: JobDescriptionAiClient | null = hasModel && aiBudget ? ai : null;
 
@@ -3590,7 +3571,7 @@ app.post('/api/projects/analyze', requireAuth, aiRateLimit, requireCredits('proj
     const language = normalizeAiLanguage(body.language);
 
     const hasModel = isAnyAiConfigured();
-    const aiBudget = hasModel ? tryConsumeAiBudget(req.authUser!.id) : false;
+    const aiBudget = hasModel ? await tryConsumeAiBudget(req.authUser!.id) : false;
     const client: JobDescriptionAiClient | null = hasModel && aiBudget ? ai : null;
 
     const context = await buildProjectRecommendationContext(req.authUser!.id);
@@ -3633,7 +3614,11 @@ app.post('/api/projects/analyze', requireAuth, aiRateLimit, requireCredits('proj
 });
 
 // Check username availability
-app.get('/api/profile/check-username', async (req: Request, res: Response) => {
+//
+// The route is public, so it is limited against the caller's address. It is
+// also a username-existence oracle, so its answer must never be stored by a
+// cache.
+app.get('/api/profile/check-username', publicApiRateLimit, async (req: Request, res: Response) => {
   try {
     const raw = req.query.username as string;
     if (!raw) return res.status(400).json({ error: 'Username required' });
@@ -3660,7 +3645,7 @@ app.get('/api/profile/check-username', async (req: Request, res: Response) => {
 });
 
 // Public profile endpoint
-app.get('/api/profile/public/:username', async (req: Request, res: Response) => {
+app.get('/api/profile/public/:username', publicApiRateLimit, async (req: Request, res: Response) => {
   try {
     const username = req.params.username.toLowerCase();
     // Group A: PostgreSQL is the only source for the lookup.
@@ -6800,7 +6785,7 @@ app.patch('/api/preferences', requireAuth, async (req: Request, res: Response) =
 // Only the three events named in the shared vocabulary are accepted, and only
 // the four known surfaces count as a source. Any other value is rejected
 // rather than stored, so the analytics dimension stays clean.
-const feedbackEventRateLimit = rateLimit(30, 60_000, 'feedback');
+const feedbackEventRateLimit = rateLimit(RATE_LIMITS.feedback);
 
 app.get('/api/feedback', requireAuth, async (req: Request, res: Response) => {
   try {
@@ -6858,7 +6843,7 @@ app.post(
 // skills, so the interface can explain the fit rather than assert it. A
 // vacancy whose posting lists no comparable skill returns no score at all
 // instead of a flattering default.
-const jobSearchRateLimit = rateLimit(20, 60_000, 'jobs');
+const jobSearchRateLimit = rateLimit(RATE_LIMITS.jobs);
 
 /** Answers a provider failure with a state the interface can explain. */
 function sendJobSearchError(res: Response, error: JobSearchError): void {  if (error.retryAfterSeconds !== null) {
@@ -7259,7 +7244,7 @@ const LEARNING_BUDGETS = ['free_only', 'low', 'any'] as const;
 
 // The catalogue is public reference data. It contains no user state and no
 // secrets, and is intentionally cacheable.
-app.get('/api/learning/catalog', async (_req: Request, res: Response) => {
+app.get('/api/learning/catalog', publicApiRateLimit, async (_req: Request, res: Response) => {
   try {
     const courses = await listCourses();
     res.setHeader('Cache-Control', 'public, max-age=300');
@@ -7271,7 +7256,7 @@ app.get('/api/learning/catalog', async (_req: Request, res: Response) => {
 });
 
 // Full-featured backend learning search with filtering, sorting, pagination and facets.
-app.get('/api/learning/search', async (req: Request, res: Response) => {
+app.get('/api/learning/search', publicApiRateLimit, async (req: Request, res: Response) => {
   try {
     const {
       q,
@@ -7534,7 +7519,7 @@ app.post('/api/learning/recommendations', requireAuth, aiRateLimit, async (req: 
       // The AI enrichment is optional: the deterministic ranking is always
       // returned. It still draws on the daily budget, so it cannot be used to
       // drain the project's allowance.
-      const aiBudget = tryConsumeAiBudget(req.authUser!.id);
+      const aiBudget = await tryConsumeAiBudget(req.authUser!.id);
       const aiConfigured = isAnyAiConfigured();
       aiAttempted = aiConfigured && aiBudget;
       result = await enrichRecommendationsWithAi(deterministic, built.context, {
@@ -7571,7 +7556,7 @@ app.post('/api/learning/recommendations', requireAuth, aiRateLimit, async (req: 
 /* -------------------------------------------------------------------------- */
 
 // The curated catalogue is public reference data: no user state, no secrets.
-app.get('/api/career-experiences/catalog', async (_req: Request, res: Response) => {
+app.get('/api/career-experiences/catalog', publicApiRateLimit, async (_req: Request, res: Response) => {
   try {
     const experiences = await listCareerExperiences();
     res.setHeader('Cache-Control', 'public, max-age=300');
@@ -7733,7 +7718,7 @@ app.post(
   requireAuth,
   requireAdmin,
   requirePermission('admin.manage'),
-  rateLimit(1, 5 * 60_000, 'resend-test'),
+  rateLimit(RATE_LIMITS.resendTest),
   async (req: Request, res: Response) => {
     const recipient = normalizeRecipient(runtimeSecret('RESEND_TEST_RECIPIENT'));
     if (!recipient) {

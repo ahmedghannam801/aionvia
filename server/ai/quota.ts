@@ -19,10 +19,25 @@
 // The per-user allowance is deliberately smaller than the per-project one, so
 // a second user always has headroom left when the first one has spent theirs.
 //
-// The budget is in-process, like the existing per-minute limiter. It is a
-// best-effort guard, not a distributed counter: a multi-instance deployment
-// multiplies the effective allowance by the instance count. The provider's own
-// quota remains the hard ceiling.
+// WHERE THE COUNT IS KEPT
+// -----------------------
+// The count is kept in the database, because the API runs as a Cloudflare
+// Pages Function and every Worker isolate has its own memory. A counter in a
+// JavaScript `Map` is a counter per isolate, so the project's daily cap would
+// be the cap multiplied by the number of isolates serving traffic — and the
+// whole point of the project cap is that it is a hard ceiling.
+//
+// The two allowances are counted together, in one call. A request that is
+// refused by the user's allowance consumes nothing: it does not spend the
+// user's allowance either, and it does not spend the project's allowance on
+// the user's behalf.
+//
+// While the counters are not reachable the budget is counted in the process
+// instead. That is the behaviour the application had before, and it is
+// reported rather than hidden.
+
+import { consumeRateLimits, releaseRateLimits } from '../rateLimit/store.ts';
+import type { RateLimitRule } from '../rateLimit/rules.ts';
 
 /** Matches the provider's daily-request quota error. */
 export function isQuotaError(error: unknown): boolean {
@@ -70,22 +85,6 @@ export const AI_PROJECT_DAILY_LIMIT = Number(process.env.AI_PROJECT_DAILY_LIMIT 
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-interface DailyBucket {
-  count: number;
-  resetAt: number;
-}
-
-const dailyBuckets = new Map<string, DailyBucket>();
-
-function bucketFor(key: string, now: number): DailyBucket {
-  let bucket = dailyBuckets.get(key);
-  if (!bucket || bucket.resetAt <= now) {
-    bucket = { count: 0, resetAt: now + DAY_MS };
-    dailyBuckets.set(key, bucket);
-  }
-  return bucket;
-}
-
 /** Which allowance rejected the request. */
 export type AiBudgetScope = 'user' | 'project';
 
@@ -99,6 +98,8 @@ export interface AiBudgetDecision {
   limit: number;
   /** How much of that allowance was already spent. */
   used: number;
+  /** Where the count was kept. */
+  source: 'database' | 'memory';
 }
 
 export interface AiBudgetOptions {
@@ -117,57 +118,93 @@ export interface AiBudgetOptions {
   count?: number;
 }
 
+/** The rule the personal allowance is counted in. */
+function userRule(limit: number, count: number): RateLimitRule {
+  return {
+    namespace: 'ai-daily-user',
+    limit,
+    windowMs: DAY_MS,
+    subject: 'user',
+    cost: count,
+  };
+}
+
+/** The rule the shared allowance is counted in. */
+function projectRule(limit: number, count: number): RateLimitRule {
+  return {
+    namespace: 'ai-daily-project',
+    limit,
+    windowMs: DAY_MS,
+    subject: 'project',
+    cost: count,
+  };
+}
+
 /**
  * Consumes units of the daily AI budget.
  *
  * Both allowances are checked before either is incremented, so a request that
- * is rejected does not count against the allowance that rejected it.
+ * is rejected does not count against the allowance that rejected it, and it
+ * does not count against the other allowance either.
  *
  * @param userId The verified caller. When absent, only the project allowance
  *               applies.
  */
-export function consumeDailyAiBudget(
+export async function consumeDailyAiBudget(
   userId?: string | null,
   options: AiBudgetOptions = {}
-): AiBudgetDecision {
+): Promise<AiBudgetDecision> {
   const userLimit = Number(options.userLimit ?? AI_DAILY_LIMIT);
   const projectLimit = Number(options.projectLimit ?? AI_PROJECT_DAILY_LIMIT);
   const count = Math.max(1, Math.floor(Number(options.count ?? 1)) || 1);
-  const now = Date.now();
 
-  const userKey = userId ? `user:${userId}` : null;
-  const userBucket = userKey ? bucketFor(userKey, now) : null;
-  const projectBucket = bucketFor('project', now);
+  const entries: Array<{ rule: RateLimitRule; identity: string }> = [];
 
-  if (userBucket && userLimit > 0 && userBucket.count + count > userLimit) {
+  if (userId) {
+    entries.push({ rule: userRule(userLimit, count), identity: userId });
+  }
+  entries.push({ rule: projectRule(projectLimit, count), identity: 'project' });
+
+  const decisions = await consumeRateLimits(entries);
+  const source = decisions[0]?.source ?? 'memory';
+
+  // The personal allowance is checked first, so the message names the
+  // allowance the caller can actually act on.
+  const userDecision = decisions.find(
+    (decision) => decision.namespace === 'ai-daily-user'
+  );
+  if (userDecision && !userDecision.allowed) {
     return {
       allowed: false,
-      retryAfterSeconds: Math.max(1, Math.ceil((userBucket.resetAt - now) / 1000)),
+      retryAfterSeconds: userDecision.retryAfterSeconds,
       scope: 'user',
-      limit: userLimit,
-      used: userBucket.count,
+      limit: userDecision.limit,
+      used: userDecision.used,
+      source,
     };
   }
 
-  if (projectLimit > 0 && projectBucket.count + count > projectLimit) {
+  const projectDecision = decisions.find(
+    (decision) => decision.namespace === 'ai-daily-project'
+  );
+  if (projectDecision && !projectDecision.allowed) {
     return {
       allowed: false,
-      retryAfterSeconds: Math.max(1, Math.ceil((projectBucket.resetAt - now) / 1000)),
+      retryAfterSeconds: projectDecision.retryAfterSeconds,
       scope: 'project',
-      limit: projectLimit,
-      used: projectBucket.count,
+      limit: projectDecision.limit,
+      used: projectDecision.used,
+      source,
     };
   }
-
-  if (userBucket) userBucket.count += count;
-  projectBucket.count += count;
 
   return {
     allowed: true,
     retryAfterSeconds: 0,
     scope: 'project',
     limit: projectLimit,
-    used: projectBucket.count,
+    used: projectDecision?.used ?? 0,
+    source,
   };
 }
 
@@ -180,26 +217,40 @@ export function consumeDailyAiBudget(
  * budget as well, and the app would keep saying "try again tomorrow" for a
  * reason that has nothing to do with the app's own limit.
  */
-export function refundDailyAiBudget(userId?: string | null, count = 1): void {
+export async function refundDailyAiBudget(userId?: string | null, count = 1): Promise<void> {
   const units = Math.max(1, Math.floor(Number(count)) || 1);
-  const projectBucket = dailyBuckets.get('project');
-  if (projectBucket && projectBucket.count > 0) {
-    projectBucket.count = Math.max(0, projectBucket.count - units);
-  }
+
+  const entries: Array<{ rule: RateLimitRule; identity: string }> = [];
   if (userId) {
-    const userBucket = dailyBuckets.get(`user:${userId}`);
-    if (userBucket && userBucket.count > 0) {
-      userBucket.count = Math.max(0, userBucket.count - units);
-    }
+    entries.push({ rule: userRule(AI_DAILY_LIMIT, units), identity: userId });
   }
+  entries.push({ rule: projectRule(AI_PROJECT_DAILY_LIMIT, units), identity: 'project' });
+
+  await releaseRateLimits(entries);
 }
 
-/** Current usage of the daily budget, for diagnostics. */
-export function dailyAiBudgetUsage(
+/**
+ * Current usage of the daily budget, for diagnostics.
+ *
+ * The count is read by counting zero units, which leaves it exactly as it
+ * was and still reports what it is.
+ */
+export async function dailyAiBudgetUsage(
   scope: string
-): { used: number; limit: number; resetAt: number } {
-  const now = Date.now();
-  const bucket = bucketFor(scope, now);
-  const limit = scope === 'project' ? AI_PROJECT_DAILY_LIMIT : AI_DAILY_LIMIT;
-  return { used: bucket.count, limit, resetAt: bucket.resetAt };
+): Promise<{ used: number; limit: number; resetAt: number }> {
+  const isProject = scope === 'project';
+  const rule = isProject
+    ? projectRule(AI_PROJECT_DAILY_LIMIT, 0)
+    : userRule(AI_DAILY_LIMIT, 0);
+
+  const decisions = await consumeRateLimits([
+    { rule, identity: isProject ? 'project' : `usage:${scope}` },
+  ]);
+  const decision = decisions[0];
+
+  return {
+    used: decision?.used ?? 0,
+    limit: isProject ? AI_PROJECT_DAILY_LIMIT : AI_DAILY_LIMIT,
+    resetAt: Date.now() + DAY_MS,
+  };
 }

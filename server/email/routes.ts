@@ -31,6 +31,7 @@
 import type { Express, Request, Response } from 'express';
 import { requireAuth } from '../auth/require-auth.ts';
 import { requireAdmin, requireAnyPermission, requirePermission } from '../admin/permissions.ts';
+import { rateLimit } from '../rateLimit/middleware.ts';
 import { logAdminAction, AdminError } from '../db/admin.ts';
 import { runtimeSecret } from '../runtimeEnv.ts';
 import { createResendDomain, getEmailDeliveryConfig, verifyResendDomain } from './config.ts';
@@ -57,25 +58,23 @@ interface RawBodyRequest extends Request {
   rawBody?: Buffer;
 }
 
+/**
+ * A small guard on the public unsubscribe route.
+ *
+ * It prevents a script from walking guessed tokens without turning a
+ * legitimate retry into a lockout.
+ *
+ * The count is kept in the database, so the guard is the same guard for every
+ * Worker isolate — the API runs as a Cloudflare Pages Function and an
+ * in-process counter would be a counter per isolate.
+ */
 function emailRateLimit() {
-  // A small in-process guard on the public unsubscribe route. It prevents a
-  // script from walking guessed tokens without turning a legitimate retry
-  // into a lockout.
-  const buckets = new Map<string, { count: number; resetAt: number }>();
-  return (req: Request, res: Response, next: () => void) => {
-    const key = req.ip ?? 'unknown';
-    const now = Date.now();
-    const bucket = buckets.get(key);
-    if (!bucket || bucket.resetAt <= now) {
-      buckets.set(key, { count: 1, resetAt: now + 60_000 });
-      return next();
-    }
-    bucket.count += 1;
-    if (bucket.count > 30) {
-      return res.status(429).json({ error: 'Too many requests. Try again in a minute.' });
-    }
-    return next();
-  };
+  return rateLimit({
+    namespace: 'email-unsubscribe',
+    limit: 30,
+    windowMs: 60_000,
+    subject: 'address',
+  });
 }
 
 function escapeHtml(value: unknown): string {
