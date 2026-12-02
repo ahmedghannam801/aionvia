@@ -42,6 +42,7 @@ import { runOpportunitySyncIfDue } from '../../server/jobs/tasks/syncOpportuniti
 import { processDueAnnouncements } from '../../server/db/admin.ts';
 import { processEmailQueue } from '../../server/email/queue.ts';
 import { pruneRateLimitCounters } from '../../server/rateLimit/store.ts';
+import { logEvent, metrics } from '../../server/observability/telemetry.ts';
 import { enqueueDueDigests } from '../../server/email/digest.ts';
 
 interface QueueBinding {
@@ -206,8 +207,9 @@ export default {
     };
 
     for (const message of batch.messages) {
+      const startedAt = Date.now();
       try {
-        await handleJobDelivery(
+        const outcome = await handleJobDelivery(
           {
             body: message.body,
             ack: async () => message.ack(),
@@ -215,10 +217,22 @@ export default {
           },
           worker,
         );
+
+        // How long a job took, and what became of it. The job's own type is
+        // not recorded: the number of distinct types would grow with the
+        // product, and the measurement is about the job, not its contents.
+        const durationMs = Date.now() - startedAt;
+        metrics.jobDuration.observe(durationMs, { outcome });
+        metrics.jobOutcomes.inc({ outcome });
+        logEvent('background_job', { outcome, durationMs });
       } catch (error) {
         // The handler has already dealt with the job it was given. Anything
         // that reaches here is a failure of the handler itself, and the
         // message must not be acknowledged: it has to come back.
+        const durationMs = Date.now() - startedAt;
+        metrics.jobOutcomes.inc({ outcome: 'handler_failed' });
+        metrics.jobDuration.observe(durationMs, { outcome: 'handler_failed' });
+        logEvent('background_job', { outcome: 'handler_failed', durationMs });
         console.error('The background job handler failed:', error);
         try {
           message.retry();

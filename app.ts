@@ -82,6 +82,10 @@ import {
 } from './server/ai/provider.ts';
 import { rateLimit } from './server/rateLimit/middleware.ts';
 import { RATE_LIMITS } from './server/rateLimit/rules.ts';
+import { requestTelemetry } from './server/observability/request.ts';
+import { metricsSnapshot, resetMetrics } from './server/observability/telemetry.ts';
+import { getAiProviderCircuitState } from './server/ai/provider.ts';
+import { rateLimitStoreState } from './server/rateLimit/store.ts';
 
 // Express request augmentation.
 //
@@ -545,6 +549,17 @@ export const app = express();
 
 // Do not advertise the framework.
 app.disable('x-powered-by');
+
+// The request measurement.
+//
+// It is registered first, so that it measures the whole request rather than
+// the part of it that is still to come.
+//
+// Nothing about the request is recorded: not the body, not the query string,
+// not the authorization header. The route is recorded as its template, so the
+// number of distinct measurements stays small and a user id never becomes a
+// label.
+app.use(requestTelemetry);
 
 // Baseline security headers.
 //
@@ -7714,6 +7729,60 @@ app.get('/api/admin/me', requireAuth, async (req: Request, res: Response) => {
     return adminFailure(res, error);
   }
 });
+
+// What the platform is doing right now.
+//
+// The counters are kept in the process that answered the request, so this is
+// the view of THIS isolate. The events — the lines the application writes —
+// are collected by Cloudflare from every isolate, so they are the whole
+// picture; this endpoint is the quick read.
+//
+// Nothing here identifies a person. The routes are templates, the providers
+// are names, and the limits are namespaces.
+app.get(
+  '/api/admin/observability',
+  requireAuth,
+  requireAdmin,
+  requirePermission('admin.manage'),
+  async (_req: Request, res: Response) => {
+    try {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({
+        success: true,
+        measuredAt: new Date().toISOString(),
+        metrics: metricsSnapshot(),
+        // Whether the limits are being counted in the database or in this
+        // process. The fallback means the counter migration has not been
+        // applied yet, or that the database cannot be reached.
+        rateLimitStore: rateLimitStoreState(),
+        // The state of every provider's circuit breaker, so an operator can
+        // see at once whether a provider is being held back.
+        aiCircuits: getAiProviderCircuitState(),
+      });
+    } catch (error) {
+      return adminFailure(res, error);
+    }
+  }
+);
+
+// Forgets the counters, so the next reading starts from a clean window.
+//
+// The counters are held in the process, so they are forgotten when the
+// process is. This is the explicit version of that.
+app.post(
+  '/api/admin/observability/reset',
+  requireAuth,
+  requireAdmin,
+  requirePermission('admin.manage'),
+  async (_req: Request, res: Response) => {
+    try {
+      resetMetrics();
+      return res.json({ success: true, resetAt: new Date().toISOString() });
+    } catch (error) {
+      return adminFailure(res, error);
+    }
+  }
+);
 
 // Whether this deployment can send mail, and from which address. A missing key
 // is a configuration fact rather than a delivery failure, so the admin screen

@@ -46,6 +46,19 @@ export interface BackgroundJobAvailability {
   consumerLastSeenAt: string | null;
   /** How many jobs are waiting for a worker right now. */
   waitingJobs: number | null;
+  /**
+   * How many jobs are in each state.
+   *
+   * This is the backlog, broken down. "Twelve jobs are waiting" says the
+   * service is behind; "twelve are waiting and none are running" says the
+   * worker has stopped, and "twelve are waiting and four are running" says it
+   * is working but not keeping up. Those are three different problems.
+   */
+  backlogByStatus: Record<string, number> | null;
+  /** How many jobs the worker has handled since it started. */
+  jobsProcessed: number | null;
+  /** What the worker's last sweep found and did. */
+  lastSweep: Record<string, unknown> | null;
   message: string;
   waitingAfterSeconds: number;
   staleAfterSeconds: number;
@@ -113,6 +126,9 @@ function environmentLabel(environment: BackgroundJobEnvironment): 'Production' |
 async function readServiceState(): Promise<{
   lastSeenAt: string | null;
   waitingJobs: number | null;
+  backlogByStatus: Record<string, number> | null;
+  jobsProcessed: number | null;
+  lastSweep: Record<string, unknown> | null;
   readable: boolean;
 }> {
   try {
@@ -120,12 +136,19 @@ async function readServiceState(): Promise<{
 
     const { data: consumers, error: consumerError } = await supabase
       .from('background_job_consumers')
-      .select('last_seen_at')
+      .select('last_seen_at, jobs_processed, metadata')
       .order('last_seen_at', { ascending: false })
       .limit(1);
 
     if (consumerError) {
-      return { lastSeenAt: null, waitingJobs: null, readable: false };
+      return {
+        lastSeenAt: null,
+        waitingJobs: null,
+        backlogByStatus: null,
+        jobsProcessed: null,
+        lastSweep: null,
+        readable: false,
+      };
     }
 
     const { count, error: countError } = await supabase
@@ -133,21 +156,60 @@ async function readServiceState(): Promise<{
       .select('id', { count: 'exact', head: true })
       .in('status', ['pending', 'queued']);
 
+    // The backlog, broken down by state. It is one extra query and it is the
+    // difference between "the service is behind" and "the worker has stopped".
+    let backlogByStatus: Record<string, number> | null = null;
+    try {
+      const { data: backlog } = await supabase
+        .from('background_jobs')
+        .select('status')
+        .limit(1000);
+      if (Array.isArray(backlog)) {
+        const counts: Record<string, number> = {};
+        for (const row of backlog as Array<{ status?: string }>) {
+          const status = row.status ?? 'unknown';
+          counts[status] = (counts[status] ?? 0) + 1;
+        }
+        backlogByStatus = counts;
+      }
+    } catch {
+      backlogByStatus = null;
+    }
+
+    const consumer = (consumers?.[0] ?? null) as {
+      last_seen_at?: string;
+      jobs_processed?: number;
+      metadata?: Record<string, unknown> | null;
+    } | null;
+
     if (countError) {
       return {
-        lastSeenAt: (consumers?.[0] as { last_seen_at?: string } | undefined)?.last_seen_at ?? null,
+        lastSeenAt: consumer?.last_seen_at ?? null,
         waitingJobs: null,
+        backlogByStatus,
+        jobsProcessed: consumer?.jobs_processed ?? null,
+        lastSweep: consumer?.metadata ?? null,
         readable: false,
       };
     }
 
     return {
-      lastSeenAt: (consumers?.[0] as { last_seen_at?: string } | undefined)?.last_seen_at ?? null,
+      lastSeenAt: consumer?.last_seen_at ?? null,
       waitingJobs: typeof count === 'number' ? count : null,
+      backlogByStatus,
+      jobsProcessed: consumer?.jobs_processed ?? null,
+      lastSweep: consumer?.metadata ?? null,
       readable: true,
     };
   } catch {
-    return { lastSeenAt: null, waitingJobs: null, readable: false };
+    return {
+      lastSeenAt: null,
+      waitingJobs: null,
+      backlogByStatus: null,
+      jobsProcessed: null,
+      lastSweep: null,
+      readable: false,
+    };
   }
 }
 
@@ -172,6 +234,9 @@ export async function backgroundJobAvailability(): Promise<BackgroundJobAvailabi
       runnerAvailable: false,
       consumerLastSeenAt: state.lastSeenAt,
       waitingJobs: state.waitingJobs,
+      backlogByStatus: state.backlogByStatus,
+      jobsProcessed: state.jobsProcessed,
+      lastSweep: state.lastSweep,
       message:
         'Background processing is not set up on this server, so no background work can be started.',
       waitingAfterSeconds: Math.round(QUEUE_WAITING_AFTER_MS / 1000),
@@ -188,6 +253,9 @@ export async function backgroundJobAvailability(): Promise<BackgroundJobAvailabi
       runnerAvailable: null,
       consumerLastSeenAt: null,
       waitingJobs: null,
+      backlogByStatus: null,
+      jobsProcessed: null,
+      lastSweep: null,
       message: 'The state of background processing could not be checked just now.',
       waitingAfterSeconds: Math.round(QUEUE_WAITING_AFTER_MS / 1000),
       staleAfterSeconds: Math.round(QUEUE_STALE_AFTER_MS / 1000),
@@ -206,6 +274,9 @@ export async function backgroundJobAvailability(): Promise<BackgroundJobAvailabi
       runnerAvailable: true,
       consumerLastSeenAt: state.lastSeenAt,
       waitingJobs: state.waitingJobs,
+      backlogByStatus: state.backlogByStatus,
+      jobsProcessed: state.jobsProcessed,
+      lastSweep: state.lastSweep,
       message: 'Background processing is running and picking work up.',
       waitingAfterSeconds: Math.round(QUEUE_WAITING_AFTER_MS / 1000),
       staleAfterSeconds: Math.round(QUEUE_STALE_AFTER_MS / 1000),
@@ -221,6 +292,9 @@ export async function backgroundJobAvailability(): Promise<BackgroundJobAvailabi
       runnerAvailable: null,
       consumerLastSeenAt: state.lastSeenAt,
       waitingJobs: state.waitingJobs,
+      backlogByStatus: state.backlogByStatus,
+      jobsProcessed: state.jobsProcessed,
+      lastSweep: state.lastSweep,
       message:
         'Background processing has not checked in for a while, so a new job may wait before it starts.',
       waitingAfterSeconds: Math.round(QUEUE_WAITING_AFTER_MS / 1000),
@@ -236,6 +310,9 @@ export async function backgroundJobAvailability(): Promise<BackgroundJobAvailabi
     runnerAvailable: false,
     consumerLastSeenAt: state.lastSeenAt,
     waitingJobs: state.waitingJobs,
+    backlogByStatus: state.backlogByStatus,
+    jobsProcessed: state.jobsProcessed,
+    lastSweep: state.lastSweep,
     message:
       'Background processing is not available right now, so no new background work can start. A job that is already running is unaffected.',
     waitingAfterSeconds: Math.round(QUEUE_WAITING_AFTER_MS / 1000),

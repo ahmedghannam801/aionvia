@@ -6,6 +6,7 @@
 
 import { GoogleGenAI } from '@google/genai/web';
 import { CircuitBreaker, type CircuitBreakerSnapshot } from './circuitBreaker.ts';
+import { logEvent, metrics } from '../observability/telemetry.ts';
 import {
   getGeminiModel,
   isGeminiConfigured,
@@ -377,11 +378,14 @@ async function executeProviderWithRetry(
 ): Promise<UnifiedAIResponse> {
   const breaker = providerBreakers[provider];
   if (!breaker.tryAcquire()) {
+    metrics.aiCircuitOpen.inc({ provider });
+    logEvent('ai_circuit_open', { provider });
     throw new AIProviderCircuitOpenError(provider, breaker.getRetryAfterMs());
   }
 
   let attempt = 0;
   let delay = delayMs;
+  const startedAt = Date.now();
 
   try {
     while (true) {
@@ -390,6 +394,11 @@ async function executeProviderWithRetry(
           ? await callGeminiInternal(request)
           : await callOpenRouterInternal(request);
         breaker.recordSuccess();
+
+        const durationMs = Date.now() - startedAt;
+        metrics.aiCalls.inc({ provider, outcome: 'ok' });
+        metrics.aiDuration.observe(durationMs, { provider });
+
         return response;
       } catch (err) {
         attempt++;
@@ -409,11 +418,30 @@ async function executeProviderWithRetry(
     // Only an availability failure moves the breaker. A rejection caused by
     // the request, or a quota refusal, leaves the circuit where it is: one
     // caller's malformed input must not open the circuit for everybody.
-    if (isProviderAvailabilityFailure(provider, error)) {
+    const isAvailability = isProviderAvailabilityFailure(provider, error);
+    if (isAvailability) {
       breaker.recordFailure();
     } else {
       breaker.recordNeutral();
     }
+
+    const durationMs = Date.now() - startedAt;
+    const outcome = isQuotaError(error) ? 'quota' : isAvailability ? 'unavailable' : 'rejected';
+    metrics.aiCalls.inc({ provider, outcome });
+    metrics.aiDuration.observe(durationMs, { provider });
+
+    // The failure is worth saying out loud: the provider is the dependency
+    // the assistant cannot work without, and this is the line that says which
+    // one failed and how.
+    logEvent('ai_provider_failure', {
+      provider,
+      outcome,
+      durationMs,
+      attempts: attempt,
+      // The state of the circuit, so a failure that was contained is visible.
+      circuit: breaker.getState(),
+    });
+
     throw error;
   }
 }
