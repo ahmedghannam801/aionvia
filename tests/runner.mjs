@@ -234,6 +234,11 @@ async function main() {
     // project still has the providers enabled. The regression this covers
     // shipped a site with every sign-in method removed.
     join(TESTS_DIR, 'auth-config.test.ts'),
+    // The provider's circuit breaker: that a caller's own bad request does not
+    // open the circuit for everybody, that a failure moves it and a success
+    // closes it, and that an open circuit answers with the time to come back.
+    // Pure.
+    join(TESTS_DIR, 'circuit-breaker.test.ts'),
     join(TESTS_DIR, 'domains.test.ts'),
     join(TESTS_DIR, 'persistence.test.ts'),
     join(TESTS_DIR, 'regression.test.ts'),
