@@ -1035,7 +1035,12 @@ function validateSummaryPayload(value: unknown): string[] {
 // itself. It lets a client (and the test suite) tell "there is no model on
 // this server" apart from "the model's quota is exhausted", which are very
 // different problems.
+//
+// The answer is never cached. A cached "ok" would tell a monitor that the
+// service is fine at the moment it is not, and a cached "not configured"
+// would hide a model that has just been added.
 app.get('/api/health', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
@@ -3617,8 +3622,11 @@ app.post('/api/projects/analyze', requireAuth, aiRateLimit, requireCredits('proj
 //
 // The route is public, so it is limited against the caller's address. It is
 // also a username-existence oracle, so its answer must never be stored by a
-// cache.
+// cache: a cached "available" would let a caller claim a name that has since
+// been taken, and a cached "taken" would hide a name that has since been
+// released.
 app.get('/api/profile/check-username', publicApiRateLimit, async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
   try {
     const raw = req.query.username as string;
     if (!raw) return res.status(400).json({ error: 'Username required' });
@@ -3645,7 +3653,16 @@ app.get('/api/profile/check-username', publicApiRateLimit, async (req: Request, 
 });
 
 // Public profile endpoint
+//
+// The answer is never cached, and the reason is the privacy gate rather than
+// the performance: the profile is public because its owner chose to make it
+// public, and that choice has to take effect the moment it is withdrawn. A
+// shared cache that still holds the profile would keep answering with the
+// name, the headline and the location of somebody who has asked to be left
+// alone. The route is not hot — a profile is looked at, not crawled — so
+// there is nothing to gain by taking that risk.
 app.get('/api/profile/public/:username', publicApiRateLimit, async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
   try {
     const username = req.params.username.toLowerCase();
     // Group A: PostgreSQL is the only source for the lookup.
@@ -7244,10 +7261,15 @@ const LEARNING_BUDGETS = ['free_only', 'low', 'any'] as const;
 
 // The catalogue is public reference data. It contains no user state and no
 // secrets, and is intentionally cacheable.
+//
+// `s-maxage` gives the shared cache — the edge in front of the application —
+// its own lifetime, while `max-age` keeps the browser's copy short. Both
+// point at the same five minutes, because the catalogue changes when a
+// course is added and that change should be visible quickly.
 app.get('/api/learning/catalog', publicApiRateLimit, async (_req: Request, res: Response) => {
   try {
     const courses = await listCourses();
-    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
     return res.json({ courses, count: courses.length });
   } catch (error) {
     console.error('Failed to load learning catalogue:', error);
@@ -7295,7 +7317,12 @@ app.get('/api/learning/search', publicApiRateLimit, async (req: Request, res: Re
     };
 
     const result = await searchCourses(params);
-    res.setHeader('Cache-Control', 'public, max-age=60');
+    // The answer depends on the query, so the shared cache must key on it.
+    // `Vary` states the headers that change the answer; the query string is
+    // part of the cache key by default, and this says so for anybody reading
+    // the response.
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
+    res.setHeader('Vary', 'Accept-Encoding');
     return res.json(result);
   } catch (error) {
     console.error('Failed to search learning catalogue:', error);
@@ -7559,7 +7586,7 @@ app.post('/api/learning/recommendations', requireAuth, aiRateLimit, async (req: 
 app.get('/api/career-experiences/catalog', publicApiRateLimit, async (_req: Request, res: Response) => {
   try {
     const experiences = await listCareerExperiences();
-    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
     return res.json({ experiences, count: experiences.length });
   } catch (error) {
     console.error('Failed to load the experience catalogue:', error);
@@ -8676,18 +8703,33 @@ const publicPageHandler = async (req: Request, res: Response) => {
       // a real 404, not the application's home document: a soft 404 would tell
       // a crawler that the URL exists and put it into the index.
       res.setHeader('Content-Security-Policy', PUBLIC_PAGE_CSP);
-      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, must-revalidate');
       return res.status(404).type('html').send(renderNotFoundPage());
     }
     res.setHeader('Content-Security-Policy', PUBLIC_PAGE_CSP);
+    // The pages are server-rendered from the live catalogue, so they are
+    // worth rendering once and serving from the edge for a while.
+    //
+    // `max-age=0` keeps the browser revalidating, so a new deployment is
+    // picked up by a visitor immediately. `s-maxage` gives the shared cache
+    // in front of the application its own lifetime — without it the shared
+    // cache has no permission to keep the page at all, and every crawler
+    // hit re-renders it and re-queries the catalogue.
+    //
+    // `stale-while-revalidate` lets the edge keep answering while it
+    // refreshes in the background, so a catalogue that is momentarily slow
+    // does not turn into a slow page for everybody.
     res.setHeader(
       'Cache-Control',
-      page.status === 503 ? 'no-store' : 'public, max-age=0, must-revalidate'
+      page.status === 503
+        ? 'no-store'
+        : 'public, max-age=0, s-maxage=300, stale-while-revalidate=600, must-revalidate'
     );
     if (page.status === 503) res.setHeader('Retry-After', '86400');
     return res.status(page.status).type('html').send(page.html);
   } catch (error) {
     console.error('Public page failed to render:', error);
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(500).type('html').send(renderNotFoundPage());
   }
 };

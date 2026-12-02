@@ -184,7 +184,12 @@ export default {
     ) {
       return new Response('Not found', {
         status: 404,
-        headers: { 'content-type': 'text/plain; charset=utf-8' },
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          // A missing asset is not a thing to keep. A cached 404 would be
+          // served for a long time after the file is deployed.
+          'cache-control': 'no-store',
+        },
       });
     }
 
