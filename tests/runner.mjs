@@ -627,6 +627,16 @@ async function main() {
     // "currently studying", the activity feed logs an action once, and the AI
     // chat stays free while the four paid actions keep their prices. Pure.
     join(TESTS_DIR, 'workstream1-integrity.test.ts'),
+    // The joins the database could not use: that every foreign key has an index
+    // behind it, that no two indexes have the same definition, and that the two
+    // migrations that guard the tables this repository does not reproduce are a
+    // no-op when those tables are absent. Against a real Postgres.
+    join(TESTS_DIR, 'indexing.test.ts'),
+    // The idempotency of a write: that the key names the operation and not the
+    // content, that a retry reuses the key of the attempt it repeats, and that the
+    // database refuses the second row for the same candidate. Pure, and against a
+    // real Postgres.
+    join(TESTS_DIR, 'idempotency.test.ts'),
     // The eight functional journeys of the product, end to end against the
     // running API: the CV studio, an assessment, the evidence pipeline, an
     // application, an interview session, a document snapshot, the settings
