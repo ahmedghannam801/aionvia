@@ -241,6 +241,10 @@ async function main() {
     join(TESTS_DIR, 'roadmap.test.ts'),
     join(TESTS_DIR, 'skills.test.ts'),
     join(TESTS_DIR, 'notifications.test.ts'),
+    // The measurement: the counters, the timers, the event shape, and that the
+    // route is recorded as its template rather than as the request that came in.
+    // Pure.
+    join(TESTS_DIR, 'observability.test.ts'),
     // The administrative layer: server-enforced roles, announcement delivery
     // to real inboxes and the moderator report in the audit log.
     join(TESTS_DIR, 'admin.test.ts'),
