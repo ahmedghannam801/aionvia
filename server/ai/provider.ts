@@ -5,6 +5,7 @@
  */
 
 import { GoogleGenAI } from '@google/genai/web';
+import { CircuitBreaker } from './circuitBreaker.ts';
 import {
   getGeminiModel,
   isGeminiConfigured,
@@ -57,6 +58,20 @@ export interface ProviderAuditLog {
 
 const auditLogs: ProviderAuditLog[] = [];
 const inFlightRequests = new Map<string, Promise<UnifiedAIResponse>>();
+
+// Per-isolate breakers prevent repeated calls to an unhealthy provider. The
+// secondary provider remains eligible for fallback while the primary is open.
+const providerBreakers: Record<AIProviderName, CircuitBreaker> = {
+  gemini: new CircuitBreaker({ failureThreshold: 3, resetTimeoutMs: 30_000 }),
+  openrouter: new CircuitBreaker({ failureThreshold: 3, resetTimeoutMs: 30_000 }),
+};
+
+export class AIProviderCircuitOpenError extends Error {
+  constructor(provider: AIProviderName, retryAfterMs: number) {
+    super(`AI provider ${provider} circuit is open; retry in approximately ${Math.ceil(retryAfterMs / 1000)} seconds.`);
+    this.name = 'AIProviderCircuitOpenError';
+  }
+}
 
 /**
  * Returns the latest 50 AI audit logs (sensitive prompt text is never recorded).
@@ -285,28 +300,39 @@ async function executeProviderWithRetry(
   retries = 1,
   delayMs = 1000
 ): Promise<UnifiedAIResponse> {
+  const breaker = providerBreakers[provider];
+  if (!breaker.tryAcquire()) {
+    throw new AIProviderCircuitOpenError(provider, breaker.getRetryAfterMs());
+  }
+
   let attempt = 0;
   let delay = delayMs;
 
-  while (true) {
-    try {
-      if (provider === 'gemini') {
-        return await callGeminiInternal(request);
-      }
-      return await callOpenRouterInternal(request);
-    } catch (err) {
-      attempt++;
-      const isRetryable =
-        provider === 'gemini'
-          ? isModelOverloaded(err)
-          : normalizeOpenRouterError(err).retryable;
+  try {
+    while (true) {
+      try {
+        const response = provider === 'gemini'
+          ? await callGeminiInternal(request)
+          : await callOpenRouterInternal(request);
+        breaker.recordSuccess();
+        return response;
+      } catch (err) {
+        attempt++;
+        const isRetryable =
+          provider === 'gemini'
+            ? isModelOverloaded(err)
+            : normalizeOpenRouterError(err).retryable;
 
-      if (attempt > retries || !isRetryable) {
-        throw err;
+        if (attempt > retries || !isRetryable) {
+          throw err;
+        }
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        delay *= 2;
       }
-      await new Promise((resolve) => setTimeout(resolve, delay));
-      delay *= 2;
     }
+  } catch (error) {
+    breaker.recordFailure();
+    throw error;
   }
 }
 
