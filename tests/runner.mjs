@@ -240,6 +240,11 @@ async function main() {
     join(TESTS_DIR, 'lifecycle.test.ts'),
     join(TESTS_DIR, 'roadmap.test.ts'),
     join(TESTS_DIR, 'skills.test.ts'),
+    // The limits: that the identity a limit is counted against is the one the
+    // platform can see, that the set of rules is decided together, and that the
+    // counters are shared by every isolate. Pure, and against a real Postgres.
+    join(TESTS_DIR, 'rate-limit.test.ts'),
+    join(TESTS_DIR, 'rate-limit-distributed.test.ts'),
     join(TESTS_DIR, 'notifications.test.ts'),
     // The administrative layer: server-enforced roles, announcement delivery
     // to real inboxes and the moderator report in the audit log.
