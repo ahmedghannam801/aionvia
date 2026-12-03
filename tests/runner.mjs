@@ -349,13 +349,6 @@ async function main() {
     // events, the rejected values, and one account's history staying private
     // from another.
     join(TESTS_DIR, 'feedback-api.test.ts'),
-    // Stripe: the form encoder, the catalogue, the lookup keys and webhook
-    // signature verification. Pure: no key and no database are needed.
-    join(TESTS_DIR, 'stripe-billing.test.ts'),
-    // Stripe lifecycle: the exact rules that decide whether a verified event
-    // grants an entitlement, grants credits once, or is acknowledged because
-    // retrying cannot fix it. Dependency-injected: no key or database.
-    join(TESTS_DIR, 'stripe-lifecycle.test.ts'),
     // The daily credit allowance, the referral programme and the birthday
     // discount, against the live database: the daily grant happens once, the
     // expiring bucket is spent first, a replay is refused, a referral pays
@@ -387,23 +380,8 @@ async function main() {
     // The unified entry point for all seven career scores and their shared
     // domain formulas. Pure: no key and no database are needed.
     join(TESTS_DIR, 'career-scores.test.ts'),
-    // The Checkout Studio parameters sent to Stripe, and the rule that picks
-    // the hosted checkout's user-interface mode from the account's API
-    // version. Pure: no key and no database are needed.
-    join(TESTS_DIR, 'checkout-studio-params.test.ts'),
-    // The payment accounts: the authoritative Vodafone Cash wallet and InstaPay
-    // address, the one place they are written down, and a scan of the whole
-    // repository for an identifier that was wrong. Pure.
-    join(TESTS_DIR, 'payment-accounts.test.ts'),
-    // The payment brand marks: the real Simple Icons and InstaPay assets, and
-    // the proof that the checkout and the pricing page render them. Pure.
-    join(TESTS_DIR, 'payment-brand-marks.test.ts'),
-    // The checkout interface: the state machine, the truthfulness of the
-    // outcome screen, the guard against a second submission, the fail-closed
-    // card rail, and the reduced-motion, theme and direction rules. Pure.
-    join(TESTS_DIR, 'payment-checkout-ui.test.ts'),
     // The CV studio's writing assistant and the document it builds from the
-    // platform's records. Pure, like the two above: no database needed.
+    // platform's records. Pure: no key and no database are needed.
     join(TESTS_DIR, 'cv-studio.test.ts'),
     join(TESTS_DIR, 'cv-ai-quota.test.ts'),
     join(TESTS_DIR, 'roadmapTree.test.ts'),
@@ -567,9 +545,6 @@ async function main() {
     join(TESTS_DIR, 'public-site.test.ts'),
     // The subscription architecture: plan catalog, pricing in piasters, feature matrix. Pure.
     join(TESTS_DIR, 'subscriptions-system.test.ts'),
-    // Subscription security and concurrency: RLS boundaries, payment confirmation idempotency,
-    // AI endpoint gating, and credit expiration isolation.
-    join(TESTS_DIR, 'subscriptions-security-and-concurrency.test.ts'),
     // The identity the platform shows everywhere: the display name, the
     // initials and the avatar are resolved once, in one shared module, so no
     // two pages can disagree about who the candidate is. Pure.

@@ -141,7 +141,6 @@ export const emailAr: Record<string, string> = {
   'Choose which notification types appear in your Notifications drawer. In-app alerts are stored on this device; email preferences below are stored on your account.':
     'اختر أنواع الإشعارات التي تظهر في درج الإشعارات. تُحفظ تنبيهات التطبيق على هذا الجهاز، وتُحفظ تفضيلات البريد أدناه في حسابك.',
 
-  // Payment states shown while an XPay/Fawry payment settles,
   'Account, security and activity email':
     'بريد الحساب والأمان والنشاط',
   'Password changes, sign-in email changes and security alerts are part of your account and cannot be turned off. They never contain marketing.':

@@ -170,42 +170,74 @@ async function main() {
       check('11. Super Admin Grounding (ahdabdalla77)', false, err.message);
     }
 
-    // 12. Checkout Initiation & Instructions
-    let checkoutId = null;
+    // 12. No direct money-transfer checkout is exposed
+    //
+    // Aionvia takes money through the XPay gateway and nothing else. The old
+    // offline rails — a Vodafone Cash or InstaPay transfer the candidate made
+    // by hand and confirmed out of band — are closed, and so are the endpoints
+    // that used to describe them.
+    //
+    // A merchant onboarding reviewer must not be able to find a route that
+    // asks for a wallet transfer, and this check fails the run if one is ever
+    // mounted again.
+    const offlinePaymentRoutes = [
+      { method: 'POST', route: '/api/payments/checkout' },
+      { method: 'GET', route: '/api/payments/my-requests' },
+      { method: 'GET', route: '/api/payments/requests/1' },
+    ];
     try {
-      const res = await fetch(`${PROD_URL}/api/payments/checkout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${testToken}`,
-        },
-        body: JSON.stringify({
-          planCode: 'student',
-          billingCycle: 'monthly',
-          paymentMethod: 'vodafone_cash',
-        }),
-      });
-      const data = await res.json();
-      if (res.status === 200 && data.success && data.paymentRequest) {
-        checkoutId = data.paymentRequest.id;
+      const exposed = [];
+      for (const { method, route } of offlinePaymentRoutes) {
+        const res = await fetch(`${PROD_URL}${route}`, {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${testToken}`,
+          },
+          ...(method === 'POST'
+            ? { body: JSON.stringify({ planCode: 'student', billingCycle: 'monthly' }) }
+            : {}),
+        });
+        if (res.status !== 404) exposed.push(`${route} -> HTTP ${res.status}`);
       }
-      check('12. Payment Checkout Initiation', res.status === 200 && Boolean(checkoutId), `Checkout ID: ${checkoutId}, Amount: ${data.paymentRequest?.amountPiasters} piasters`);
+      check(
+        '12. No direct money-transfer checkout (XPay gateway only)',
+        exposed.length === 0,
+        exposed.length === 0
+          ? 'Offline payment routes are absent'
+          : `Exposed: ${exposed.join(', ')}`
+      );
     } catch (err) {
-      check('12. Payment Checkout Initiation', false, err.message);
+      check('12. No direct money-transfer checkout (XPay gateway only)', false, err.message);
     }
 
-    // 13. My Payment Requests Ledger
-    if (checkoutId) {
-      try {
-        const res = await fetch(`${PROD_URL}/api/payments/my-requests`, {
-          headers: { Authorization: `Bearer ${testToken}` },
-        });
-        const data = await res.json();
-        const found = data.requests?.some(r => r.id === checkoutId);
-        check('13. My Payment Requests Ledger', res.status === 200 && found, `Status: ${res.status}, Count: ${data.requests?.length}`);
-      } catch (err) {
-        check('13. My Payment Requests Ledger', false, err.message);
-      }
+    // 13. The customer-facing subscription summary names no manual payment method
+    //
+    // The account's own plan and period are still readable, and the history is
+    // still the account's own record. What must not appear is a manual rail:
+    // no wallet, no InstaPay address and no bank transfer, because the platform
+    // has no way to receive one.
+    //
+    // The scan covers the fields the candidate is shown. The historical rows
+    // are skipped on purpose: they are what was sold in the past, and an old
+    // row is a record rather than an instruction.
+    try {
+      const res = await fetch(`${PROD_URL}/api/subscription/current`, {
+        headers: { Authorization: `Bearer ${testToken}` },
+      });
+      const data = await res.json();
+      const { history, ...visible } = data ?? {};
+      const manualRails = ['vodafone', 'instapay', 'wallet', 'bank transfer', 'mobile money'];
+      const named = manualRails.filter((rail) =>
+        JSON.stringify(visible).toLowerCase().includes(rail)
+      );
+      check(
+        '13. Subscription summary names no manual payment method',
+        res.status === 200 && named.length === 0,
+        `Status: ${res.status}${named.length ? `, named: ${named.join(', ')}` : ''}`
+      );
+    } catch (err) {
+      check('13. Subscription summary names no manual payment method', false, err.message);
     }
 
     // 14. Coupon Validation Endpoint
