@@ -1,3 +1,9 @@
+> **About this repository:** this is the code for **Aionvia** (<https://aionvia.pages.dev>), a free career-guidance platform I founded in 2026. The repository name `careerdev4ai` comes from an earlier name of the project; the product is Aionvia.
+>
+> Aionvia helps students, graduates and career starters choose a direction and build toward it. If you do not know which field fits you, it asks simple questions and suggests options from your skills, then guides you step by step with a roadmap, learning, projects, a CV builder and interview practice.
+>
+> Built and led by [Ahmed Ebrahim](https://github.com/ahmedghannam801) (product, roadmap and launch), using AI-assisted development. Technical documentation follows.
+
 # Aionvia
 
 Aionvia is a personal career operating system: goals, skills, roadmap,
