@@ -47,7 +47,7 @@ describe('Rate limiting — the identity a limit is counted against', () => {
     // value for every caller, and using it would put every caller in one
     // bucket.
     const req = fakeRequest({}, undefined);
-    req.ip = '127.0.0.1';
+    (req as unknown as { ip: string }).ip = '127.0.0.1';
     assert.equal(clientAddress(req), '127.0.0.1');
 
     const real = fakeRequest({ 'cf-connecting-ip': '198.51.100.9' });
