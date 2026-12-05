@@ -98,12 +98,38 @@ async function boxOf(page: Page, selector: string) {
  * browser reports the logical keyword `start` in both directions, and only
  * resolves it when it lays the text out. So the text run itself is measured,
  * which is what the reader actually sees.
+ *
+ * The headline arrives word by word, so its text is not a bare text node: each
+ * word sits in its own element and the plain sentence is kept in a
+ * screen-reader-only copy. The run that is measured is therefore the first
+ * visible text node in the headline, skipping that hidden copy.
  */
 async function readingEdge(page: Page) {
   return page.evaluate(() => {
     const heading = document.querySelector('h1');
-    const node = heading?.firstChild;
-    if (!heading || !node || node.nodeType !== Node.TEXT_NODE) return null;
+    if (!heading) return null;
+
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    let node: Node | null = null;
+
+    for (let current = walker.nextNode(); current; current = walker.nextNode()) {
+      const text = current.textContent ?? '';
+      if (!text.trim()) continue;
+
+      const parent = current.parentElement;
+      if (!parent || parent.closest('.sr-only')) continue;
+
+      const style = window.getComputedStyle(parent);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+
+      const parentBox = parent.getBoundingClientRect();
+      if (parentBox.width <= 1 || parentBox.height <= 1) continue;
+
+      node = current;
+      break;
+    }
+
+    if (!node) return null;
 
     const range = document.createRange();
     range.setStart(node, 0);
