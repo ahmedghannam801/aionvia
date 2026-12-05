@@ -12,6 +12,7 @@ import type { Request, Response, NextFunction } from 'express';
 
 import { limitIdentity } from './address.ts';
 import { consumeRateLimits } from './store.ts';
+import { logEvent, metrics } from '../observability/telemetry.ts';
 import type { RateLimitDecision, RateLimitRule } from './rules.ts';
 
 /**
@@ -43,6 +44,17 @@ export function rateLimit(rule: RateLimitRule) {
       (req as RateLimitedRequest).rateLimitDecision = decision;
 
       if (decision.allowed) return next();
+
+      // A refused request is the one an operator wants to see: it says the
+      // platform is protecting itself, and it says which limit did it.
+      metrics.rateLimitEvents.inc({ namespace: decision.namespace });
+      logEvent('rate_limit_refused', {
+        namespace: decision.namespace,
+        limit: decision.limit,
+        used: decision.used,
+        retryAfterSeconds: decision.retryAfterSeconds,
+        source: decision.source,
+      });
 
       res.setHeader('Retry-After', String(decision.retryAfterSeconds));
       res.setHeader('X-RateLimit-Limit', String(decision.limit));
@@ -78,6 +90,15 @@ export function rateLimitAll(rules: RateLimitRule[]) {
       const refused = decisions.find((decision) => !decision.allowed);
 
       if (refused) {
+        metrics.rateLimitEvents.inc({ namespace: refused.namespace });
+        logEvent('rate_limit_refused', {
+          namespace: refused.namespace,
+          limit: refused.limit,
+          used: refused.used,
+          retryAfterSeconds: refused.retryAfterSeconds,
+          source: refused.source,
+        });
+
         res.setHeader('Retry-After', String(refused.retryAfterSeconds));
         res.setHeader('X-RateLimit-Limit', String(refused.limit));
         res.setHeader('X-RateLimit-Remaining', '0');

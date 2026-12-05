@@ -21,6 +21,7 @@
 import { createHash } from 'node:crypto';
 
 import { getSupabaseServer } from '../db/supabase.ts';
+import { metrics } from '../observability/telemetry.ts';
 import type { RateLimitDecision, RateLimitRule, RateLimitSubject } from './rules.ts';
 
 /**
@@ -311,6 +312,7 @@ export async function consumeRateLimits(
     // keeps working on its own counters, and says so.
     fallbackCount += 1;
     lastSource = 'memory';
+    metrics.rateLimitFallbacks.inc({ namespace: 'all' });
     console.warn(
       'The rate-limit counters are not available; counting in this process instead.',
       error instanceof Error ? error.message : error
