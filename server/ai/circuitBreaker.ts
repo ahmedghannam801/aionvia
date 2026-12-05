@@ -164,7 +164,9 @@ export class CircuitBreaker {
    * closes. In closed the failure count is left alone — the provider being
    * reachable says nothing about whether its recent failures were its fault.
    */
-  recordNeutral(): void {
+  recordNeutral(now = Date.now()): void {
+    this.sync(now);
+
     if (this.state === 'half-open') {
       this.recordSuccess();
       return;
