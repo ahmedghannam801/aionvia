@@ -82,6 +82,7 @@ import {
 } from './server/ai/provider.ts';
 import { rateLimit } from './server/rateLimit/middleware.ts';
 import { RATE_LIMITS } from './server/rateLimit/rules.ts';
+import { readIdempotencyKey } from './server/db/idempotency.ts';
 import { requestTelemetry } from './server/observability/request.ts';
 import { metricsSnapshot, resetMetrics } from './server/observability/telemetry.ts';
 import { getAiProviderCircuitState } from './server/ai/provider.ts';
@@ -5861,20 +5862,27 @@ app.post('/api/job-applications', requireAuth, async (req: Request, res: Respons
     if (nextActionDate && Number.isNaN(new Date(nextActionDate).getTime())) {
       return res.status(400).json({ error: 'Invalid nextActionDate' });
     }
-    const application = await createJobApplication(req.authUser!.id, {
-      jobId: str(body.jobId, 100) ?? undefined,
-      company,
-      role,
-      location: str(body.location, 200) ?? undefined,
-      workMode: str(body.workMode, 50) ?? undefined,
-      stage: (stage ?? undefined) as (typeof APPLICATION_STAGES)[number] | undefined,
-      appliedDate: appliedDate ?? undefined,
-      nextAction: str(body.nextAction, 500) ?? undefined,
-      nextActionDate: nextActionDate ?? undefined,
-      notes: str(body.notes, 20000) ?? undefined,
-      salaryDiscussed: str(body.salaryDiscussed, 100) ?? undefined,
-      interviewStageDetails: str(body.interviewStageDetails, 500) ?? undefined,
-    });
+    const application = await createJobApplication(
+      req.authUser!.id,
+      {
+        jobId: str(body.jobId, 100) ?? undefined,
+        company,
+        role,
+        location: str(body.location, 200) ?? undefined,
+        workMode: str(body.workMode, 50) ?? undefined,
+        stage: (stage ?? undefined) as (typeof APPLICATION_STAGES)[number] | undefined,
+        appliedDate: appliedDate ?? undefined,
+        nextAction: str(body.nextAction, 500) ?? undefined,
+        nextActionDate: nextActionDate ?? undefined,
+        notes: str(body.notes, 20000) ?? undefined,
+        salaryDiscussed: str(body.salaryDiscussed, 100) ?? undefined,
+        interviewStageDetails: str(body.interviewStageDetails, 500) ?? undefined,
+      },
+      // The key the caller sent for this operation. The same key means the
+      // same application, so a retry is answered with the application that
+      // already exists instead of creating a second one.
+      readIdempotencyKey(req.headers['idempotency-key'], body)
+    );
     return res.status(201).json({ success: true, application });
   } catch (error) {
     console.error('Failed to create job application:', error);

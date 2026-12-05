@@ -8,6 +8,7 @@
 // Ownership: profile_id = auth.users.id; the id is always the verified
 // Supabase user id, never a client-supplied value.
 import { getSupabaseServer } from './supabase';
+import { isUniqueViolation } from './idempotency.ts';
 
 export type ApplicationStage =
   | 'saved'
@@ -134,9 +135,20 @@ export async function getJobApplication(
   return data ? toDTO(data as JobApplicationRow) : null;
 }
 
+/**
+ * Creates a job application.
+ *
+ * When the caller sends an idempotency key, the operation is idempotent: the
+ * same key means the same application, so a retry is answered with the
+ * application that already exists instead of creating a second one.
+ *
+ * Without a key there is nothing to tell a retry from a second application,
+ * and the row is created. That is the caller's choice to make.
+ */
 export async function createJobApplication(
   profileId: string,
-  input: CreateJobApplicationInput
+  input: CreateJobApplicationInput,
+  idempotencyKey?: string | null
 ): Promise<JobApplicationDTO> {
   const row: Record<string, unknown> = {
     profile_id: profileId,
@@ -160,13 +172,48 @@ export async function createJobApplication(
   if (input.salaryDiscussed !== undefined && input.salaryDiscussed !== null) {
     row.salary_discussed = input.salaryDiscussed;
   }
+
+  if (idempotencyKey) {
+    row.idempotency_key = idempotencyKey;
+  }
+
   const { data, error } = await getSupabaseServer()
     .from('job_applications')
     .insert(row)
     .select(SELECT_COLUMNS)
     .single();
-  if (error) throw error;
+
+  if (error) {
+    // The same operation, sent twice. The row that is already there IS the
+    // answer to this request, so it is returned instead of a failure.
+    if (idempotencyKey && isUniqueViolation(error)) {
+      const existing = await findJobApplicationByIdempotencyKey(profileId, idempotencyKey);
+      if (existing) return existing;
+    }
+    throw error;
+  }
+
   return toDTO(data as JobApplicationRow);
+}
+
+/**
+ * The application that an idempotency key already produced.
+ *
+ * The key is scoped to the candidate, so one candidate's key can never reach
+ * another candidate's row.
+ */
+export async function findJobApplicationByIdempotencyKey(
+  profileId: string,
+  idempotencyKey: string
+): Promise<JobApplicationDTO | null> {
+  const { data, error } = await getSupabaseServer()
+    .from('job_applications')
+    .select(SELECT_COLUMNS)
+    .eq('profile_id', profileId)
+    .eq('idempotency_key', idempotencyKey)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toDTO(data as JobApplicationRow) : null;
 }
 
 export async function updateJobApplication(
