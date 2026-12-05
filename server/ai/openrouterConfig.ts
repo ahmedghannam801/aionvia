@@ -65,6 +65,12 @@ export function isOpenRouterConfigured(): boolean {
 
 /**
  * Normalizes HTTP status and errors into an OpenRouterError.
+ *
+ * The status is taken from the argument when there is one, and from the error
+ * itself otherwise. An error that carries its own status — the shape a
+ * `fetch` rejection or an SDK error has — would otherwise be classified as an
+ * unknown failure, and a 503 would not be recognised as the temporary
+ * unavailability it is.
  */
 export function normalizeOpenRouterError(err: unknown, status?: number): OpenRouterError {
   if (err instanceof OpenRouterError) return err;
@@ -72,7 +78,17 @@ export function normalizeOpenRouterError(err: unknown, status?: number): OpenRou
   const message = String((err as { message?: unknown })?.message ?? err ?? 'Unknown OpenRouter error');
   const code = (err as { code?: string })?.code ?? 'openrouter_error';
 
-  if (status === 401 || message.includes('401') || message.includes('Unauthorized') || message.includes('invalid api key')) {
+  const effectiveStatus =
+    status ??
+    (err as { status?: number; statusCode?: number })?.status ??
+    (err as { status?: number; statusCode?: number })?.statusCode;
+
+  if (
+    effectiveStatus === 401 ||
+    message.includes('401') ||
+    message.includes('Unauthorized') ||
+    message.includes('invalid api key')
+  ) {
     return new OpenRouterError('OpenRouter authentication failed: invalid API key', {
       status: 401,
       code: 'unauthorized',
@@ -80,7 +96,12 @@ export function normalizeOpenRouterError(err: unknown, status?: number): OpenRou
     });
   }
 
-  if (status === 429 || message.includes('429') || message.includes('rate limit') || message.includes('quota')) {
+  if (
+    effectiveStatus === 429 ||
+    message.includes('429') ||
+    message.includes('rate limit') ||
+    message.includes('quota')
+  ) {
     return new OpenRouterError('OpenRouter rate limit or quota exceeded', {
       status: 429,
       code: 'rate_limited',
@@ -89,9 +110,9 @@ export function normalizeOpenRouterError(err: unknown, status?: number): OpenRou
   }
 
   if (
-    status === 502 ||
-    status === 503 ||
-    status === 504 ||
+    effectiveStatus === 502 ||
+    effectiveStatus === 503 ||
+    effectiveStatus === 504 ||
     message.includes('502') ||
     message.includes('503') ||
     message.includes('504') ||
@@ -102,16 +123,16 @@ export function normalizeOpenRouterError(err: unknown, status?: number): OpenRou
     message.includes('ETIMEDOUT')
   ) {
     return new OpenRouterError('OpenRouter service temporarily unavailable or timed out', {
-      status: status ?? 503,
+      status: effectiveStatus ?? 503,
       code: 'service_unavailable',
       retryable: true,
     });
   }
 
   return new OpenRouterError(message, {
-    status: status ?? 500,
+    status: effectiveStatus ?? 500,
     code,
-    retryable: status !== undefined && status >= 500,
+    retryable: effectiveStatus !== undefined && effectiveStatus >= 500,
   });
 }
 
