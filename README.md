@@ -1,4 +1,4 @@
-> **About this repository:** this is the code for **Aionvia** (<https://aionvia.pages.dev>), a free career-guidance platform I founded in 2026. The repository was formerly named `careerdev4ai`; the product is Aionvia.
+> **About this repository:** this is the code for **Aionvia** (<https://aionvia.site>), a free career-guidance platform I founded in 2026. The repository was formerly named `careerdev4ai`; the product is Aionvia.
 >
 > Aionvia helps students, graduates and career starters choose a direction and build toward it. If you do not know which field fits you, it asks simple questions and suggests options from your skills, then guides you step by step with a roadmap, learning, projects, a CV builder and interview practice.
 >
