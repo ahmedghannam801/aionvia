@@ -523,7 +523,7 @@ import {
   JobSearchError,
 } from './server/jsearch/client.ts';
 import { searchAllJobs } from './server/jobs/feed.ts';
-import { semanticFactorsFor } from './server/jobs/semantic.ts';
+import { querySemanticFactors } from './server/jobs/semantic.ts';
 import { loadMatchCandidate } from './server/jobs/candidate.ts';
 import { explainJobs } from './server/jobs/match.ts';
 import { buildRecommendationQuery, rankRecommendations } from './server/jobs/recommend.ts';
@@ -6856,19 +6856,14 @@ app.get('/api/jobs/search', requireAuth, jobSearchRateLimit, async (req: Request
 
     // The semantic factor is computed for the whole result set in one go, so
     // the cost is one model call and one comparison however many postings
-    // came back. It is an addition: when it cannot be computed, the exact
-    // factors carry the whole score exactly as before.
-    const semanticFactors = await semanticFactorsFor(
+    // came back. It compares each posting with the words the candidate
+    // searched for, never with their profile: the profile is private, and the
+    // free embedding tier lets the provider use what it is given. When it
+    // cannot be computed, the exact factors carry the whole score exactly as
+    // before.
+    const semanticFactors = await querySemanticFactors(
       result.jobs,
-      req.authUser!.id,
-      {
-        headline: candidate.headline,
-        skillNames: candidate.skillNames,
-        targetRoleTitles: candidate.targetRole ? [candidate.targetRole] : [],
-        experienceLevel: candidate.experienceLevel,
-        educationLevel: candidate.educationLevel,
-        location: candidate.city,
-      },
+      typeof req.query.query === 'string' ? req.query.query : '',
       CATALOG_SKILL_NAMES
     );
 
@@ -6939,20 +6934,10 @@ app.get('/api/jobs/recommend', requireAuth, jobSearchRateLimit, async (req: Requ
       numPages: 2,
     });
 
-    // One batch, one model call, however many postings came back.
-    const semanticFactors = await semanticFactorsFor(
-      result.jobs,
-      req.authUser!.id,
-      {
-        headline: candidate.headline,
-        skillNames: candidate.skillNames,
-        targetRoleTitles: candidate.targetRole ? [candidate.targetRole] : [],
-        experienceLevel: candidate.experienceLevel,
-        educationLevel: candidate.educationLevel,
-        location: candidate.city,
-      },
-      CATALOG_SKILL_NAMES
-    );
+    // No semantic factor here: there is no query to compare against, and the
+    // candidate's own profile is not embedded. The exact factors carry the
+    // whole score.
+    const semanticFactors = new Map<string, never>();
 
     const breakdowns = explainJobs(result.jobs, candidate, semanticFactors);
     const limit = Math.min(24, Math.max(1, Number(req.query.limit) || 12));
@@ -7028,19 +7013,9 @@ app.post('/api/jobs/compare', requireAuth, jobSearchRateLimit, async (req: Reque
       });
     }
 
-    const semanticFactors = await semanticFactorsFor(
-      jobs,
-      req.authUser!.id,
-      {
-        headline: candidate.headline,
-        skillNames: candidate.skillNames,
-        targetRoleTitles: candidate.targetRole ? [candidate.targetRole] : [],
-        experienceLevel: candidate.experienceLevel,
-        educationLevel: candidate.educationLevel,
-        location: candidate.city,
-      },
-      CATALOG_SKILL_NAMES
-    );
+    // No semantic factor for a comparison either: there is no query in a
+    // comparison, and a candidate's profile is not embedded.
+    const semanticFactors = new Map<string, never>();
 
     const breakdowns = explainJobs(jobs, candidate, semanticFactors);
     const comparison = compareJobs(jobs, breakdowns);
@@ -7082,19 +7057,9 @@ app.get('/api/jobs/insights', requireAuth, jobSearchRateLimit, async (req: Reque
 
     const result = await searchAllJobs({ ...filters, query: 'jobs', numPages: 2 });
 
-    const semanticFactors = await semanticFactorsFor(
-      result.jobs,
-      req.authUser!.id,
-      {
-        headline: candidate.headline,
-        skillNames: candidate.skillNames,
-        targetRoleTitles: candidate.targetRole ? [candidate.targetRole] : [],
-        experienceLevel: candidate.experienceLevel,
-        educationLevel: candidate.educationLevel,
-        location: candidate.city,
-      },
-      CATALOG_SKILL_NAMES
-    );
+    // Insights aggregate a fixed sweep, not a search, so there is no query to
+    // measure a posting against and the profile is not embedded.
+    const semanticFactors = new Map<string, never>();
 
     const breakdowns = explainJobs(result.jobs, candidate, semanticFactors);
     const insights = computeJobInsights(result.jobs, breakdowns);
