@@ -46,6 +46,7 @@ describe('Jobs & Internships source and filter contract', () => {
       'jobicy',
       'himalayas',
       'remoteok',
+      'jooble',
     ]);
     assert.deepEqual(Object.values(JOB_SOURCE_LABELS), [
       'Google Jobs',
@@ -59,6 +60,7 @@ describe('Jobs & Internships source and filter contract', () => {
       'Jobicy',
       'Himalayas',
       'Remote OK',
+      'Jooble',
     ]);
     // Wonderin still publishes no feed, so the interface must still say so
     // rather than claim postings it has not fetched.
@@ -73,7 +75,7 @@ describe('Jobs & Internships source and filter contract', () => {
   it('names the key-free boards in the interface', () => {
     // A posting read from Remotive says Remotive, so the footer that names the
     // boards has to name it too.
-    for (const board of ['remotive', 'arbeitnow', 'jobicy', 'himalayas', 'remoteok']) {
+    for (const board of ['remotive', 'arbeitnow', 'jobicy', 'himalayas', 'remoteok', 'jooble']) {
       assert.match(jobsView, new RegExp(`'${board}'`));
     }
   });
