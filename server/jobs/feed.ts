@@ -207,6 +207,31 @@ function searchCountry(value: unknown): string | null {
 }
 
 /**
+ * The places a posting names in words rather than in a country field.
+ *
+ * Several boards send a location string and no country code at all, so a
+ * London job reached an Egypt list looking stateless. The candidate's own
+ * country is recognised the same way, which is what puts a local posting
+ * above a remote one.
+ */
+const COUNTRY_PLACE_HINTS: Record<string, RegExp> = {
+  eg: /egypt|cairo|alexandria|giza|tanta|mansoura|luxor|aswan|suez|port said|ismailia/i,
+  sa: /saudi|riyadh|jeddah|dammam|khobar/i,
+  ae: /united arab emirates|\buae\b|dubai|abu dhabi|sharjah/i,
+  qa: /qatar|doha/i,
+  kw: /kuwait/i,
+  bh: /bahrain|manama/i,
+  om: /oman|muscat/i,
+  jo: /jordan|amman/i,
+  uk: /united kingdom|\buk\b|london|manchester|birmingham|edinburgh|leeds/i,
+  de: /germany|berlin|munich|hamburg|frankfurt|stuttgart/i,
+  us: /united states|\busa\b|new york|san francisco|seattle|austin|boston|chicago|atlanta|denver/i,
+};
+
+/** The posting states the work can be done from anywhere. */
+const ANYWHERE = /remote|anywhere|worldwide|global|work from home|wfh|distributed/i;
+
+/**
  * The vacancies that belong to this search, in the order a candidate reads.
  *
  * WHY THIS EXISTS
@@ -233,13 +258,22 @@ export function rankJobsForCandidate(
   const country = searchCountry(params.country);
   if (tokens.length === 0 && !country) return jobs;
 
+  const placeHints = country ? COUNTRY_PLACE_HINTS[country] : undefined;
+
   const scored = jobs.map((job) => {
     const relevance = titleRelevance(job.title, tokens);
     const jobCountry = (job.country ?? '').trim().toLowerCase();
+    const location = (job.location ?? '').trim();
+    const anywhere = ANYWHERE.test(location);
     const local = Boolean(country && jobCountry && jobCountry === country);
     const foreign = Boolean(country && jobCountry && jobCountry !== country);
-    const remote = job.isRemote === true;
-    return { job, relevance, local, foreign, remote };
+    const remote = job.isRemote === true || anywhere;
+    // The posting names a place in its location line and no country at all.
+    const localPlace = Boolean(country && placeHints && placeHints.test(location));
+    const foreignPlace = Boolean(
+      country && !jobCountry && location && !localPlace && !anywhere
+    );
+    return { job, relevance, local, foreign, remote, localPlace, foreignPlace };
   });
 
   const relevant = scored.filter((entry) => {
@@ -248,13 +282,16 @@ export function rankJobsForCandidate(
     // A posting in another country is only for this candidate when the
     // employer says it can be done from anywhere.
     if (entry.foreign && !entry.remote) return false;
+    // The same rule for a posting that names a foreign city instead of a
+    // country code.
+    if (entry.foreignPlace) return false;
     return true;
   });
 
   if (relevant.length === 0) return jobs;
 
-  const rank = (entry: { local: boolean; remote: boolean }): number => {
-    if (entry.local) return 0;
+  const rank = (entry: { local: boolean; localPlace: boolean; remote: boolean }): number => {
+    if (entry.local || entry.localPlace) return 0;
     if (entry.remote) return 1;
     return 2;
   };
