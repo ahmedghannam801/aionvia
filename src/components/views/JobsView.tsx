@@ -1094,6 +1094,7 @@ export const JobsView: React.FC<JobsViewProps> = ({ onNavigate }) => {
                 'jobicy',
                 'himalayas',
                 'remoteok',
+                'jooble',
               ] as const
             ).map((board) => (
               <span
