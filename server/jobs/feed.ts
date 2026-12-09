@@ -232,6 +232,17 @@ const COUNTRY_PLACE_HINTS: Record<string, RegExp> = {
 const ANYWHERE = /remote|anywhere|worldwide|global|work from home|wfh|distributed/i;
 
 /**
+ * Cities a posting names when it means "you would work here".
+ *
+ * A board that sends no country code still says the city, and a London
+ * vacancy in an Egypt list is the posting a candidate cannot use. A board
+ * that sends only a country ("Poland", "Europe") is a remote-first board
+ * speaking about reach, not a desk, so that posting stays.
+ */
+const FOREIGN_CITIES =
+  /\b(london|manchester|birmingham|edinburgh|leeds|bristol|glasgow|dublin|berlin|munich|hamburg|frankfurt|stuttgart|cologne|paris|lyon|madrid|barcelona|lisbon|porto|amsterdam|rotterdam|brussels|warsaw|krakow|wroclaw|prague|vienna|zurich|geneva|stockholm|oslo|copenhagen|helsinki|milan|rome|turin|athens|istanbul|ankara|dubai|abu dhabi|riyadh|jeddah|doha|kuwait city|manama|muscat|amman|beirut|tel aviv|singapore|bangalore|bengaluru|hyderabad|pune|mumbai|delhi|gurgaon|noida|chennai|tokyo|osaka|seoul|shanghai|beijing|shenzhen|hong kong|taipei|sydney|melbourne|brisbane|auckland|toronto|vancouver|montreal|new york|san francisco|seattle|austin|boston|chicago|atlanta|denver|los angeles|san diego|dallas|houston|miami|phoenix|philadelphia|washington)\b/i;
+
+/**
  * The vacancies that belong to this search, in the order a candidate reads.
  *
  * WHY THIS EXISTS
@@ -271,14 +282,16 @@ export function rankJobsForCandidate(
     // The posting names a place in its location line and no country at all.
     const localPlace = Boolean(country && placeHints && placeHints.test(location));
     const foreignPlace = Boolean(
-      country && !jobCountry && location && !localPlace && !anywhere
+      country && !localPlace && FOREIGN_CITIES.test(location) && !anywhere
     );
     return { job, relevance, local, foreign, remote, localPlace, foreignPlace };
   });
 
-  const relevant = scored.filter((entry) => {
-    // A title that shares nothing with the role is a different job.
-    if (tokens.length > 0 && entry.relevance === 0) return false;
+  const onRole = scored.filter(
+    (entry) => tokens.length === 0 || entry.relevance > 0
+  );
+
+  const relevant = onRole.filter((entry) => {
     // A posting in another country is only for this candidate when the
     // employer says it can be done from anywhere.
     if (entry.foreign && !entry.remote) return false;
@@ -290,13 +303,22 @@ export function rankJobsForCandidate(
 
   if (relevant.length === 0) return jobs;
 
+  // A short list is a dead end. When the country rule leaves fewer postings
+  // than a candidate can read, the role's own vacancies come back at the end
+  // of the list, behind everything that is in reach: a nearby posting still
+  // beats an empty screen.
+  const thin = relevant.length < 6;
+  const overflow = thin
+    ? onRole.filter((entry) => !relevant.includes(entry))
+    : [];
+
   const rank = (entry: { local: boolean; localPlace: boolean; remote: boolean }): number => {
     if (entry.local || entry.localPlace) return 0;
     if (entry.remote) return 1;
     return 2;
   };
 
-  return relevant
+  return [...relevant, ...overflow]
     .sort((a, b) => {
       const byRank = rank(a) - rank(b);
       if (byRank !== 0) return byRank;
