@@ -166,6 +166,109 @@ function providerFailureMessage(error: unknown): string {
  * parameter — so the candidate's filters are applied to their records in this
  * process.
  */
+
+/**
+ * The words that say nothing about which job a vacancy is.
+ *
+ * "Senior" and "remote" are conditions of a job, not the job itself, and a
+ * title match on one of them would let a Senior Financial Analyst through a
+ * search for machine learning roles.
+ */
+const ROLE_STOPWORDS = new Set([
+  'a', 'an', 'the', 'and', 'or', 'of', 'for', 'in', 'at', 'to', 'with', 'on',
+  'job', 'jobs', 'role', 'roles', 'position', 'positions', 'opening', 'openings',
+  'vacancy', 'vacancies', 'work', 'working', 'remote', 'hybrid', 'onsite',
+  'senior', 'junior', 'mid', 'middle', 'lead', 'head', 'staff', 'principal',
+  'intern', 'internship', 'trainee', 'graduate', 'entry', 'level',
+  'full', 'part', 'time', 'fulltime', 'parttime', 'contract', 'contractor',
+]);
+
+/** The words of the role the candidate is searching for. */
+function roleTokens(query: string): string[] {
+  const tokens = query
+    .toLowerCase()
+    .split(/[^a-z0-9+#.]+/i)
+    .map((token) => token.replace(/^[.]+|[.]+$/g, ''))
+    .filter((token) => token.length > 1 && !ROLE_STOPWORDS.has(token));
+  return Array.from(new Set(tokens));
+}
+
+/** How many of the role's own words the vacancy title carries. */
+function titleRelevance(title: string, tokens: string[]): number {
+  if (tokens.length === 0) return 0;
+  const lower = title.toLowerCase();
+  return tokens.filter((token) => lower.includes(token)).length;
+}
+
+/** The two-letter country the search is for, when the caller named one. */
+function searchCountry(value: unknown): string | null {
+  const code = String(value ?? '').trim().toLowerCase();
+  return /^[a-z]{2}$/.test(code) ? code : null;
+}
+
+/**
+ * The vacancies that belong to this search, in the order a candidate reads.
+ *
+ * WHY THIS EXISTS
+ * The boards are read independently and merged, so a search for a machine
+ * learning role in Egypt used to return whatever the remote-only boards
+ * happened to hold that day: an OTC trader in Singapore, a data rater in
+ * Romania, every card stamped Remote. The merge was honest and the list was
+ * useless.
+ *
+ * A vacancy stays when its title carries a word of the role, and when it is
+ * in the candidate's own country or the employer states it can be done from
+ * anywhere. Local postings come first, then remote ones, then the rest by how
+ * much of the role the title carries.
+ *
+ * A filter that leaves nothing is not an answer, so the unfiltered list is
+ * returned rather than an empty screen: the candidate is told the list is
+ * short, never that no such job exists.
+ */
+export function rankJobsForCandidate(
+  jobs: LiveJob[],
+  params: { query?: unknown; country?: unknown }
+): LiveJob[] {
+  const tokens = roleTokens(String(params.query ?? ''));
+  const country = searchCountry(params.country);
+  if (tokens.length === 0 && !country) return jobs;
+
+  const scored = jobs.map((job) => {
+    const relevance = titleRelevance(job.title, tokens);
+    const jobCountry = (job.country ?? '').trim().toLowerCase();
+    const local = Boolean(country && jobCountry && jobCountry === country);
+    const foreign = Boolean(country && jobCountry && jobCountry !== country);
+    const remote = job.isRemote === true;
+    return { job, relevance, local, foreign, remote };
+  });
+
+  const relevant = scored.filter((entry) => {
+    // A title that shares nothing with the role is a different job.
+    if (tokens.length > 0 && entry.relevance === 0) return false;
+    // A posting in another country is only for this candidate when the
+    // employer says it can be done from anywhere.
+    if (entry.foreign && !entry.remote) return false;
+    return true;
+  });
+
+  if (relevant.length === 0) return jobs;
+
+  const rank = (entry: { local: boolean; remote: boolean }): number => {
+    if (entry.local) return 0;
+    if (entry.remote) return 1;
+    return 2;
+  };
+
+  return relevant
+    .sort((a, b) => {
+      const byRank = rank(a) - rank(b);
+      if (byRank !== 0) return byRank;
+      if (a.relevance !== b.relevance) return b.relevance - a.relevance;
+      return (Date.parse(b.job.postedAt ?? '') || 0) - (Date.parse(a.job.postedAt ?? '') || 0);
+    })
+    .map((entry) => entry.job);
+}
+
 export async function searchAllJobs(
   rawParams: Record<string, unknown>,
   options: { bypassCache?: boolean } = {}
@@ -260,8 +363,12 @@ export async function searchAllJobs(
     requestedSources
   );
 
-  const jobs = dedupeLiveJobs(
-    preferRicherCopy([...providerJobs, ...publicJobs, ...filteredAts])
+  // The three sources answer different questions, so their answers are put
+  // in the candidate's own terms before they are shown: the role they asked
+  // for, and the country they are in.
+  const jobs = rankJobsForCandidate(
+    dedupeLiveJobs(preferRicherCopy([...providerJobs, ...publicJobs, ...filteredAts])),
+    { query: rawParams.query, country: rawParams.country }
   );
 
   const boardsRead = [

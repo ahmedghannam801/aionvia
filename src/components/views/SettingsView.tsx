@@ -59,6 +59,24 @@ const getClientLabel = (): string => {
   return `${browser} / ${os}`;
 };
 
+/**
+ * The account address, with the part that identifies the person hidden.
+ *
+ * The Account screen is the one place the address is printed, and a shared or
+ * demonstration session showed the owner's own mailbox in full. The first two
+ * characters and the domain are enough for the person to recognise their own
+ * address; the rest is not the screen's to show.
+ */
+function maskEmail(value: string | null | undefined): string {
+  const address = (value ?? '').trim();
+  const at = address.lastIndexOf('@');
+  if (!address || at <= 0) return address;
+  const local = address.slice(0, at);
+  const domain = address.slice(at);
+  const shown = local.slice(0, 2);
+  return `${shown}${'•'.repeat(Math.max(3, local.length - shown.length))}${domain}`;
+}
+
 export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = ({
   onNavigate,
 }) => {
@@ -373,7 +391,7 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
 
               <div className="p-3.5 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-subtle)] space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{t('Primary Email')}</span>
-                <p className="break-words font-semibold text-[var(--text-primary)]">{profile.email}</p>
+                <p className="break-words font-semibold text-[var(--text-primary)]">{maskEmail(profile.email)}</p>
               </div>
 
               <div className="p-3.5 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-subtle)] space-y-1">

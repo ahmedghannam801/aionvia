@@ -261,6 +261,20 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
   // template from an off-screen frame; a DOCX is built by the server.
   const [exportError, setExportError] = useState<string | null>(null);
   const [isExportingDocx, setIsExportingDocx] = useState(false);
+
+  /**
+   * The document already drawn, waiting to be handed to the browser.
+   *
+   * Held against the exact CV, template and language it was drawn from, so a
+   * stale file can never be downloaded in place of the one on the screen.
+   */
+  const pdfReadyRef = useRef<{
+    cv: typeof activeCV;
+    templateId: string;
+    language: string;
+    bytes: Uint8Array;
+    fileName: string;
+  } | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   // The phase the PDF export is in, so a slow phone says "Drawing page 3"
   // rather than showing an unresponsive button.
@@ -332,15 +346,36 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
    */
   useEffect(() => {
     let cancelled = false;
-    void import('../../lib/pdf/pdfFonts')
-      .then((module) => (cancelled ? null : module.loadPdfFonts('/fonts')))
-      .catch(() => {
-        // A warm-up that fails changes nothing: the export fetches them again.
-      });
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const { generateCvPdf } = await import('../../lib/cvPdfExport');
+          const name = activeCV.fullName?.trim() || 'CV';
+          const drawn = await generateCvPdf({
+            cv: activeCV,
+            template: studioTemplate,
+            language: settings.resumeLanguage,
+            title: `${name} - CV`,
+            author: name,
+          });
+          if (cancelled) return;
+          pdfReadyRef.current = {
+            cv: activeCV,
+            templateId: settings.cvTemplateId,
+            language: settings.resumeLanguage,
+            bytes: drawn.bytes,
+            fileName: drawn.fileName,
+          };
+        } catch {
+          // A document that cannot be drawn now is drawn when it is asked for.
+        }
+      })();
+    }, 1200);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [activeCV, studioTemplate, settings.resumeLanguage, settings.cvTemplateId]);
 
   const handlePdfExport = async () => {
     if (isExportingPdf) return;
@@ -355,6 +390,23 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
       }
 
       const name = activeCV.fullName?.trim() || 'CV';
+
+      // A file that is already drawn is handed over in the same tick as the
+      // click, which is what the browser requires before it will download
+      // anything. Waiting for fonts and pages first was how the first click
+      // of a session ended with nothing.
+      const ready = pdfReadyRef.current;
+      if (
+        ready &&
+        ready.cv === activeCV &&
+        ready.templateId === settings.cvTemplateId &&
+        ready.language === settings.resumeLanguage
+      ) {
+        const { savePdf } = await import('../../lib/cvPdfExport');
+        savePdf(ready.bytes, ready.fileName);
+        return;
+      }
+
       const { downloadCvPdf } = await import('../../lib/cvPdfExport');
       await downloadCvPdf({
         cv: activeCV,

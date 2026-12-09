@@ -807,7 +807,7 @@ function readEnumList<T extends string>(
  * The postings are not the platform's own. They come from an aggregate of
  * public boards, and the interface says so and keeps the original link.
  */
-export const JOB_SOURCE_LABEL = 'Live vacancies via JSearch (aggregated from public job boards)';
+export const JOB_SOURCE_LABEL = 'Live vacancies from public job boards';
 export const JOB_SOURCE_ATTRIBUTION = 'JSearch';
 
 /** The countries the platform opens with, for the location picker. */

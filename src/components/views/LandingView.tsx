@@ -165,6 +165,24 @@ const navLinks = [
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
+            {/* The language switch sits on the public page, before the call
+                to action. An Arabic visitor met an English page and had to
+                sign in before the platform would speak their language. */}
+            <button
+              onClick={() =>
+                updateSettings({ language: settings.language === 'ar' ? 'en' : 'ar' })
+              }
+              lang={settings.language === 'ar' ? 'en' : 'ar'}
+              aria-label={
+                settings.language === 'ar'
+                  ? t('Switch the interface to English')
+                  : t('Switch the interface to Arabic')
+              }
+              className="whitespace-nowrap rounded-lg border border-[var(--color-border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--color-surface-secondary)] hover:text-[var(--text-primary)]"
+            >
+              {settings.language === 'ar' ? 'English' : 'عربي'}
+            </button>
+
             <button
               onClick={() => setMobileNavOpen((open) => !open)}
               aria-expanded={mobileNavOpen}
