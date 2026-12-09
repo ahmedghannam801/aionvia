@@ -38,7 +38,7 @@ import {
   buildContactPage as buildContactDocument,
   buildRefundPolicyPage,
 } from './businessInfo.ts';
-import { buildAnswersPage } from './answers.ts';
+import { buildAnswersPage, buildFaqPage } from './answers.ts';
 import { escapeHtml, renderPublicPage, type PublicPage } from './html.ts';
 import {
   breadcrumbSchema,
@@ -1145,6 +1145,12 @@ export async function resolvePublicPage(pathname: string): Promise<PublicPageRes
     page = buildAnswersPage('en');
   } else if (path === '/answers/ar') {
     page = buildAnswersPage('ar');
+  } else if (path === '/faq') {
+    // The server-rendered copy of the landing page's questions, so a crawler
+    // that does not run JavaScript can read and quote the answers.
+    page = buildFaqPage('en');
+  } else if (path === '/faq/ar') {
+    page = buildFaqPage('ar');
   } else if (path === '/careers') {
     page = buildCareersIndexPage();
   } else if (path.startsWith('/careers/')) {
