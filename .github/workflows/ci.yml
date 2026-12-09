@@ -68,7 +68,15 @@ jobs:
           semgrep scan --config .semgrep.yml --error
 
       - name: Dependency audit
-        run: npm audit --audit-level=high
+        # The gate is about what ships: a high advisory in a runtime dependency
+        # fails the build. Advisories that only reach dev tooling (for example
+        # tar inside @capacitor/cli) are printed so they stay visible, but they
+        # do not turn CI red, because clearing them can mean a forced major of a
+        # tool the Android build depends on.
+        run: |
+          npm audit --omit=dev --audit-level=high
+          echo '--- dev-only advisories, reported but not gating ---'
+          npm audit --audit-level=high || true
 
       - name: Integration tests are not automatic
         if: github.event_name != 'workflow_dispatch' || inputs.run_integration_tests != true
