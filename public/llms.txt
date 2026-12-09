@@ -22,6 +22,7 @@ Students, recent graduates, and anyone building a career path from the start, in
 - [Learning](https://aionvia.site/learning): the course catalogue by category.
 - [Opportunities](https://aionvia.site/opportunities): jobs, internships and volunteering.
 - [Answers](https://aionvia.site/answers) and [answers in Arabic](https://aionvia.site/answers/ar): direct answers to the questions people ask before choosing career guidance in Egypt, checking an Arabic CV against an ATS, finding the skills a role is missing, and picking courses that fit a path.
+- [FAQ](https://aionvia.site/faq) and [FAQ in Arabic](https://aionvia.site/faq/ar): short answers on what Aionvia costs, how the job listings work, what happens to personal data, and using the platform in Arabic.
 - [About](https://aionvia.site/about): who builds Aionvia.
 - [Contact](https://aionvia.site/contact) and [contact in Arabic](https://aionvia.site/contact/ar).
 - [Business information](https://aionvia.site/business-information), [privacy](https://aionvia.site/privacy).
