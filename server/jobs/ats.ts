@@ -36,7 +36,7 @@ import { normalizeLiveJob, type LiveJob } from '../../shared/jobs.ts';
 /* -------------------------------------------------------------------------- */
 
 /** Which applicant-tracking system a board runs on. */
-export type AtsProvider = 'greenhouse' | 'lever' | 'ashby';
+export type AtsProvider = 'greenhouse' | 'lever' | 'ashby' | 'workable';
 
 /**
  * One company's careers board.
@@ -82,7 +82,13 @@ export function parseAtsBoards(raw: string | null | undefined): AtsBoard[] {
 
     const parts = trimmed.split(':').map((part) => part.trim());
     const provider = parts[0]?.toLowerCase();
-    if (provider !== 'greenhouse' && provider !== 'lever' && provider !== 'ashby') continue;
+    if (
+      provider !== 'greenhouse' &&
+      provider !== 'lever' &&
+      provider !== 'ashby' &&
+      provider !== 'workable'
+    )
+      continue;
 
     const boardId = parts[1];
     if (!boardId || !/^[a-z0-9][a-z0-9-]{0,63}$/i.test(boardId)) continue;
@@ -102,13 +108,46 @@ export function parseAtsBoards(raw: string | null | undefined): AtsBoard[] {
 }
 
 /**
+ * The employer boards read without being configured.
+ *
+ * These are Gulf and Egyptian employers whose careers pages run on an ATS
+ * whose public board feed this file already knows how to read. Each one was
+ * checked by reading its own board: the postings below are the employer's own
+ * vacancies, not a republisher's copy of them.
+ *
+ * The list exists because the alternative was a product that read nobody's
+ * board until somebody remembered to set an environment variable, which in
+ * practice meant it read nothing and every local vacancy came from the
+ * aggregated provider. A deployment may still add to this list, and may not
+ * remove from it: `configuredAtsBoards` merges the two.
+ */
+const DEFAULT_ATS_BOARDS: readonly AtsBoard[] = [
+  { provider: 'greenhouse', boardId: 'careem', company: 'Careem' },
+  { provider: 'greenhouse', boardId: 'tamara', company: 'Tamara' },
+  { provider: 'workable', boardId: 'foodics', company: 'Foodics' },
+  { provider: 'workable', boardId: 'salla', company: 'Salla' },
+];
+
+/**
  * The boards this deployment reads.
  *
- * Empty when nothing is configured, and then the feature is simply off — the
- * platform does not reach out to anybody.
+ * The employer boards above, plus anything the deployment configured itself.
+ * A board named twice is read once: the identifier is what makes it the same
+ * board, not the label it was given.
  */
 export function configuredAtsBoards(): AtsBoard[] {
-  return parseAtsBoards(process.env[ATS_ENV_VAR]);
+  const configured = parseAtsBoards(process.env[ATS_ENV_VAR]);
+  const boards: AtsBoard[] = [];
+  const seen = new Set<string>();
+
+  for (const board of [...DEFAULT_ATS_BOARDS, ...configured]) {
+    const key = `${board.provider}:${board.boardId.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    boards.push(board);
+  }
+
+  return boards;
 }
 
 /** True when at least one company board is configured. */
@@ -374,6 +413,51 @@ function readAshby(payload: unknown, board: AtsBoard): RawPosting[] {
   return postings;
 }
 
+/**
+ * Workable answers `{ jobs: [...] }` from its widget endpoint.
+ *
+ * The fields are flatter than Greenhouse's: the place is a city and a country
+ * written as two strings, the posting's own text arrives in `description`, and
+ * `telecommuting` is the board's own remote flag, which is used rather than
+ * guessed from the city name.
+ */
+function readWorkable(payload: unknown, board: AtsBoard): RawPosting[] {
+  const record = payload as Record<string, unknown> | null;
+  const jobs = Array.isArray(record?.jobs) ? (record.jobs as Record<string, unknown>[]) : [];
+  const postings: RawPosting[] = [];
+
+  for (const job of jobs) {
+    if (!job || typeof job !== 'object') continue;
+    const title = firstText(job, ['title']);
+    if (!title) continue;
+
+    const shortcode = firstText(job, ['shortcode', 'code']);
+    const url =
+      firstText(job, ['url', 'shortlink']) ??
+      (shortcode ? `https://apply.workable.com/${board.boardId}/j/${shortcode}/` : null);
+
+    const city = firstText(job, ['city']);
+    const country = firstText(job, ['country']);
+    const location = [city, country].filter(Boolean).join(', ') || null;
+
+    postings.push({
+      id: firstText(job, ['id', 'shortcode']) ?? url ?? title,
+      title,
+      company: board.company,
+      location,
+      isRemote: typeof job.telecommuting === 'boolean' ? job.telecommuting : null,
+      employmentType: firstText(job, ['employment_type', 'type']),
+      postedAt: firstText(job, ['published', 'published_on', 'created_at']),
+      description: descriptionText(job),
+      url,
+      applyUrl: url,
+      logoUrl: null,
+    });
+  }
+
+  return postings;
+}
+
 /** The endpoint each ATS publishes its postings on. */
 function boardUrl(board: AtsBoard): string {
   switch (board.provider) {
@@ -386,6 +470,10 @@ function boardUrl(board: AtsBoard): string {
       return `https://api.lever.co/v0/postings/${encodeURIComponent(board.boardId)}?mode=json`;
     case 'ashby':
       return `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(board.boardId)}`;
+    case 'workable':
+      // The widget endpoint is the one Workable publishes for reading a
+      // company's open roles; `details=true` is what carries the posting text.
+      return `https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(board.boardId)}?details=true`;
   }
 }
 
@@ -404,6 +492,9 @@ async function readBoard(board: AtsBoard): Promise<LiveJob[]> {
       break;
     case 'ashby':
       postings = readAshby(payload, board);
+      break;
+    case 'workable':
+      postings = readWorkable(payload, board);
       break;
   }
 
