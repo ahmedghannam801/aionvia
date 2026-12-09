@@ -73,9 +73,11 @@ export const FREE_PROVIDERS: FreeProviderConfig[] = [
     keyEnv: 'CLOUDFLARE_AI_TOKEN',
     limits: {},
     timeoutMs: 20_000,
-    // Free allowance: 10,000 Neurons/day (resets 00:00 UTC); 4119 in / 34868 out per M tokens
-    // for llama-3.1-8b-instruct. A 5% margin is kept. Beyond it Cloudflare answers 429 (code 3036).
-    neurons: { dailyBudget: 9500, perMInput: 4119, perMOutput: 34868 },
+    // Free allowance: 10,000 Neurons/day (resets 00:00 UTC); 25608 in / 75147 out Neurons per M tokens for
+    // @cf/meta/llama-3.1-8b-instruct, per https://developers.cloudflare.com/workers-ai/platform/pricing/
+    // (checked 2026-12-09). These are estimates and change if the model changes; a 5% margin is kept.
+    // The real backstop is Cloudflare's own HTTP 429 (error 3036) once the allowance is spent.
+    neurons: { dailyBudget: 9500, perMInput: 25608, perMOutput: 75147 },
   },
 ];
 

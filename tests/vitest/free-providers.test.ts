@@ -114,3 +114,16 @@ describe('cloudflare workers ai', () => {
     expect(f).not.toHaveBeenCalled();
   });
 });
+
+describe('cloudflare inert cases', () => {
+  afterEach(() => { vi.unstubAllGlobals(); ['CLOUDFLARE_AI_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'].forEach((k) => delete process.env[k]); });
+  it('is inert without the token even when the account id is set', async () => {
+    ['NVIDIA_API_KEY', 'GROQ_API_KEY', 'OPENROUTER_API_KEY'].forEach((k) => delete process.env[k]);
+    resetFreeProviderState();
+    process.env.CLOUDFLARE_ACCOUNT_ID = '2609c1a7921f6c50f1edd82e93bff1a8';
+    const f = vi.fn();
+    vi.stubGlobal('fetch', f);
+    expect(await generateWithFreeProviders({ prompt: 'x' })).toBeNull();
+    expect(f).not.toHaveBeenCalled();
+  });
+});
