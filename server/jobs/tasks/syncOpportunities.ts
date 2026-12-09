@@ -68,8 +68,11 @@ export async function isOpportunitySyncDue(now = new Date()): Promise<boolean> {
  * A plain function, so the scheduled run and a queued job carry out exactly
  * the same work.
  */
-export async function runOpportunitySync(now: Date = new Date()): Promise<Record<string, unknown>> {
-  const outcome: SyncOutcome = await syncOpportunitySources(now);
+export async function runOpportunitySync(
+  now: Date = new Date(),
+  options: { maxSources?: number } = {},
+): Promise<Record<string, unknown>> {
+  const outcome: SyncOutcome = await syncOpportunitySources(now, options);
   const expired = await expirePastOpportunities(now);
   const notified = await notifyAboutNewOpportunities(outcome.createdOpportunities, now);
 
@@ -96,10 +99,11 @@ export async function runOpportunitySync(now: Date = new Date()): Promise<Record
  */
 export async function runOpportunitySyncIfDue(
   now: Date = new Date(),
+  options: { maxSources?: number } = {},
 ): Promise<Record<string, unknown> | null> {
   const due = await isOpportunitySyncDue(now);
   if (!due) return null;
-  return runOpportunitySync(now);
+  return runOpportunitySync(now, options);
 }
 
 export async function syncOpportunitiesTask(
