@@ -93,6 +93,10 @@ function isSeoPath(pathname: string): boolean {
   // The answers page is server-rendered for the same reason: its text is what
   // a crawler or an assistant reads, so it must not be the application shell.
   if (pathname === '/answers' || pathname === '/answers/ar') return true;
+  // The FAQ page exists for the same reason as the answers page: its text is
+  // what a crawler or an assistant quotes, and the landing copy is drawn in
+  // the browser where they cannot read it.
+  if (pathname === '/faq' || pathname === '/faq/ar') return true;
   // The Business Information / Contact Us page and the Refund Policy are
   // server-rendered for the same reason as the legal documents: they carry the
   // business details a payment provider verifies, and a request for one must
