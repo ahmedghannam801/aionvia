@@ -349,4 +349,6 @@ export const landingAr: Record<string, string> = {
     'وظائف حقيقية من اللوحات التي تقرأها المنصة، وتشمل التدريبات، مصفّاة حسب نوع الوظيفة التي تستهدفه.',
   'The preview starts with no recorded skills, so this is where every journey begins.':
     'تبدأ المعاينة دون أي مهارة مسجّلة، فهنا تبدأ كل رحلة.',
+  'Switch the interface to English': 'بدّل الواجهة إلى الإنجليزية',
+  'Switch the interface to Arabic': 'بدّل الواجهة إلى العربية',
 };

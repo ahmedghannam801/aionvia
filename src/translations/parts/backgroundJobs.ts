@@ -31,4 +31,8 @@ export const backgroundJobsAr: Record<string, string> = {
   'Vacancies found': 'الوظائف التي تم العثور عليها',
   'No vacancies were found for this search.': 'لم يتم العثور على أي وظائف لهذا البحث.',
   'Fit': 'التوافق',
+  'Background jobs are paused right now. Everything that does not need them, including CV export, works normally.':
+    'المهام في الخلفية متوقفة مؤقتاً الآن. كل ما لا يحتاج إليها يعمل بشكل طبيعي، ومنه تصدير السيرة الذاتية.',
+  'Background jobs are not enabled on this deployment. Everything that does not need them works normally.':
+    'المهام في الخلفية غير مفعّلة على هذا الإصدار. كل ما لا يحتاج إليها يعمل بشكل طبيعي.',
 };

@@ -35,7 +35,7 @@ test('the business information page publishes the business, its location and its
   // The mailbox the business answers on.
   assert.match(html, /aionvia09@gmail\.com/);
   // The website the service is bought from.
-  assert.match(html, /https:\/\/aionvia\.pages\.dev/);
+  assert.match(html, /https:\/\/aionvia\.site/);
   // What the product actually is.
   assert.match(html, /online career development SaaS platform/);
   // The legal documents.

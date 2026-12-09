@@ -165,10 +165,12 @@ describe('the instruction composer', () => {
       contextBlock: 'CONTEXT',
     });
     // The rule that a market answer is the wrong answer, and that the model
-    // never tells a candidate that something has to be paid for.
+    // never tells a candidate that something has to be paid for. The wording
+    // follows the product copy that replaced the old "everything is free"
+    // claim: the platform is open today and nothing is charged.
     assert.match(instruction, /is a question about those facts/);
-    assert.match(instruction, /Never state that anything costs a token/);
-    assert.match(instruction, /Aionvia is free right now/);
+    assert.match(instruction, /nothing is charged/);
+    assert.match(instruction, /Never state a price/);
     // The product rules come after the facts they govern.
     assert.ok(
       instruction.indexOf('VERIFIED FACTS ABOUT AIONVIA') < instruction.indexOf('THE PRODUCT')
