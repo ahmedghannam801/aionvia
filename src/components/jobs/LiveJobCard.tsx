@@ -287,6 +287,12 @@ export const LiveJobCard: React.FC<LiveJobCardProps> = ({
               </span>
             </p>
 
+            {match.semantic?.evaluated && (
+              <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                {t(match.semantic.reason)}
+              </p>
+            )}
+
             {matchedSkills.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {matchedSkills.map((skill) => (
