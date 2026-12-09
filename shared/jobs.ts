@@ -70,6 +70,7 @@ export const JOB_SOURCE_IDS = [
   'jobicy',
   'himalayas',
   'remoteok',
+  'jooble',
 ] as const;
 export type JobSourceId = (typeof JOB_SOURCE_IDS)[number];
 
@@ -86,6 +87,7 @@ export const JOB_SOURCE_LABELS: Record<JobSourceId, string> = {
   jobicy: 'Jobicy',
   himalayas: 'Himalayas',
   remoteok: 'Remote OK',
+  jooble: 'Jooble',
 };
 
 /**
@@ -101,6 +103,7 @@ export const KEY_FREE_JOB_SOURCE_IDS = [
   'jobicy',
   'himalayas',
   'remoteok',
+  'jooble',
 ] as const satisfies readonly JobSourceId[];
 
 /**
