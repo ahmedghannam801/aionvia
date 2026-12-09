@@ -41,8 +41,17 @@ const PROVIDER_BASE = `https://${PROVIDER_HOST}`;
  */
 const SEARCH_PATHS = ['/search-v2', '/search'];
 
-/** How long a search result stays usable before it is fetched again. */
-const CACHE_TTL_MS = 5 * 60 * 1000;
+/**
+ * How long a search result stays usable before it is fetched again.
+ *
+ * Hours rather than minutes. The provider's free plan allows 200 requests a
+ * month and one search costs a request for each page of results, so a
+ * five-minute lifetime spent the month's whole budget on a single busy
+ * afternoon. A vacancy board does not change hour by hour, and the interface
+ * prints the time the answer was fetched ("Last checked"), so a candidate sees
+ * how old the list is instead of being told it is live to the second.
+ */
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 /** How many searches are kept in memory at once. */
 const CACHE_MAX_ENTRIES = 100;
@@ -187,6 +196,82 @@ function writeCache(key: string, value: JobSearchResult): void {
     if (!oldest.done) cache.delete(oldest.value);
   }
   cache.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, value });
+}
+
+/**
+ * A cache every instance can read.
+ *
+ * The map above only helps the instance that filled it, and a Pages
+ * deployment runs many short-lived instances, so the same search reached the
+ * provider again and again. The runtime's own cache is shared by every
+ * instance serving the same location, which is what stops a repeated search
+ * from spending the month's requests.
+ *
+ * It is optional by design: outside the Workers runtime (the Node server, the
+ * tests) there is no such cache, and the map above is then the whole of the
+ * caching. A shared cache that cannot be read or written is never an error;
+ * the search simply goes to the provider as it did before.
+ */
+interface SharedCache {
+  match(request: Request): Promise<Response | undefined>;
+  put(request: Request, response: Response): Promise<void>;
+}
+
+const SHARED_CACHE_ORIGIN = 'https://job-search-cache.aionvia.internal';
+
+function sharedCacheStore(): SharedCache | null {
+  const runtime = (globalThis as { caches?: { default?: unknown } }).caches;
+  const store = runtime?.default as SharedCache | undefined;
+  if (!store) return null;
+  if (typeof store.match !== 'function' || typeof store.put !== 'function') return null;
+  return store;
+}
+
+/** A short, stable name for a long cache key. */
+function sharedCacheName(key: string): string {
+  let first = 0x811c9dc5;
+  let second = 0x9e3779b9;
+  for (let index = 0; index < key.length; index += 1) {
+    const code = key.charCodeAt(index);
+    first = Math.imul(first ^ code, 0x01000193) >>> 0;
+    second = Math.imul(second + code, 0x85ebca6b) >>> 0;
+  }
+  return `${first.toString(16)}${second.toString(16)}-${key.length.toString(16)}`;
+}
+
+async function readSharedCache(key: string): Promise<JobSearchResult | null> {
+  const store = sharedCacheStore();
+  if (!store) return null;
+  try {
+    const request = new Request(`${SHARED_CACHE_ORIGIN}/${sharedCacheName(key)}`);
+    const hit = await store.match(request);
+    if (!hit) return null;
+    const entry = (await hit.json()) as CacheEntry | null;
+    if (!entry || typeof entry.expiresAt !== 'number') return null;
+    if (entry.expiresAt <= Date.now()) return null;
+    return { ...entry.value, cached: true };
+  } catch {
+    return null;
+  }
+}
+
+async function writeSharedCache(key: string, value: JobSearchResult): Promise<void> {
+  const store = sharedCacheStore();
+  if (!store) return;
+  try {
+    const entry: CacheEntry = { expiresAt: Date.now() + CACHE_TTL_MS, value };
+    const request = new Request(`${SHARED_CACHE_ORIGIN}/${sharedCacheName(key)}`);
+    const response = new Response(JSON.stringify(entry), {
+      headers: {
+        'content-type': 'application/json',
+        'cache-control': `max-age=${Math.floor(CACHE_TTL_MS / 1000)}`,
+      },
+    });
+    await store.put(request, response);
+  } catch {
+    // Nothing to report: the answer itself was fine, and the next search for
+    // the same words simply fetches it again.
+  }
 }
 
 /** Empties the cache. Used by the tests. */
@@ -405,6 +490,12 @@ export async function searchJobs(
   if (!options.bypassCache) {
     const cached = readCache(key);
     if (cached) return cached;
+    // The shared cache is what makes a repeated search cheap across instances.
+    const shared = await readSharedCache(key);
+    if (shared) {
+      writeCache(key, shared);
+      return shared;
+    }
   }
 
   const { response, payload: preloadedPayload } = await requestSearch(query);
@@ -500,6 +591,7 @@ export async function searchJobs(
   };
 
   writeCache(key, result);
+  await writeSharedCache(key, result);
   return result;
 }
 
