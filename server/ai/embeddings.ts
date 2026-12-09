@@ -35,7 +35,7 @@
 import { GoogleGenAI } from '@google/genai/web';
 
 /** The model that produces the vectors. Recorded with every vector. */
-export const EMBEDDING_MODEL = 'text-embedding-004';
+export const EMBEDDING_MODEL = 'gemini-embedding-001';
 
 /** How many dimensions the model returns. */
 export const EMBEDDING_DIMENSIONS = 768;
