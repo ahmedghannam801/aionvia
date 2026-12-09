@@ -193,9 +193,13 @@ async function callOne(p: FreeProviderConfig, key: string, req: FreeChatRequest)
  * Tries each configured free provider in order. Returns null when none answered
  * (none configured, or all failed), so the caller can fall back to Gemini.
  */
-export async function generateWithFreeProviders(req: FreeChatRequest): Promise<FreeChatResult | null> {
+export async function generateWithFreeProviders(
+  req: FreeChatRequest,
+  only?: string[],
+): Promise<FreeChatResult | null> {
   const skipped: string[] = [];
   for (const p of orderedProviders()) {
+    if (only && !only.includes(p.id)) continue;
     const key = runtimeSecret(p.keyEnv);
     if (!key) continue; // inert until its key exists
     const now = Date.now();

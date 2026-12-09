@@ -20,7 +20,7 @@ import {
   type OpenRouterUsage,
 } from './openrouterConfig.ts';
 
-export type AIProviderName = 'gemini' | 'openrouter';
+export type AIProviderName = 'gemini' | 'openrouter' | 'groq';
 
 export interface UnifiedAIRequest {
   contents: string;
@@ -353,6 +353,41 @@ export async function generateContentUnified(request: UnifiedAIRequest): Promise
       return response;
     } catch (primaryErr) {
       const primaryMessage = String((primaryErr as Error)?.message || primaryErr);
+
+      // Groq is the failover for Gemini routes, including ones that carry profile
+      // data: Groq's terms bar training on inputs/outputs and it does not retain
+      // inference data by default (ZDR available). Skipped when no GROQ_API_KEY.
+      // NVIDIA and OpenRouter-free are never used here.
+      if (targetPrimary === 'gemini') {
+        const groq = await generateWithFreeProviders(
+          {
+            system: request.systemInstruction ?? (request.config?.systemInstruction as string | undefined),
+            prompt: request.contents,
+            temperature: request.config?.temperature as number | undefined,
+            maxTokens: request.config?.maxOutputTokens as number | undefined,
+            json: request.config?.responseMimeType === 'application/json',
+          },
+          ['groq'],
+        );
+        if (groq) {
+          recordAudit({
+            timestamp: new Date().toISOString(),
+            provider: 'groq' as AIProviderName,
+            model: groq.model,
+            success: true,
+            durationMs: Date.now() - start,
+            fallback: true,
+            error: `Primary (gemini): ${primaryMessage}`,
+          });
+          return {
+            text: groq.text,
+            provider: 'groq' as AIProviderName,
+            model: groq.model,
+            fallbackOccurred: true,
+            primaryProviderAttempted: 'gemini' as AIProviderName,
+          };
+        }
+      }
 
       if (!canFallback) {
         recordAudit({

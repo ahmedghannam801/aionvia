@@ -66,3 +66,23 @@ describe('free provider router', () => {
     expect(await generateWithFreeProviders({ prompt: 'x' })).toBeNull();
   });
 });
+
+describe('Gemini routes fail over to Groq', () => {
+  it('uses Groq when Gemini fails and never NVIDIA', async () => {
+    const { generateContentUnified } = await import('../../server/ai/provider.ts');
+    process.env.GEMINI_API_KEY = 'g';
+    process.env.GROQ_API_KEY = 'q';
+    process.env.NVIDIA_API_KEY = 'n';
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const f = vi.fn().mockImplementation(async (u: string) =>
+      String(u).includes('groq.com') ? ok('from-groq') : new Response('{"error":{"code":503,"message":"UNAVAILABLE"}}', { status: 503 }),
+    );
+    vi.stubGlobal('fetch', f);
+    const r = await generateContentUnified({ contents: 'hello', config: { systemInstruction: 'sys' } });
+    expect(r.provider).toBe('groq');
+    expect(r.fallbackOccurred).toBe(true);
+    expect(f.mock.calls.some((c) => String(c[0]).includes('nvidia.com'))).toBe(false);
+    delete process.env.GEMINI_API_KEY;
+  });
+});
