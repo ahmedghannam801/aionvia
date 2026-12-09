@@ -252,6 +252,7 @@ const FOOTER_LINKS: PublicLink[] = [
   { href: '/careers', label: 'Careers' },
   { href: '/learning', label: 'Learning' },
   { href: '/opportunities', label: 'Opportunities' },
+  { href: '/faq', label: 'FAQ' },
   { href: '/business-information', label: 'Business Information' },
   { href: '/contact', label: 'Contact Us' },
   { href: '/refund-policy', label: 'Refund Policy' },
