@@ -415,7 +415,7 @@ test.describe('the daily credit allowance', () => {
     }
   });
 
-  test('the claim endpoint is retired, and it grants nothing', async () => {
+  test('the daily claim still grants two tokens on a free platform', async () => {
     await clearCredits(user.id);
 
     // The balance before the claim. Reading it must not grant anything: the
@@ -442,32 +442,32 @@ test.describe('the daily credit allowance', () => {
     assert.equal(beforeRead.status, 200, beforeRead.body?.error);
     const beforeBalance = beforeRead.body?.balance as number;
 
-    // The claim. The platform is free, so there is nothing to claim and
-    // nothing to pay out: the route says so instead of pretending to sell an
-    // allowance.
+    // The claim. The daily free reward is CLAIMED, not granted automatically.
+    // It works even when monetization is disabled - the free reward is
+    // deliberately separate from paid plan entitlements.
     const claimed = await api('POST', '/api/credits/daily/claim', { token: user.token });
-    assert.equal(claimed.status, 410, claimed.body?.error);
-    assert.equal(claimed.body?.code, 'PLATFORM_IS_FREE', 'the route says why');
+    assert.equal(claimed.status, 200, claimed.body?.error);
+    assert.equal(claimed.body?.granted, DAILY_CREDIT_ALLOWANCE, 'the claim granted the full allowance');
 
-    // And it granted nothing: no balance, no bucket, no ledger row.
+    // It granted the daily allowance: balance increased, bucket created, ledger row written.
     const afterRead = await api('GET', '/api/credits/balance', { token: user.token });
     assert.equal(afterRead.status, 200, afterRead.body?.error);
     assert.equal(
       afterRead.body?.balance,
-      beforeBalance,
-      'a retired claim must not change the balance'
+      beforeBalance + DAILY_CREDIT_ALLOWANCE,
+      'the claim must increase the balance by the allowance'
     );
     assert.equal(
       (afterRead.body?.daily as { remaining?: number } | undefined)?.remaining,
-      0,
-      'a retired claim must not grant the allowance'
+      DAILY_CREDIT_ALLOWANCE,
+      'the claim must grant the full allowance'
     );
 
     const { data: buckets } = await admin
       .from('daily_credit_grants')
       .select('id')
       .eq('profile_id', user.id);
-    assert.equal((buckets ?? []).length, 0, 'a retired claim must not create a bucket');
+    assert.equal((buckets ?? []).length, 1, 'the claim must create a bucket');
 
     const { data: ledger } = await admin
       .from('ai_credit_ledger')
@@ -476,8 +476,8 @@ test.describe('the daily credit allowance', () => {
       .eq('source_type', 'daily_allowance');
     assert.equal(
       (ledger ?? []).length,
-      0,
-      'a retired claim must not write to the ledger'
+      1,
+      'the claim must write to the ledger'
     );
   });
 

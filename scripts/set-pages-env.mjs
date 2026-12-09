@@ -56,17 +56,14 @@ const SECRET_KEYS = [
 /**
  * The card-payment secrets.
  *
- * They are optional on purpose: a deployment that has neither a card key nor a
- * webhook signing secret must still be able to ship. So these are sent when
- * `.env` names them and left out when it does not, rather than being required.
+ * They are optional on purpose. Card payments are off until a deployment has
+ * both a Stripe key and a webhook signing secret, and a deployment that has
+ * neither must still be able to ship. So these are sent when `.env` names
+ * them and left out when it does not, rather than being required.
  *
- * The list is empty today. The manual payment rails it once sat beside — the
- * Egyptian wallet transfers a candidate made by hand — are gone, and the
- * platform does not sell anything at the moment, so no payment credential is
- * part of the deployment workflow.
- *
- * It is kept — empty — rather than deleted, so that turning monetization back
- * on is a matter of listing the keys again instead of reconstructing this file.
+ * When they are absent the card option does not appear anywhere in the
+ * product: the server reports that card checkout is not ready and the
+ * interface hides the rail. The Egyptian wallet rails are unaffected.
  */
 const OPTIONAL_SECRET_KEYS = [
 ];
@@ -83,17 +80,14 @@ const OPTIONAL_SECRET_KEYS = [
 const OPTIONAL_EMAIL_SECRET_KEYS = ['RESEND_API_KEY', 'RESEND_FROM', 'RESEND_TEST_RECIPIENT'];
 
 /**
- * The XPay secrets.
- *
- * The platform does not sell anything at the moment, so the payment gateway's
- * credentials are no longer part of the deployment workflow: they are not sent
- * to the project, and a deployment cannot be given one by running this script.
- *
- * The list is kept — empty — rather than deleted, so that turning
- * monetization back on is a matter of listing the keys again instead of
- * reconstructing this file.
+ * The XPay secrets. Optional in the same way: an absent key means card
+ * payments through XPay are not offered, not that the deployment is broken.
  */
 const OPTIONAL_XPAY_SECRET_KEYS = [
+  'XPAY_SECRET_KEY',
+  'XPAY_WEBHOOK_SECRET',
+  'XPAY_ALLOW_LIVE',
+  'XPAY_PAYMENT_METHOD_CONFIGURATION_ID',
 ];
 
 /**

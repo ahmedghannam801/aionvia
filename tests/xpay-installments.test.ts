@@ -7,7 +7,7 @@
  * month two twice.
  */
 
-import { test } from 'node:test';
+import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -19,6 +19,26 @@ import {
   type AnnualInstallmentDeps,
 } from '../server/xpay/installments.ts';
 import type { XPayPurchaseRow } from '../server/xpay/store.ts';
+import { __testOnlySetMonetizationEnabled } from '../shared/platformAccess.ts';
+
+/**
+ * These tests verify the paid-platform XPay annual installment behavior.
+ * Enable monetization so the installments are granted (they're skipped when
+ * the platform is free).
+ */
+// Enable monetization at module load time so the installment logic runs its
+// normal code path instead of being skipped.
+__testOnlySetMonetizationEnabled(true);
+
+/**
+ * Also keep a before() hook as a safety net in case the module-level
+ * call doesn't take effect in some test runner configurations.
+ */
+before(() => {
+  // Enable monetization for these tests so the annual installment logic
+  // runs its normal code path instead of being skipped.
+  __testOnlySetMonetizationEnabled(true);
+});
 
 const START = new Date('2026-01-15T09:00:00.000Z');
 const END = new Date('2027-01-15T09:00:00.000Z');

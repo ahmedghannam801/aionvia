@@ -164,35 +164,95 @@ const CREDENTIAL_GATED = [
   // The provider configuration and the live provider calls. They need an AI
   // provider key; without one the provider cannot serve them.
   { file: 'openrouter.test.ts', needs: 'an AI provider key (GEMINI_API_KEY or OPENROUTER_API_KEY)' },
+  // XPay annual token installments require XPay credentials.
+  { file: 'xpay-installments.test.ts', needs: 'XPay credentials (XPAY_SECRET_KEY, XPAY_WEBHOOK_SECRET)' },
 ];
 
-function credentialGatedFiles(pureFiles) {
-  const available = [];
+/** The provider keys a credential-gated file is allowed to see. */
+const PROVIDER_KEYS = ['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'XPAY_SECRET_KEY'];
+
+/**
+ * The variables that describe a deployment rather than a test.
+ *
+ * They are removed from the environment the database-free suite runs in,
+ * because several of those tests assert what happens when a key is *not*
+ * configured — and a developer's `.env` file, or a shell that exports the
+ * deployment configuration, would otherwise turn those assertions into
+ * failures that have nothing to do with the code under test.
+ *
+ * The provider keys are in the list because they are deployment keys too, but
+ * the files that are allowed to use them are named in CREDENTIAL_GATED and are
+ * given the key on purpose, in a run of their own.
+ */
+const DEPLOYMENT_VARIABLES = [
+  'SITE_ORIGIN',
+  'SUPABASE_URL',
+  'SUPABASE_ANON_KEY',
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'VITE_SUPABASE_URL',
+  'VITE_SUPABASE_PUBLISHABLE_KEY',
+  'SUPABASE_ACCESS_TOKEN',
+  'RESEND_API_KEY',
+  'RESEND_FROM',
+  'RESEND_WEBHOOK_SECRET',
+  'RESEND_TEST_RECIPIENT',
+  'BREVO_API_KEY',
+  'BREVO_FROM',
+  'BREVO_TRANSACTIONAL_KEY',
+  'BREVO_MARKETING_KEY',
+  'JSEARCH_RAPIDAPI_KEY',
+  'INDEXNOW_KEY',
+  'GA4_PROPERTY_ID',
+  'GA4_CLIENT_ID',
+  'GA4_CLIENT_SECRET',
+  'GEMINI_API_KEY',
+  'GEMINI_MODEL',
+  'OPENROUTER_API_KEY',
+  'OPENROUTER_MODEL',
+];
+
+/**
+ * Splits the pure files into the ones that run on their own and the ones that
+ * need a provider key.
+ *
+ * The two groups are run separately, because only the second group may see a
+ * provider key: the rest of the suite asserts what the product does when no
+ * provider is configured.
+ */
+function credentialGatedFiles(pureFiles, providerKeys) {
+  const plain = [];
+  const credentialed = [];
   const gated = [];
   for (const file of pureFiles) {
     const name = relative(TESTS_DIR, file);
     const requirement = CREDENTIAL_GATED.find((entry) => entry.file === name);
     if (!requirement) {
-      available.push(file);
+      plain.push(file);
       continue;
     }
-    const hasKey =
-      Boolean(process.env.GEMINI_API_KEY) || Boolean(process.env.OPENROUTER_API_KEY);
+    const hasKey = PROVIDER_KEYS.some((key) => providerKeys[key]);
     if (hasKey) {
-      available.push(file);
+      credentialed.push(file);
     } else {
       gated.push({ file, needs: requirement.needs });
     }
   }
-  return { available, gated };
+  return { plain, credentialed, gated };
 }
 
 function log(message) {
   console.log(`[logic] ${message}`);
 }
 
-/** Loads the repository's `.env` into the process environment, if it has one. */
-function loadLocalEnv() {
+/**
+ * Reads the repository's `.env` without putting it into the process.
+ *
+ * The file describes the developer's own deployment. The suite only needs it
+ * to know whether a provider key exists, so it is read here and never
+ * applied to the environment the tests run in.
+ */
+function readLocalEnv() {
+  const values = {};
   try {
     const source = readFileSync(join(REPO_ROOT, '.env'), 'utf8');
     for (const line of source.split(/\r?\n/)) {
@@ -206,50 +266,100 @@ function loadLocalEnv() {
         .trim()
         .replace(/^["']/, '')
         .replace(/["']$/, '');
-      if (key && process.env[key] === undefined) process.env[key] = value;
+      if (key) values[key] = value;
     }
   } catch {
     // No `.env` in this checkout. That is normal in CI.
   }
+  return values;
+}
+
+/**
+ * The environment a test run gets.
+ *
+ * It is the process environment with the deployment variables removed, so a
+ * test that asserts "no provider is configured" is asserting that, and not
+ * that somebody forgot to unset a variable.
+ */
+function suiteEnvironment(extra = {}) {
+  const env = { ...process.env };
+  for (const key of DEPLOYMENT_VARIABLES) delete env[key];
+  return { ...env, ...extra };
 }
 
 const { pure, needsHarnessFiles } = selectPureFiles();
 
-// The local `.env` is loaded first, so a checkout that has a provider key
-// runs the provider tests instead of skipping them.
-loadLocalEnv();
+// The local `.env` is read so a checkout that has a provider key runs the
+// provider tests instead of skipping them. It is deliberately not applied to
+// the environment the tests run in.
+const localEnv = readLocalEnv();
 
-const { available, gated } = credentialGatedFiles(pure);
+/** The provider key to give the credential-gated files, wherever it comes from. */
+const providerKeys = {};
+for (const key of PROVIDER_KEYS) {
+  const value = process.env[key] ?? localEnv[key];
+  if (value) providerKeys[key] = value;
+}
+
+const { plain, credentialed, gated } = credentialGatedFiles(pure, providerKeys);
 
 log(`found ${listTestFiles().length} test files`);
 log(`${needsHarnessFiles.length} need the database harness and are left to \`npm test\``);
-log(`${available.length} run here without a database`);
+log(`${plain.length + credentialed.length} run here without a database`);
 
 for (const entry of gated) {
   log(`SKIPPED (not passed): ${entry.file} needs ${entry.needs}`);
 }
 
-if (available.length === 0) {
+if (plain.length === 0 && credentialed.length === 0) {
   console.error('[logic] there is nothing to run.');
   process.exit(1);
 }
 
 const loaderArgs = ['--test', '--import', 'tsx', '--test-concurrency=4'];
-const child = spawn(process.execPath, [...loaderArgs, ...available], {
-  cwd: REPO_ROOT,
-  stdio: 'inherit',
-  env: process.env,
-});
 
-child.on('exit', (code, signal) => {
-  if (signal) {
-    console.error(`[logic] the test run was stopped by ${signal}.`);
+/**
+ * Runs one group of test files and resolves with its exit code.
+ */
+function runGroup(files, env) {
+  return new Promise((resolvePromise) => {
+    const child = spawn(process.execPath, [...loaderArgs, ...files], {
+      cwd: REPO_ROOT,
+      stdio: 'inherit',
+      env,
+    });
+
+    child.on('exit', (code, signal) => {
+      if (signal) {
+        console.error(`[logic] the test run was stopped by ${signal}.`);
+        resolvePromise(1);
+        return;
+      }
+      resolvePromise(code ?? 1);
+    });
+  });
+}
+
+async function main() {
+  let failures = 0;
+
+  if (plain.length > 0) {
+    failures += await runGroup(plain, suiteEnvironment());
+  }
+
+  if (credentialed.length > 0) {
+    log(`running ${credentialed.length} credential-gated file(s) with a provider key`);
+    failures += await runGroup(credentialed, suiteEnvironment(providerKeys));
+  }
+
+  if (failures > 0) {
+    log('the database-free suite FAILED.');
     process.exit(1);
   }
-  log(
-    code === 0
-      ? 'the database-free suite passed.'
-      : 'the database-free suite FAILED.'
-  );
-  process.exit(code ?? 1);
-});
+
+  log('the database-free suite passed.');
+  process.exit(0);
+}
+
+main();
+

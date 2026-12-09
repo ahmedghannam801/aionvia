@@ -56,8 +56,11 @@
  *   - every account receives the same access, and the same global limits.
  *
  * While it is `true`, the original paid behaviour applies unchanged.
+ *
+ * This is `let` instead of `const` so that tests can temporarily enable
+ * monetization to verify paid-platform behavior.
  */
-export const MONETIZATION_ENABLED = false;
+export let MONETIZATION_ENABLED = false;
 
 /**
  * The plan code every access decision is made against while the platform is
@@ -80,6 +83,15 @@ export const FREE_ACCESS_PLAN_CODE = 'free';
  */
 export function isMonetizationEnabled(): boolean {
   return MONETIZATION_ENABLED;
+}
+
+/**
+ * Test-only function to override the monetization state.
+ * This allows tests to temporarily enable monetization without reassigning
+ * the exported binding (which is read-only in ES modules).
+ */
+export function __testOnlySetMonetizationEnabled(value: boolean): void {
+  MONETIZATION_ENABLED = value;
 }
 
 /**

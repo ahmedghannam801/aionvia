@@ -8,12 +8,15 @@
 export const settingsAr: Record<string, string> = {
   'User Workspace & Controls': 'مساحة عمل المستخدم والتحكم',
   'Account': 'الحساب',
+  'Subscription': 'الاشتراك',
   'Security': 'الأمان',
   'Privacy Center': 'مركز الخصوصية',
   'AI Preferences': 'تفضيلات الذكاء الاصطناعي',
   'Notifications': 'الإشعارات',
   'Localization & Theme': 'اللغة والمظهر',
   'About & Developer': 'حول والمطوّر',
+  'Your plan, its renewal date and the tokens it includes are read from your subscription. Changing or cancelling a plan happens on the pricing page.':
+    'خطتك وتاريخ تجديدها والرموز التي تتضمنها تُقرأ من اشتراكك. تغيير الخطة أو إلغاؤها يتم من صفحة الأسعار.',
   'Account, Security & Preferences': 'الحساب والأمان والتفضيلات',
   'Export All Career Data': 'تصدير كل بيانات المسار المهني',
   'Account Overview': 'نظرة عامة على الحساب',
@@ -96,6 +99,14 @@ export const settingsAr: Record<string, string> = {
   'AI response language': 'لغة ردود الذكاء الاصطناعي',
   'Every AI answer, summary and feedback will be written in this language. It is separate from the interface language.':
     'ستُكتب كل إجابة وملخّص وملاحظات من الذكاء الاصطناعي بهذه اللغة. وهي منفصلة عن لغة الواجهة.',
-  'Access':
-    'الوصول',
+  'CV Builder, ATS Analysis and AI Career Mentor': 'منشئ السيرة الذاتية، تحليل ATS، والمرشد المهني الذكي',
+  'Job Matching, Cover Letters and Learning Hub': 'مطابقة الوظائف، خطابات التقديم، ومركز التعلّم',
+  'Roadmaps, Assessments, Mock and Voice Interviews': 'خارطات الطريق، التقييمات، والمقابلات التجريبية والصوتية',
+  'Projects and Volunteering': 'المشاريع والعمل التطوعي',
+  'Daily usage limits still apply so that one person cannot use up the platform\'s AI capacity, but they are the same for everyone and no payment is involved.':
+    'لا تزال حدود الاستخدام اليومية سارية حتى لا يستطيع شخص واحد استنفاد سعة الذكاء الاصطناعي في المنصة، لكنها متطابقة للجميع ولا تتطلب أي عملية دفع.',
+  'Everything is free right now': 'كل شيء مجاني في الوقت الحالي',
+  'Aionvia is completely free right now — every feature is open to you, and no payment is needed.':
+    'منصة Aionvia مجانية بالكامل في الوقت الحالي — كل الميزات متاحة لك، ولا حاجة إلى أي عملية دفع.',
+  'Access': 'وصول',
 };

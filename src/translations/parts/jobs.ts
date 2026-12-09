@@ -50,7 +50,7 @@ export const jobsAr: Record<string, string> = {
   'Jobs & Internships could not be loaded.': 'تعذّر تحميل الوظائف والتدريبات.',
   'The job provider is not configured on this server yet. The owner has to add the provider credential before live vacancies appear here.':
     'لم يتم إعداد مزوّد الوظائف على هذا الخادم بعد. على المالك إضافة بيانات المزوّد قبل ظهور الوظائف المباشرة هنا.',
-  'The job provider rejected this server’s credential. The owner has to replace it before live vacancies appear here.':
+  'The job provider rejected this server\u2019s credential. The owner has to replace it before live vacancies appear here.':
     'رفض مزوّد الوظائف بيانات اعتماد هذا الخادم. على المالك استبدالها قبل ظهور الوظائف المباشرة هنا.',
   'The provider is limiting how often this server may search. Wait a moment and try again.':
     'المزوّد يحدّ من عدد عمليات البحث التي يمكن للخادم تنفيذها. انتظر قليلًا ثم أعد المحاولة.',

@@ -61,6 +61,14 @@ export const learningAr: Record<string, string> = {
   'Learning evidence recorded': 'تم تسجيل دليل التعلّم',
   'The course catalogue could not be loaded. Refresh the page to try again.':
     'تعذّر تحميل دليل الدورات. حدّث الصفحة للمحاولة مرة أخرى.',
+  'The recommendations could not be loaded.':
+    'تعذّر تحميل التوصيات.',
+  'The learning recommendations could not be loaded.':
+    'تعذّر تحميل توصيات التعلّم.',
+  'The learning catalogue could not be loaded.':
+    'تعذّر تحميل دليل التعلّم.',
+  'The learning hub could not be loaded. Please try again.':
+    'تعذّر تحميل مركز التعلّم. يُرجى المحاولة مرة أخرى.',
   'No courses match these filters. Clear a filter or search term.':
     'لا توجد دورات مطابقة لعوامل التصفية. أزل أحدها أو امسح كلمة البحث.',
 
@@ -68,12 +76,9 @@ export const learningAr: Record<string, string> = {
   'Free': 'مجاني',
   'Free with limitations': 'مجاني مع قيود',
   'Free to audit': 'مجاني للتدقيق',
-  'Free on YouTube': 'مجاني على YouTube',
-  // The cost of a course at the provider that sells it (a Coursera
-  // certificate, for example). This is not a price the platform charges, so
-  // it is not a paid surface of the product: the badge tells the candidate
-  // the truth about what they would have to pay somebody else.
+  'Free course, paid certificate': 'دورة مجانية بشهادة مدفوعة',
   'Paid': 'مدفوع',
+  'Free on YouTube': 'مجاني على YouTube',
 
   // Course card
   'role fit': 'ملاءمة للدور',
@@ -238,4 +243,9 @@ export const learningAr: Record<string, string> = {
   'How far through each course you are': 'إلى أي مدى وصلت في كل دورة',
   'The courses you have started, with the progress each one records.':
     'الدورات التي بدأتها، مع نسبة التقدّم التي يسجّلها كل منها.',
+  'Loading recommendations': 'جارٍ تحميل التوصيات',
+  'Could not load recommendations': 'تعذّر تحميل التوصيات',
+  'Loading catalogue': 'جارٍ تحميل الدليل',
+  'Could not load course catalogue': 'تعذّر تحميل دليل الدورات',
+  'The course catalogue is empty.': 'دليل الدورات فارغ.',
 };

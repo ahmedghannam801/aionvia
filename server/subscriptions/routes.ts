@@ -136,14 +136,11 @@ export function registerSubscriptionRoutes(app: Express): void {
   // a retried request or two tabs open at once pay out exactly once. The
   // answer says how much was actually granted, so a press that changed nothing
   // is reported as having changed nothing.
+  //
+  // The daily claim is a FREE reward: it works even when monetization is disabled.
+  // Paid plan entitlements are granted automatically by the sweep; the free
+  // reward is claimed on purpose, by the candidate pressing this button.
   app.post('/api/credits/daily/claim', requireAuth, async (req: AuthedRequest, res: Response) => {
-    if (!isMonetizationEnabled()) {
-      return res.status(410).json({
-        success: false,
-        code: 'PLATFORM_IS_FREE',
-        error: FREE_ACCESS_MESSAGE,
-      });
-    }
     try {
       const result = await claimDailyTokenReward(req.authUser!.id);
 
@@ -519,4 +516,3 @@ export function registerSubscriptionRoutes(app: Express): void {
     }
   );
 }
-

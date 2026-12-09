@@ -99,6 +99,9 @@ export async function recordAiCreditFailure(input: {
 export async function expireDailyCredits(
   profileId: string
 ): Promise<{ expired: number; balance: number | null }> {
+  // The free daily reward still expires even when monetization is disabled.
+  // Only the PAID plan's daily entitlement is skipped when monetization is off.
+
   const { data, error } = await getSupabaseServer().rpc('expire_daily_credits', {
     p_profile_id: profileId,
   });

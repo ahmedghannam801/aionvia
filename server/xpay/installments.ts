@@ -21,6 +21,7 @@
 import { ANNUAL_ENTITLEMENT_MONTHS } from '../../shared/subscriptions.ts';
 import { grantAiCredits } from '../credits/grant.ts';
 import { getPlanByCode } from '../db/subscriptions.ts';
+import { isMonetizationEnabled } from '../../shared/platformAccess.ts';
 import {
   isCurrentXPaySubscription,
   listActiveAnnualSubscriptionPurchases,
@@ -103,6 +104,11 @@ export async function grantDueAnnualTokenInstallments(
   now: Date = new Date(),
   deps: AnnualInstallmentDeps = annualInstallmentDeps
 ): Promise<AnnualInstallmentOutcome> {
+  // Annual token installments are for PAID annual subscriptions.
+  // When monetization is disabled, there are no paid plans to grant installments for.
+  if (!isMonetizationEnabled()) {
+    return { periods: 0, granted: 0, skipped: 0, failed: 0 };
+  }
   const outcome: AnnualInstallmentOutcome = { periods: 0, granted: 0, skipped: 0, failed: 0 };
 
   const purchases = await deps.listPurchases();
