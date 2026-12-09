@@ -39,6 +39,7 @@ import { getSupabaseServer } from '../../server/db/supabase.ts';
 import { writeConsumerHeartbeat } from '../../server/jobs/heartbeat.ts';
 import { runSubscriptionMaintenanceSweeps } from '../../server/jobs/maintenance.ts';
 import { runOpportunitySyncIfDue } from '../../server/jobs/tasks/syncOpportunities.ts';
+import { OPPORTUNITY_SYNC_MAX_SOURCES } from '../../server/opportunities/sync.ts';
 import { processDueAnnouncements } from '../../server/db/admin.ts';
 import { processEmailQueue } from '../../server/email/queue.ts';
 import { enqueueDueDigests } from '../../server/email/digest.ts';
@@ -363,7 +364,12 @@ export default {
       // ministry's announcement page changes, so the run decides for itself
       // whether it is due. It is read from the registry rather than from a
       // counter in memory, so the rule survives a restart.
-      const opportunities = await runOpportunitySyncIfDue();
+      // Bounded on purpose: the sweep shares one invocation's subrequest
+      // budget with dispatch, recovery, email and the digests, and a crawl
+      // that spends the whole budget takes the heartbeat down with it.
+      const opportunities = await runOpportunitySyncIfDue(new Date(), {
+        maxSources: OPPORTUNITY_SYNC_MAX_SOURCES,
+      });
       sweep.opportunitiesSynced = opportunities ? 1 : 0;
       if (opportunities) {
         sweep.opportunitiesCreated = opportunities.created ?? 0;
