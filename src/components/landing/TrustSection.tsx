@@ -45,7 +45,7 @@ export const TrustSection: React.FC = () => {
       icon: ShieldCheck,
       title: t('What the platform cannot guarantee'),
       body: t(
-        'It cannot promise you a job, an interview, a salary or an offer. It cannot verify a certificate you did not earn. It has no live vacancy feed, so it will not show you a job that may already be closed. What it does is make your own position clearer and keep the next step honest.'
+        'It cannot promise you a job, an interview, a salary or an offer. It cannot verify a certificate you did not earn. Its live vacancies come from public job boards and company career pages, and a posting can close without notice. What it does is make your own position clearer and keep the next step honest.'
       ),
     },
   ];
