@@ -357,6 +357,8 @@ export async function generateContentUnified(request: UnifiedAIRequest): Promise
       // Groq is the failover for Gemini routes, including ones that carry profile
       // data: Groq's terms bar training on inputs/outputs and it does not retain
       // inference data by default (ZDR available). Skipped when no GROQ_API_KEY.
+      // NOTE: Zero Data Retention is a Groq Console setting that has NOT been switched on,
+      // so up to 30 days of troubleshooting/abuse logs can apply. Enable it in Data Controls.
       // NVIDIA and OpenRouter-free are never used here.
       if (targetPrimary === 'gemini') {
         const groq = await generateWithFreeProviders(
