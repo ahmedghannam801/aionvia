@@ -27,6 +27,9 @@ export interface FreeProviderConfig {
   timeoutMs: number;
   /** Extra static headers (never secrets). */
   headers?: Record<string, string>;
+  /** `{NAME}` in baseUrl is replaced from the secret NAME; missing => provider inert. */
+  /** Daily budget in Neurons (Cloudflare), reset at 00:00 UTC, with Neurons per million tokens. */
+  neurons?: { dailyBudget: number; perMInput: number; perMOutput: number };
 }
 
 export const FREE_PROVIDERS: FreeProviderConfig[] = [
@@ -61,6 +64,19 @@ export const FREE_PROVIDERS: FreeProviderConfig[] = [
     timeoutMs: 25_000,
     headers: { 'HTTP-Referer': 'https://aionvia.site', 'X-Title': 'Aionvia' },
   },
+  {
+    id: 'cloudflare',
+    label: 'Cloudflare Workers AI',
+    baseUrl: 'https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1',
+    model: '@cf/meta/llama-3.1-8b-instruct',
+    modelEnv: 'CLOUDFLARE_AI_MODEL',
+    keyEnv: 'CLOUDFLARE_AI_TOKEN',
+    limits: {},
+    timeoutMs: 20_000,
+    // Free allowance: 10,000 Neurons/day (resets 00:00 UTC); 4119 in / 34868 out per M tokens
+    // for llama-3.1-8b-instruct. A 5% margin is kept. Beyond it Cloudflare answers 429 (code 3036).
+    neurons: { dailyBudget: 9500, perMInput: 4119, perMOutput: 34868 },
+  },
 ];
 
 /** Optional comma-separated override of the order, e.g. "groq,nvidia". */
@@ -90,6 +106,7 @@ const callLog = new Map<string, number[]>();
 const cooldownUntil = new Map<string, number>();
 
 export function resetFreeProviderState(): void {
+  neuronsUsed.clear();
   callLog.clear();
   cooldownUntil.clear();
 }
@@ -100,6 +117,7 @@ function hasBudget(p: FreeProviderConfig, now: number): boolean {
   callLog.set(p.id, log);
   if (p.limits.rpm && log.filter((t) => now - t < 60_000).length >= p.limits.rpm) return false;
   if (p.limits.rpd && log.length >= p.limits.rpd) return false;
+  if (p.neurons && neuronsToday(p, now) >= p.neurons.dailyBudget) return false;
   return true;
 }
 
@@ -141,7 +159,34 @@ function isMalformed(text: string, json: boolean): boolean {
   }
 }
 
-async function callOne(p: FreeProviderConfig, key: string, req: FreeChatRequest): Promise<{ text: string; model: string }> {
+function resolveBaseUrl(p: FreeProviderConfig): string | null {
+  let missing = false;
+  const url = p.baseUrl.replace(/\{([A-Z0-9_]+)\}/g, (_m, name: string) => {
+    const v = runtimeSecret(name);
+    if (!v) missing = true;
+    return v ? encodeURIComponent(v) : '';
+  });
+  return missing ? null : url;
+}
+
+function nextUtcMidnight(now: number): number {
+  const d = new Date(now);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+}
+
+const neuronsUsed = new Map<string, { day: string; used: number }>();
+
+function neuronsToday(p: FreeProviderConfig, now: number): number {
+  const day = new Date(now).toISOString().slice(0, 10);
+  const cur = neuronsUsed.get(p.id);
+  if (!cur || cur.day !== day) {
+    neuronsUsed.set(p.id, { day, used: 0 });
+    return 0;
+  }
+  return cur.used;
+}
+
+async function callOne(p: FreeProviderConfig, key: string, req: FreeChatRequest, baseUrl: string): Promise<{ text: string; model: string; usage?: { prompt_tokens?: number; completion_tokens?: number } }> {
   const model = runtimeSecret(p.modelEnv) ?? p.model;
   const messages: Array<{ role: string; content: string }> = [];
   if (req.system) messages.push({ role: 'system', content: req.system });
@@ -156,7 +201,7 @@ async function callOne(p: FreeProviderConfig, key: string, req: FreeChatRequest)
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), p.timeoutMs);
   try {
-    const response = await fetch(`${p.baseUrl}/chat/completions`, {
+    const response = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(p.headers ?? {}) },
       body: JSON.stringify(payload),
@@ -171,7 +216,7 @@ async function callOne(p: FreeProviderConfig, key: string, req: FreeChatRequest)
         Number.isFinite(ra) && ra > 0 ? ra * 1000 : undefined,
       );
     }
-    let data: { model?: string; choices?: Array<{ message?: { content?: string | null } }> };
+    let data: { model?: string; choices?: Array<{ message?: { content?: string | null } }>; usage?: { prompt_tokens?: number; completion_tokens?: number } };
     try {
       data = await response.json();
     } catch {
@@ -179,7 +224,7 @@ async function callOne(p: FreeProviderConfig, key: string, req: FreeChatRequest)
     }
     const text = data.choices?.[0]?.message?.content ?? '';
     if (isMalformed(text, wantsJson)) throw new FreeProviderError('empty or malformed answer', 'malformed');
-    return { text, model: data.model || model };
+    return { text, model: data.model || model, usage: data.usage };
   } catch (err) {
     if (err instanceof FreeProviderError) throw err;
     if (controller.signal.aborted) throw new FreeProviderError('timeout', 'timeout');
@@ -201,7 +246,8 @@ export async function generateWithFreeProviders(
   for (const p of orderedProviders()) {
     if (only && !only.includes(p.id)) continue;
     const key = runtimeSecret(p.keyEnv);
-    if (!key) continue; // inert until its key exists
+    const baseUrl = resolveBaseUrl(p);
+    if (!key || !baseUrl) continue; // inert until its key (and account id, if any) exist
     const now = Date.now();
     if (!hasBudget(p, now)) {
       skipped.push(`${p.id}:budget`);
@@ -212,12 +258,21 @@ export async function generateWithFreeProviders(
     callLog.set(p.id, log);
     const start = Date.now();
     try {
-      const out = await callOne(p, key, req);
+      const out = await callOne(p, key, req, baseUrl);
+      if (p.neurons) {
+        const u = out.usage;
+        // No usage in the answer: assume a typical call costs about 150 Neurons.
+        const cost = u ? ((u.prompt_tokens ?? 0) * p.neurons.perMInput + (u.completion_tokens ?? 0) * p.neurons.perMOutput) / 1e6 : 150;
+        neuronsUsed.set(p.id, { day: new Date().toISOString().slice(0, 10), used: neuronsToday(p, Date.now()) + cost });
+      }
       console.info(`[ai] provider=${p.id} model=${out.model} ms=${Date.now() - start} skipped=${skipped.join(',') || '-'}`);
       return { ...out, provider: p.id, skipped };
     } catch (err) {
       const e = err as FreeProviderError;
-      if (e.code === 'rate_limited') cooldownUntil.set(p.id, Date.now() + (e.retryAfterMs ?? 60_000));
+      if (e.code === 'rate_limited') {
+        // A spent Neuron budget stays spent until 00:00 UTC; others cool down briefly.
+        cooldownUntil.set(p.id, p.neurons ? nextUtcMidnight(Date.now()) : Date.now() + (e.retryAfterMs ?? 60_000));
+      }
       console.warn(`[ai] provider=${p.id} failed code=${e.code ?? 'error'} status=${e.status ?? '-'}; trying next`);
       skipped.push(`${p.id}:${e.code ?? 'error'}`);
     }

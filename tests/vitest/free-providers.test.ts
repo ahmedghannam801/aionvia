@@ -86,3 +86,31 @@ describe('Gemini routes fail over to Groq', () => {
     delete process.env.GEMINI_API_KEY;
   });
 });
+
+describe('cloudflare workers ai', () => {
+  const clean = () => ['CLOUDFLARE_AI_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'OPENROUTER_API_KEY', 'GEMINI_API_KEY'].forEach((k) => delete process.env[k]);
+  beforeEach(() => { clean(); resetFreeProviderState(); vi.spyOn(console, 'info').mockImplementation(() => {}); vi.spyOn(console, 'warn').mockImplementation(() => {}); });
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); clean(); });
+
+  it('is inert without the account id', async () => {
+    process.env.CLOUDFLARE_AI_TOKEN = 't';
+    const f = vi.fn();
+    vi.stubGlobal('fetch', f);
+    expect(await generateWithFreeProviders({ prompt: 'x' })).toBeNull();
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('calls the account endpoint and is skipped for the day after a 429', async () => {
+    process.env.CLOUDFLARE_AI_TOKEN = 't';
+    process.env.CLOUDFLARE_ACCOUNT_ID = 'acc123';
+    const f = vi.fn().mockResolvedValueOnce(ok('hi')).mockResolvedValue(new Response('{"errors":[{"code":3036}]}', { status: 429 }));
+    vi.stubGlobal('fetch', f);
+    const r = await generateWithFreeProviders({ prompt: 'x' });
+    expect(r?.provider).toBe('cloudflare');
+    expect(String(f.mock.calls[0][0])).toContain('/accounts/acc123/ai/v1/chat/completions');
+    expect(await generateWithFreeProviders({ prompt: 'x' })).toBeNull(); // 429 -> cooldown to 00:00 UTC
+    f.mockClear();
+    expect(await generateWithFreeProviders({ prompt: 'x' })).toBeNull();
+    expect(f).not.toHaveBeenCalled();
+  });
+});
