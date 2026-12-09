@@ -87,6 +87,18 @@ export interface SyncOutcome {
   createdOpportunities: Array<{ id: string; title: string; sourceUrl: string }>;
 }
 
+/**
+ * How many sources one run may read.
+ *
+ * A Workers invocation may make only a small number of outbound subrequests
+ * on the free plan, and this run shares its budget with the rest of the
+ * scheduled sweep. Reading the whole registry in one go spent the budget and
+ * took the heartbeat down with it, so a run reads a few of the stalest
+ * sources and the next run reads the next few. The registry is ordered by
+ * staleness for exactly that reason.
+ */
+export const OPPORTUNITY_SYNC_MAX_SOURCES = 2;
+
 // ---------------------------------------------------------------------------
 // Reading the registry
 // ---------------------------------------------------------------------------
@@ -99,6 +111,9 @@ export async function listEnabledSources(): Promise<SourceRecord[]> {
       'id, slug, name, organization, country, kind, base_url, list_url, adapter, confidence, default_domain_ids',
     )
     .eq('enabled', true)
+    // The stalest source is read first, so a run that only reads part of the
+    // registry still moves the whole registry forward over successive runs.
+    .order('last_synced_at', { ascending: true, nullsFirst: true })
     .order('slug', { ascending: true });
   if (error) throw error;
 
@@ -612,11 +627,23 @@ async function recordRun(
  * One source failing never stops the others, and the failure is reported
  * rather than swallowed.
  */
-export async function syncOpportunitySources(now: Date = new Date()): Promise<SyncOutcome> {
+export async function syncOpportunitySources(
+  now: Date = new Date(),
+  options: { maxSources?: number } = {},
+): Promise<SyncOutcome> {
   const startedAt = new Date().toISOString();
   const supabase = getSupabaseServer();
 
-  const sources = await listEnabledSources();
+  const registered = await listEnabledSources();
+  const cap = options.maxSources ?? OPPORTUNITY_SYNC_MAX_SOURCES;
+  const sources = cap > 0 ? registered.slice(0, cap) : registered;
+  if (sources.length < registered.length) {
+    // One line, not one per source: this is the normal, expected shape of a
+    // bounded run, and the next run continues from where this one stopped.
+    console.log(
+      `[opportunities] read ${sources.length} of ${registered.length} sources this run; the rest follow on the next run.`,
+    );
+  }
   const outcomes: SourceSyncOutcome[] = [];
   const createdOpportunities: Array<{ id: string; title: string; sourceUrl: string }> = [];
 
