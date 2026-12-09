@@ -137,7 +137,12 @@ export async function embedAndStoreJobs(jobs: readonly LiveJob[]): Promise<numbe
   for (let start = 0; start < missing.length; start += EMBED_BATCH_SIZE) {
     const chunk = missing.slice(start, start + EMBED_BATCH_SIZE);
     const texts = chunk.map((job) => jobEmbeddingText(job));
-    const vectors = await embedTexts(texts);
+    let vectors = await embedTexts(texts);
+    // One retry at the same size. A batch that comes back short is usually the
+    // provider answering briefly rather than a batch that is too big, and a
+    // second try recovers most of them without paying for smaller batches on
+    // every request.
+    if (vectors.length !== texts.length) vectors = await embedTexts(texts);
     if (vectors.length !== texts.length) {
       console.error('A batch of posting vectors came back incomplete:', chunk.length);
       continue;
