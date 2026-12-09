@@ -146,8 +146,8 @@ export const landingAr: Record<string, string> = {
     'تستمد التوصيات من أهدافك ومهاراتك وأدلتك وخارطة طريقك وسجل طلباتك. وحين يستدل المساعد على أمر لا يجد مصدره في تلك السجلات، فإنه يصرّح بذلك بدلًا من ملء الفراغ. ولا يُعامل شيء لم تُدخله على أنك أدخلته.',
   'Your records are private to your account. Access is enforced by row-level security on the database, and your CV files live in a private storage bucket that only your account can read. Consent is versioned and recorded, and you can export or delete your data at any time.':
     'سجلاتك خاصة بحسابك. يُفرض الوصول عبر سياسات أمان على مستوى الصفوف في قاعدة البيانات، وملفات سيرتك الذاتية موجودة في حاوية تخزين خاصة لا يقرأها إلا حسابك. والموافقة مُصدَّرة بالإصدارات ومسجّلة، ويمكنك تصدير بياناتك أو حذفها في أي وقت.',
-  'It cannot promise you a job, an interview, a salary or an offer. It cannot verify a certificate you did not earn. It has no live vacancy feed, so it will not show you a job that may already be closed. What it does is make your own position clearer and keep the next step honest.':
-    'لا يمكنها أن تعدك بوظيفة أو مقابلة أو راتب أو عرض. ولا يمكنها التحقق من شهادة لم تكسبها. وليست لديها تغذية مباشرة للوظائف الشاغرة، لذا لن تعرض عليك وظيفة قد تكون أُغلقت بالفعل. ما تفعله هو أن تجعل وضعك أوضح، وأن تُبقي الخطوة التالية صادقة.',
+  'It cannot promise you a job, an interview, a salary or an offer. It cannot verify a certificate you did not earn. Its live vacancies come from public job boards and company career pages, and a posting can close without notice. What it does is make your own position clearer and keep the next step honest.':
+    'لا يمكنها أن تعدك بوظيفة أو مقابلة أو راتب أو عرض. ولا يمكنها التحقق من شهادة لم تكسبها. والوظائف الشاغرة التي تعرضها تأتي من لوحات وظائف عامة وصفحات وظائف الشركات، وقد تُغلق الوظيفة دون إشعار. ما تفعله هو أن تجعل وضعك أوضح، وأن تُبقي الخطوة التالية صادقة.',
 
   // ---- FAQ -------------------------------------------------------------
   'Do I need to already know which career I want?':
@@ -160,8 +160,8 @@ export const landingAr: Record<string, string> = {
     'كل مورد في الدليل يحمل الجهة التي نشرته ورابطًا إلى صفحته الأصلية. ولا يعرض الدليل إلا الموارد التي تعالج فجوة في ملفك بالنسبة لوظيفتك المستهدفة، ولا يُقترح عليك شيء لا تستطيع المنصة أن تدلّك عليه.',
   'Can I get a job or an offer through Aionvia?':
     'هل يمكنني الحصول على وظيفة أو عرض عمل عبر Aionvia؟',
-  'No, and no career platform can honestly promise that. The platform keeps your applications, your tailored documents and your interview preparation in one place so you can apply consistently and prepare properly. It also has no live vacancy feed, so it will not show you a vacancy it cannot verify.':
-    'لا، ولا يمكن لأي منصة مهنية أن تَعِد بذلك بأمانة. تجمع المنصة طلباتك ووثائقك المعدّلة وتحضيرك للمقابلات في مكان واحد، فتتقدّم بطلبات متسقة وتستعدّ كما ينبغي. كما أنها لا تملك تغذية مباشرة للوظائف الشاغرة، لذا لن تعرض عليك شاغرة لا تستطيع التحقق منها.',
+  'No, and no career platform can honestly promise that. The platform keeps your applications, your tailored documents and your interview preparation in one place so you can apply consistently and prepare properly. It also shows live vacancies from public job boards and company career pages, and names the board each one came from.':
+    'لا، ولا يمكن لأي منصة مهنية أن تَعِد بذلك بأمانة. تجمع المنصة طلباتك ووثائقك المعدّلة وتحضيرك للمقابلات في مكان واحد، فتتقدّم بطلبات متسقة وتستعدّ كما ينبغي. وتعرض أيضًا وظائف شاغرة حقيقية من لوحات الوظائف العامة وصفحات الوظائف في الشركات، وتذكر اللوحة التي جاءت منها كل وظيفة.',
   'What happens to my original CV?':
     'ماذا يحدث لسيرتي الذاتية الأصلية؟',
   'It is never overwritten. A tailored version is created as a separate record that keeps a snapshot of the CV it was built from, so you can always see what changed and revert to the original.':
