@@ -269,7 +269,7 @@ export const JobsView: React.FC<JobsViewProps> = ({ onNavigate }) => {
         // plumbing, not their problem.
         setBoardWarnings(
           (response.boardErrors ?? []).length > 0
-            ? [t('Some job sources are unavailable right now, so this list may be shorter than usual.')]
+            ? [t('The list may be shorter than usual.')]
             : [],
         );
         // When the vacancies were actually read. The candidate is told how old

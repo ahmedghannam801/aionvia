@@ -58,7 +58,7 @@ const parseLocalDate = (value: string): number => {
 const formatGoalDate = (value: string): string => {
   const parsed = new Date(parseLocalDate(value));
   if (Number.isNaN(parsed.getTime())) return value;
-  return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  return parsed.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
 export const MyCareerView: React.FC<{ onNavigate: (view: string) => void }> = ({ onNavigate }) => {

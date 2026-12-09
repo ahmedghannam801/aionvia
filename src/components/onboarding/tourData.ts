@@ -44,7 +44,7 @@ export const TOUR_CHAPTERS: TourChapter[] = [
         target: '[data-tour="brand-logo"]',
         fallbackTarget: 'aside',
         title: 'Welcome to Aionvia',
-        body: 'Your comprehensive, Egypt-first Career Super App. We connect your entire journey: Discover, Learn, Practice, Prove, Build, Apply, Interview, and Grow — 100% free with zero paywalls.',
+        body: 'Your comprehensive, Egypt-first Career Super App. We connect your entire journey: Discover, Learn, Practice, Prove, Build, Apply, Interview, and Grow — everything is open to you right now, with no payment needed today.',
         example: 'Explore roadmaps, assess skills, build tailored CVs, and practice interviews all in one unified workspace.',
       },
       {

@@ -474,7 +474,7 @@ export function registerCvTemplateRoutes(app: Express): void {
 
         const language = isResumeLanguage(req.body?.language) ? req.body.language : 'en';
         const buffer = await buildCvDocx({ cv, language, template: result.template });
-        const filename = `${safeFileName(cv.fullName)}-${result.template.id}.docx`;
+        const filename = `${safeFileName(cv.fullName) || 'CV'}.docx`;
 
         // The template is recorded against the CV the document was produced
         // from. This is the moment the document really was made with that

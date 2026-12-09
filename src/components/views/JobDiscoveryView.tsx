@@ -172,7 +172,7 @@ export const JobDiscoveryView: React.FC<JobDiscoveryViewProps> = ({ onNavigate }
         </p>
         <p className="text-[11px] text-[var(--text-muted)]">
           {t('Boards read')}: {boardsRead.length ? boardsRead.join(', ') : t('None')}
-          {boardsFailed.length > 0 ? ` · ${t('Boards that failed')}: ${boardsFailed.join(', ')}` : ''}
+          {boardsFailed.length > 0 ? ` · ${t('Some sources could not be read, so this view may be incomplete.')}` : ''}
         </p>
       </header>
 

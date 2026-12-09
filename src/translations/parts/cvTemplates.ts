@@ -167,6 +167,6 @@ export const cvTemplatesAr: Record<string, string> = {
   'Template featured.': 'تم تمييز القالب.',
   'The template could not be saved.': 'تعذّر حفظ القالب.',
   'The template could not be updated.': 'تعذّر تحديث القالب.',
-  'Every template is available to every candidate, at no cost.':
+  'Every template is open to every candidate right now.':
     'كل قالب متاح لكل مرشح، ودون أي تكلفة.',
 };

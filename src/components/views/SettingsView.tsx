@@ -482,7 +482,7 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
             </ul>
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               {t(
-                'Daily usage limits still apply so that one person cannot use up the platform’s AI capacity, but they are the same for everyone and no payment is involved.'
+                'Daily usage limits still apply so that one person cannot use up the platform’s AI capacity. They are the same for everyone, and nothing is charged today.'
               )}
             </p>
           </div>

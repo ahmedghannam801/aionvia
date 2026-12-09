@@ -109,8 +109,8 @@ export function accessPlanCode(
  * a date: the platform is free until it is not, and nothing else is true.
  */
 export const FREE_ACCESS_MESSAGE =
-  'Everything is open to you right now — no payment is needed.';
+  'Everything is open to you right now. No payment is needed today.';
 
 /** The same sentence in Arabic, for the interface's second language. */
 export const FREE_ACCESS_MESSAGE_AR =
-  'كل شيء متاح لك الآن — ولا حاجة إلى أي عملية دفع.';
+  'كل شيء متاح لك الآن. لا حاجة إلى أي عملية دفع اليوم.';

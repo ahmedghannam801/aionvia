@@ -64,7 +64,7 @@ const formatMilestoneDate = (value?: string): string => {
     ? new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)))
     : new Date(value);
   if (Number.isNaN(parsed.getTime())) return value;
-  return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+  return parsed.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase();
 };
 
 /**

@@ -107,6 +107,6 @@ export const subscriptionsAr: Record<string, string> = {
     'الخرائط المهنية، التقييمات، والمقابلات التجريبية والصوتية',
   'Projects and Volunteering':
     'المشاريع والتطوع',
-  'Daily usage limits still apply so that one person cannot use up the platform’s AI capacity, but they are the same for everyone and no payment is involved.':
+  'Daily usage limits still apply so that one person cannot use up the platform’s AI capacity. They are the same for everyone, and nothing is charged today.':
     'لا تزال حدود الاستخدام اليومي سارية حتى لا يستهلك شخص واحد كامل طاقة الذكاء الاصطناعي في المنصة، لكنها واحدة للجميع ولا تتضمن أي دفع.',
 };

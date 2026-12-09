@@ -364,7 +364,7 @@ export const CvTemplateLibrary: React.FC<CvTemplateLibraryProps> = ({
 
       {catalog && (
         <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-secondary)]/40 px-3 py-2 text-[11px] text-[var(--text-secondary)]">
-          {t('Every template is available to every candidate, at no cost.')}
+          {t('Every template is open to every candidate right now.')}
         </p>
       )}
 

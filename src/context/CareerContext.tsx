@@ -1121,7 +1121,7 @@ function formatActivityTimestamp(iso: string): string {
   if (date.toDateString() === yesterday.toDateString()) {
     return `Yesterday, ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
   }
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function toActivity(dto: ActivityDTO): UserActivityItem {

@@ -34,6 +34,24 @@ import { useRouteParam } from '../../lib/useRouteParams';
 import { useAIProcessing } from '../../lib/useAIProcessing';
 import { aiButtonLabel } from '../../lib/aiTokenCosts';
 import { BackgroundJobsPanel } from '../background/BackgroundJobsPanel';
+
+/**
+ * A saved CV version's date, in the day-first form the rest of the product
+ * uses. The record carries a raw ISO timestamp, and printing that in the
+ * Version History read like a database row rather than a date.
+ */
+function formatCvVersionDate(value: string | null | undefined): string {
+  if (!value) return '—';
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 import { CvDataManager } from '../cv/studio/CvDataManager';
 import { CvStudioSectionNav, type CvStudioSection } from '../cv/studio/CvStudioSectionNav';
 import { CvSectionOrderControl } from '../cv/studio/CvSectionOrderControl';
@@ -1130,7 +1148,7 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
                   <div>
                     <div className="font-bold text-sm text-[var(--text-primary)]">{v.name}</div>
                     <div className="text-[var(--text-muted)]">
-                      {t('Target:')} {v.targetRoleTitle || t('Not recorded')} · {t('Created')} {v.createdAt}
+                      {t('Target:')} {v.targetRoleTitle || t('Not recorded')} · {t('Created')} {formatCvVersionDate(v.createdAt)}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">

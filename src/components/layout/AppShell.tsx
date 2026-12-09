@@ -72,7 +72,7 @@ interface AppShellProps {
 }
 
 export const AppShell: React.FC<AppShellProps> = ({ currentView, onNavigate, children }) => {
-  const { profile, targetRole, settings, updateSettings, visibleNotifications, currentUser, identity, avatarId, logout, t, copilotOpen, setCopilotOpen } = useCareer();
+  const { profile, targetRole, settings, updateSettings, visibleNotifications, currentUser, identity, avatarId, isHydrated, logout, t, copilotOpen, setCopilotOpen } = useCareer();
   // The feedback form is a permanent destination. Both the account menu and
   // the mobile drawer open the same address and report the same source, so
   // the entry point is never lost when the dashboard card is dismissed.
@@ -117,7 +117,10 @@ export const AppShell: React.FC<AppShellProps> = ({ currentView, onNavigate, chi
    * name in the profile — two names for one person, until the page was
    * reloaded. The identity is now resolved once, in the context.
    */
-  const displayName = identity.displayName || t('Signed in');
+  // Until the profile is loaded there is no name to show. The account's own
+  // name, or a stale one from an earlier session, is not the person's name,
+  // and a wrong name in front of a partner is worse than a blank line.
+  const displayName = isHydrated ? identity.displayName || t('Signed in') : '';
 
   // Global Ctrl/Cmd + K keyboard shortcut
   useEffect(() => {
@@ -344,12 +347,19 @@ export const AppShell: React.FC<AppShellProps> = ({ currentView, onNavigate, chi
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-xs font-bold text-[var(--text-primary)] truncate">
-                    {identity.displayName}
-                  </span>
+                  {isHydrated ? (
+                    <span className="text-xs font-bold text-[var(--text-primary)] truncate">
+                      {identity.displayName}
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="block h-3 w-24 rounded bg-[var(--surface-secondary)] animate-pulse"
+                    />
+                  )}
                 </div>
                 <div className="text-[10px] text-[var(--text-muted)] truncate">
-                  @{profile.username || 'user'}
+                  {isHydrated ? `@${profile.username || 'user'}` : ''}
                 </div>
               </div>
             </div>

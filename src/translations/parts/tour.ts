@@ -40,7 +40,7 @@ export const tourAr: Record<string, string> = {
   'Learn the platform purpose, sidebar navigation, top bar controls, notifications, and AI Copilot.':
     'تعرف على الغاية من المنصة، شريط التنقل الجانبي، أدوات التحكم العلوية، التنبيهات والمساعد الذكي.',
   'Welcome to Aionvia': 'مرحباً بك في Aionvia',
-  'Your comprehensive, Egypt-first Career Super App. We connect your entire journey: Discover, Learn, Practice, Prove, Build, Apply, Interview, and Grow — 100% free with zero paywalls.':
+  'Your comprehensive, Egypt-first Career Super App. We connect your entire journey: Discover, Learn, Practice, Prove, Build, Apply, Interview, and Grow — everything is open to you right now, with no payment needed today.':
     'تطبيقك المهني المتكامل الأول من نوعه في مصر والعالم العربي. نربط رحلتك المهنية كاملة: اكتشف، تعلم، مارس، أثبت، ابنِ، قدم، حاكِ المقابلات، وانمُ — مجاناً 100% بلا أي قيود.',
   'Explore roadmaps, assess skills, build tailored CVs, and practice interviews all in one unified workspace.':
     'استكشف المسارات، قيّم مهاراتك، أنشئ سيرتك الذاتية الموجهة، وتدرب على المقابلات في مساحة عمل واحدة.',
