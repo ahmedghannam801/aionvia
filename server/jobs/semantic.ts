@@ -108,6 +108,9 @@ export async function storedJobVectors(jobKeys: readonly string[]): Promise<Map<
  * costs nothing. A posting whose vector cannot be built is skipped rather
  * than stored empty.
  */
+/** How many postings are embedded in one request. */
+const EMBED_BATCH_SIZE = 8;
+
 export async function embedAndStoreJobs(jobs: readonly LiveJob[]): Promise<number> {
   if (!isEmbeddingConfigured() || !jobs.length) return 0;
 
@@ -116,19 +119,44 @@ export async function embedAndStoreJobs(jobs: readonly LiveJob[]): Promise<numbe
   const missing = jobs.filter((job) => !stored.has(jobKeyFor(job)));
   if (!missing.length) return 0;
 
-  const texts = missing.map((job) => jobEmbeddingText(job));
-  const vectors = await embedTexts(texts);
-  if (!vectors.length) return 0;
+  // The provider takes a batch, but a batch is a request with a size limit.
+  // One request per posting would be slow and one request for everything is
+  // refused once a result set is large, so the postings go in chunks: a chunk
+  // that fails costs its own postings and leaves the rest of the list with a
+  // factor instead of losing all of them.
+  const rows: Array<{
+    job_key: string;
+    title: string;
+    company: string;
+    embedding: string;
+    source_text: string;
+    model: string;
+    updated_at: string;
+  }> = [];
 
-  const rows = missing.slice(0, vectors.length).map((job, index) => ({
-    job_key: jobKeyFor(job),
-    title: job.title,
-    company: job.company,
-    embedding: toVectorLiteral(vectors[index]),
-    source_text: texts[index],
-    model: EMBEDDING_MODEL,
-    updated_at: new Date().toISOString(),
-  }));
+  for (let start = 0; start < missing.length; start += EMBED_BATCH_SIZE) {
+    const chunk = missing.slice(start, start + EMBED_BATCH_SIZE);
+    const texts = chunk.map((job) => jobEmbeddingText(job));
+    const vectors = await embedTexts(texts);
+    if (vectors.length !== texts.length) {
+      console.error('A batch of posting vectors came back incomplete:', chunk.length);
+      continue;
+    }
+
+    chunk.forEach((job, index) => {
+      rows.push({
+        job_key: jobKeyFor(job),
+        title: job.title,
+        company: job.company,
+        embedding: toVectorLiteral(vectors[index]),
+        source_text: texts[index],
+        model: EMBEDDING_MODEL,
+        updated_at: new Date().toISOString(),
+      });
+    });
+  }
+
+  if (!rows.length) return 0;
 
   const { error } = await getSupabaseServer()
     .from('job_embeddings')
