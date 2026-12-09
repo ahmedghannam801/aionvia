@@ -46,6 +46,7 @@ import { useAIProcessing } from '../../lib/useAIProcessing';
 import { aiButtonLabel } from '../../lib/aiTokenCosts';
 import { CareerGoalRolePanel } from '../career/CareerGoalRolePanel';
 import { ReferralPanel } from '../referral/ReferralPanel';
+import { resolveTimezone } from '../../lib/timezone';
 
 /** The sections of the profile, in the order they are read. */
 const PROFILE_SECTION_LINKS: Array<{ id: (typeof PROFILE_SECTIONS)[number]; label: string }> = [
@@ -199,7 +200,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
     location: profile.location,
     city: profile.city || '',
     country: profile.country || '',
-    timezone: profile.timezone || 'UTC',
+    timezone: resolveTimezone(profile.timezone),
     headline: profile.headline || '',
     currentPosition: profile.currentPosition || '',
     currentCompany: profile.currentCompany || '',
@@ -852,7 +853,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                   location: profile.location,
                   city: profile.city || '',
                   country: profile.country || '',
-                  timezone: profile.timezone || 'UTC',
+                  timezone: resolveTimezone(profile.timezone),
                   headline: profile.headline || '',
                   currentPosition: profile.currentPosition || '',
                   currentCompany: profile.currentCompany || '',
@@ -2668,6 +2669,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                   <label className="font-semibold text-[var(--text-primary)] block mb-1">{t('Start Date')}</label>
                   <input
                     type="date"
+                    lang="en-GB"
                     value={volunteerForm.startDate}
                     onChange={(e) => setVolunteerForm(prev => ({ ...prev, startDate: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
@@ -2688,6 +2690,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                   </div>
                   <input
                     type="date"
+                    lang="en-GB"
                     disabled={volunteerForm.isCurrent}
                     value={volunteerForm.endDate}
                     onChange={(e) => setVolunteerForm(prev => ({ ...prev, endDate: e.target.value }))}

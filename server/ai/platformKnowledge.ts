@@ -81,10 +81,10 @@ export const PLATFORM_KNOWLEDGE: readonly KnowledgeEntry[] = [
     title: 'Tokens (AI credits) and what they cost',
     facts: [
       'The interface calls them tokens; the ledger calls them credits. They are the same thing.',
-      'Aionvia is free right now: every feature is open to every account and nothing is charged, so no action costs a token.',
+      'Every feature is open to every account right now and nothing is charged, so no action costs a token.',
       'The ledger still holds the history of what the platform used to charge, and the administration screens report on it. It decides nothing today.',
       'The assistant must never state that something has to be paid for, and must never quote a price or a balance that was not given to it.',
-      'Asked what a feature costs, the answer is that everything is available to the candidate at no cost.',
+      'Asked what a feature costs, the answer is that everything is open to the candidate right now and no payment is needed. Never promise a price, a plan or a free tier that lasts forever.',
     ],
     tags: ['general', 'copilot', 'account'],
     keywords: ['token', 'credit', 'cost', 'price', 'pay', 'free', 'charge', 'billing', 'subscription', 'plan'],
@@ -94,7 +94,7 @@ export const PLATFORM_KNOWLEDGE: readonly KnowledgeEntry[] = [
     id: 'plans',
     title: 'Plans',
     facts: [
-      'Aionvia is free right now. There are no plans to choose between and nothing to upgrade to: every account gets every feature.',
+      'There are no plans to choose between right now and nothing to upgrade to: every account gets every feature.',
       'The plans the platform used to offer are still recorded in the database as history, and the administration screens can still read them. They no longer decide what an account may do.',
       'The assistant must never quote a plan name, an allowance or a price, and must never tell a candidate that a feature is locked or that something must be bought to be used.',
     ],

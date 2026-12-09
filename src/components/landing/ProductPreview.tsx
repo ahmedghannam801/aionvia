@@ -18,6 +18,7 @@ import { generateRoadmapPlan } from '../../../shared/roadmapGenerator.ts';
 import { computeSkillGaps, toRoleSkillRequirements } from '../../../shared/skillGap.ts';
 import { getCareerDomainLabel } from '../../../shared/careerDomains.ts';
 import { TabButtons } from '../ui/TabButtons';
+import { BRAND_HOST } from '../../../shared/brand';
 
 /**
  * The landing page's product preview.
@@ -116,7 +117,7 @@ export const ProductPreview: React.FC = () => {
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 text-[11px] text-[var(--text-muted)]">
           <Map className="h-3 w-3 shrink-0" />
-          <span className="truncate font-mono">aionvia.pages.dev/{domainLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}</span>
+          <span className="truncate font-mono">{BRAND_HOST}/{domainLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}</span>
         </div>
         <span className="hidden shrink-0 rounded-full border border-[var(--color-ai-border)] bg-[var(--color-ai-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-ai-text)] sm:inline">
           {t('Live preview')}

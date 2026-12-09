@@ -107,6 +107,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, onOpen
     recordNotificationClick,
     identity,
     t,
+    isHydrated,
   } = useCareer();
 
   const [showDetails, setShowDetails] = useState(false);
@@ -352,6 +353,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, onOpen
     if (hour < 18) return t('Good afternoon');
     return t('Good evening');
   }, [t]);
+
+  // Nothing true exists before the profile arrives: the name would be the
+  // auth account's, the goal unset and every number zero. Shown for three
+  // seconds that reads as somebody else's empty account, so the page waits
+  // behind a neutral skeleton instead.
+  if (!isHydrated) {
+    return (
+      <div className="space-y-6" aria-busy="true" aria-live="polite">
+        <div className="h-8 w-64 animate-pulse rounded-lg bg-[var(--surface-secondary)]" />
+        <div className="h-4 w-48 animate-pulse rounded bg-[var(--surface-secondary)]" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((slot) => (
+            <div key={slot} className="h-28 animate-pulse rounded-2xl bg-[var(--surface-secondary)]" />
+          ))}
+        </div>
+        <div className="h-64 animate-pulse rounded-2xl bg-[var(--surface-secondary)]" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

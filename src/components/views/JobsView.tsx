@@ -264,15 +264,13 @@ export const JobsView: React.FC<JobsViewProps> = ({ onNavigate }) => {
         setResults(response.jobs);
         setQuota(response.quota);
         setSource(response.source);
-        // Which boards could not be read. Named, so a shorter list is never
-        // presented as a complete one.
+        // Which sources answered. The candidate is told the list may be
+        // short, never which vendor failed: a provider's name is our
+        // plumbing, not their problem.
         setBoardWarnings(
-          (response.boardErrors ?? []).map((entry) =>
-            t('{board} could not be read, so its postings are missing from this list.').replace(
-              '{board}',
-              entry.board,
-            ),
-          ),
+          (response.boardErrors ?? []).length > 0
+            ? [t('Some job sources are unavailable right now, so this list may be shorter than usual.')]
+            : [],
         );
         // When the vacancies were actually read. The candidate is told how old
         // the list is, because a job board that was checked an hour ago is not
@@ -709,7 +707,7 @@ export const JobsView: React.FC<JobsViewProps> = ({ onNavigate }) => {
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-warning)]" />
           <div className="space-y-1">
             <p className="font-semibold text-[var(--text-primary)]">
-              {t('Some job boards could not be read')}
+              {t('Some job sources are unavailable right now')}
             </p>
             <ul className="list-disc space-y-0.5 ps-4">
               {boardWarnings.map((warning) => (

@@ -176,6 +176,8 @@ export async function downloadCvTemplateDocx(input: {
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName;
+  link.target = '_self';
+  link.rel = 'noopener';
   document.body.appendChild(link);
   link.click();
   link.remove();

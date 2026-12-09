@@ -100,7 +100,7 @@ export async function generateCvPdf(options: CvPdfOptions): Promise<CvPdfResult>
   options.onProgress?.('writing');
   const author = options.author ?? options.cv.fullName ?? '';
   const { bytes, pages } = buildCvPdfBytes(plan, fonts, {
-    title: options.title ?? `${author} — CV`,
+    title: options.title ?? `${author} - CV`,
     author,
   });
 
@@ -118,6 +118,7 @@ export function savePdf(bytes: Uint8Array, fileName: string): void {
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName;
+  link.target = '_self';
   link.rel = 'noopener';
   document.body.appendChild(link);
   link.click();

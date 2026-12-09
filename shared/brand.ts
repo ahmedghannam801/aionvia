@@ -21,6 +21,9 @@ export const BRAND_ORIGIN = 'https://aionvia.site';
 /** The canonical production URL, with the trailing slash used by canonical links. */
 export const BRAND_URL = `${BRAND_ORIGIN}/`;
 
+/** The canonical host on its own, the way a label or a mockup shows it. */
+export const BRAND_HOST = new URL(BRAND_ORIGIN).host;
+
 /** The one-line description used wherever no better one exists. */
 export const BRAND_TAGLINE = 'Your personal career operating system';
 

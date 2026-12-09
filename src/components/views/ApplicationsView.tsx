@@ -982,6 +982,7 @@ export const ApplicationsView: React.FC = () => {
                 <input
                   id="application-followup-date"
                   type="date"
+                  lang="en-GB"
                   value={editNextActionDate}
                   onChange={(e) => setEditNextActionDate(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)]"
@@ -1246,6 +1247,7 @@ export const ApplicationsView: React.FC = () => {
                 <input
                   id="application-applied-date"
                   type="date"
+                  lang="en-GB"
                   value={appliedDate}
                   onChange={(e) => setAppliedDate(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)]"

@@ -34,6 +34,7 @@ import { TabButtons } from '../ui/TabButtons';
 import { EmailNotificationSettings } from '../settings/EmailNotificationSettings';
 import { FREE_ACCESS_MESSAGE } from '../../../shared/platformAccess';
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../../../shared/contact.ts';
+import { resolveTimezone } from '../../lib/timezone';
 
 /**
  * A short, honest description of the browser this session is running in.
@@ -389,7 +390,7 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
 
               <div className="p-3.5 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-subtle)] space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{t('Timezone')}</span>
-                <p className="font-semibold text-[var(--text-primary)]">{profile.timezone || 'UTC'}</p>
+                <p className="font-semibold text-[var(--text-primary)]">{resolveTimezone(profile.timezone)}</p>
               </div>
 
               <div className="p-3.5 rounded-xl bg-[var(--surface-secondary)]/50 border border-[var(--border-subtle)] space-y-1">
@@ -450,7 +451,7 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
         <div className="space-y-4">
           <div className="p-4 sm:p-6 rounded-2xl bg-[var(--surface-main)] border border-[var(--border-subtle)] space-y-3 shadow-xs">
             <h2 className="text-base font-bold text-[var(--text-primary)]">
-              {t('Everything is free right now')}
+              {t('Everything is open to you right now')}
             </h2>
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               {FREE_ACCESS_MESSAGE}

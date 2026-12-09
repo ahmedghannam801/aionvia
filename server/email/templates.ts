@@ -379,7 +379,7 @@ function layout(input: {
                 ${footerLink}
               </p>
               <p style="margin:0;font-family:${copy.font};font-size:11px;line-height:1.65;color:#9AA0AA;">
-                ${escapeHtml(copy.sentBecause)} · <a href="https://aionvia.pages.dev" target="_blank" style="color:#9AA0AA;text-decoration:underline;">aionvia.pages.dev</a>
+                ${escapeHtml(copy.sentBecause)} · <a href="https://aionvia.site" target="_blank" style="color:#9AA0AA;text-decoration:underline;">aionvia.pages.dev</a>
               </p>
             </td>
           </tr>

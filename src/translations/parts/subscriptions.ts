@@ -97,8 +97,8 @@ export const subscriptionsAr: Record<string, string> = {
     'البطاقات (المزوّد السابق)',
   'Your plan has reached its saved-jobs limit. Remove a saved job to save another.':
     'وصلت خطتك إلى الحد الأقصى للوظائف المحفوظة. احذف وظيفة محفوظة لتتمكن من حفظ أخرى.',
-  'Everything is free right now':
-    'كل شيء مجاني في الوقت الحالي',
+  'Everything is open to you right now':
+    'كل شيء متاح لك الآن،',
   'CV Builder, ATS Analysis and AI Career Mentor':
     'منشئ السيرة الذاتية، تحليل ATS، والمرشد المهني بالذكاء الاصطناعي',
   'Job Matching, Cover Letters and Learning Hub':

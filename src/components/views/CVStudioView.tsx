@@ -322,6 +322,26 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
    * The writer is loaded on demand: it is only needed by this button, so a
    * candidate who never exports does not download it.
    */
+  /**
+   * The PDF fonts are fetched before the candidate asks for a file.
+   *
+   * Generating the file needs the font bytes, and the first click used to
+   * spend its whole user activation waiting for them, which is how a first
+   * click could end with no download at all. Fetching them when the studio
+   * opens makes the first click as fast as every later one.
+   */
+  useEffect(() => {
+    let cancelled = false;
+    void import('../../lib/pdf/pdfFonts')
+      .then((module) => (cancelled ? null : module.loadPdfFonts('/fonts')))
+      .catch(() => {
+        // A warm-up that fails changes nothing: the export fetches them again.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handlePdfExport = async () => {
     if (isExportingPdf) return;
     setIsExportingPdf(true);
@@ -340,7 +360,7 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
         cv: activeCV,
         template: studioTemplate,
         language: settings.resumeLanguage,
-        title: `${name} — CV`,
+        title: `${name} - CV`,
         author: name,
         onProgress: setPdfPhase,
       });

@@ -261,7 +261,7 @@ export const EmailManagementPanel: React.FC = () => {
           title: campaignTitle || 'Aionvia update',
           message: campaignBody || 'Your message preview appears here.',
           ctaText: ctaText || 'Open Aionvia',
-          ctaUrl: ctaUrl || 'https://aionvia.pages.dev',
+          ctaUrl: ctaUrl || 'https://aionvia.site',
         },
       });
       setEmailPreview(rendered);
@@ -699,7 +699,7 @@ export const EmailManagementPanel: React.FC = () => {
                 onChange={(event) => setCtaUrl(event.target.value)}
                 className={INPUT}
                 inputMode="url"
-                placeholder="https://aionvia.pages.dev"
+                placeholder="https://aionvia.site"
               />
             </div>
           </div>

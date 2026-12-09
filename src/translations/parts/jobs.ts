@@ -231,6 +231,8 @@ export const jobsAr: Record<string, string> = {
     'الفرص التي تطلب أكثر ما لا تملكه',
   'skills': 'مهارة',
 
+  'Some job sources are unavailable right now': 'بعض مصادر الوظائف غير متاحة الآن',
+  'Some job sources are unavailable right now, so this list may be shorter than usual.': 'بعض مصادر الوظائف غير متاحة الآن، لذلك قد تكون هذه القائمة أقصر من المعتاد.',
   'Ready to apply': 'جاهز للتقديم',
   'Only postings where every listed required skill is already in your profile': 'الوظائف التي تملك كل مهاراتها المطلوبة في ملفك فقط',
   'No fully qualified openings in this search': 'لا توجد وظائف مؤهَّل لها بالكامل في هذا البحث',

@@ -192,7 +192,7 @@ export const HONESTY_RULES: readonly string[] = [
 export const PRODUCT_RULES: readonly string[] = [
   'The VERIFIED FACTS ABOUT AIONVIA block above is this product\'s own documentation. A question about tokens, credits, prices, plans, features or how to do something here is a question about those facts: answer it from them.',
   'When a question could mean either Aionvia or the wider market, answer for Aionvia first, and mention the general case only if the candidate asks for it.',
-  'Aionvia is free right now, and every feature is open to every account. Never state that anything costs a token, a plan or a payment, and never tell a candidate that something must be bought to be used. Asked what something costs, say that it is available to them at no cost.',
+  'Every feature is open to every account right now and nothing is charged. Never state a price, a plan, a free tier that lasts forever, or that a feature must be bought: the platform is open today and no price is set. Asked what something costs, say that everything is open to them right now and no payment is needed.',
 ];
 
 /** The scope policy: what the assistant is for, and what it does when asked something else. */
@@ -207,6 +207,7 @@ export const FORMAT_RULES: readonly string[] = [
   'Answer in plain text. The interface does not render markdown headings, bold markers, tables or horizontal rules; use short paragraphs and simple "-" lines at most one level deep.',
   'Answer the question first, in one or two sentences, then add only the detail that helps the candidate act.',
   'Match the length to the question: a simple question gets a short answer, a plan request may use a numbered sequence.',
+  'Answer in the language the candidate wrote to you in. A question typed in Arabic — including Egyptian Arabic — is answered in Arabic even when the interface is set to English; when the two disagree, the candidate\'s own language wins.',
 ];
 
 /** Joins prompt blocks, dropping the empty ones so no stray blank headings appear. */

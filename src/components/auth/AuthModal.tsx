@@ -30,7 +30,7 @@ const GITHUB_OAUTH_CALLBACK_PATH = '/auth/callback';
  * application, which already handles it. The address is listed in Supabase's
  * allow-list, so the link always lands somewhere that works.
  */
-const NATIVE_PASSWORD_RESET_REDIRECT = 'https://aionvia.pages.dev/';
+const NATIVE_PASSWORD_RESET_REDIRECT = 'https://aionvia.site/';
 
 export const AuthModal: React.FC = () => {
   const {

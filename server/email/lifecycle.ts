@@ -45,7 +45,7 @@ export async function sendSecurityAlert(
       message: input.message,
       detail: input.detail,
       occurredAt: new Date().toISOString(),
-      actionUrl: 'https://aionvia.pages.dev/#/settings?tab=security',
+      actionUrl: 'https://aionvia.site/#/settings?tab=security',
       actionLabel: 'Review account security',
     },
   });
@@ -65,7 +65,7 @@ export async function sendAssessmentResult(
       message: `Your assessment for ${input.skillName} was recorded.`,
       score: `${input.score}%`,
       nextStep: input.nextStep ?? 'Review the skill evidence and pick the next learning step.',
-      actionUrl: 'https://aionvia.pages.dev/#/skills',
+      actionUrl: 'https://aionvia.site/#/skills',
       actionLabel: 'View skill evidence',
     },
   });
@@ -97,7 +97,7 @@ export async function sendApplicationUpdate(
       role: input.role,
       stage: input.stage,
       nextStep: input.nextStep,
-      actionUrl: 'https://aionvia.pages.dev/#/applications',
+      actionUrl: 'https://aionvia.site/#/applications',
       actionLabel: 'Open applications',
     },
   });
@@ -117,7 +117,7 @@ export async function sendLearningCompleted(
       title: input.courseTitle,
       message: 'Nice work. The completion is recorded in your learning progress and can be used as evidence.',
       provider: input.provider,
-      actionUrl: 'https://aionvia.pages.dev/#/learning',
+      actionUrl: 'https://aionvia.site/#/learning',
       actionLabel: 'Open learning hub',
     },
   });
@@ -145,7 +145,7 @@ export async function sendInterviewFeedback(
         'Your interview has been evaluated. Open the feedback to see what to keep and what to practise next.',
       role: input.role,
       score: input.score === undefined ? undefined : `${Math.round(input.score)}%`,
-      actionUrl: 'https://aionvia.pages.dev/#/interviews',
+      actionUrl: 'https://aionvia.site/#/interviews',
       actionLabel: 'View feedback',
     },
   });
@@ -170,7 +170,7 @@ export async function sendRoadmapUpdate(
       title: input.title,
       message: input.message,
       progress: input.progress,
-      actionUrl: 'https://aionvia.pages.dev/#/roadmap',
+      actionUrl: 'https://aionvia.site/#/roadmap',
       actionLabel: 'Open roadmap',
     },
   });
@@ -188,7 +188,7 @@ export async function sendProjectUpdate(
     payload: {
       title: input.title,
       message: input.message,
-      actionUrl: 'https://aionvia.pages.dev/#/projects',
+      actionUrl: 'https://aionvia.site/#/projects',
       actionLabel: 'Open projects',
     },
   });
@@ -238,7 +238,7 @@ export async function sendBillingEmail(input: {
       reason: input.reason,
       message: input.message,
       date: new Date().toISOString().slice(0, 10),
-      actionUrl: 'https://aionvia.pages.dev/#/settings?tab=subscription',
+      actionUrl: 'https://aionvia.site/#/settings?tab=subscription',
       actionLabel: 'Open subscription',
     },
   });

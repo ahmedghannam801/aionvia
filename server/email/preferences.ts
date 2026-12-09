@@ -130,7 +130,7 @@ export const CATEGORY_PREFERENCE: Record<string, EmailPreferenceKey | null> = {
 
 export function siteOrigin(): string {
   const configured = (process.env.SITE_ORIGIN ?? '').trim().replace(/\/+$/, '');
-  return configured || 'https://aionvia.pages.dev';
+  return configured || 'https://aionvia.site';
 }
 
 export function preferencesUrl(): string {

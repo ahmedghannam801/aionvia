@@ -23,6 +23,7 @@ import { computeSkillGaps, toRoleSkillRequirements } from '../../../shared/skill
 import { getCareerDomainLabel } from '../../../shared/careerDomains.ts';
 import { JOB_SOURCE_LABELS } from '../../../shared/jobs.ts';
 import { floatingStyle, smoothScale, staggerReveal, useFloatingInView } from '../../lib/motion';
+import { BRAND_HOST } from '../../../shared/brand';
 
 /**
  * HeroEcosystem — the hero's Career Ecosystem.
@@ -251,7 +252,7 @@ export const HeroEcosystem: React.FC = () => {
                 <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-[var(--surface-main)] px-2 py-1 text-[9px] text-[var(--text-muted)]">
                   <Map className="h-2.5 w-2.5 shrink-0" />
                   <span className="truncate font-mono">
-                    aionvia.pages.dev/{domainLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+                    {BRAND_HOST}/{domainLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
                   </span>
                 </div>
               </div>

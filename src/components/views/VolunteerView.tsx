@@ -681,6 +681,7 @@ export const VolunteerView: React.FC<VolunteerViewProps> = ({ onNavigate }) => {
                   </span>
                   <input
                     type="date"
+                    lang="en-GB"
                     value={draft.startDate}
                     onChange={(e) => setDraft({ ...draft, startDate: e.target.value })}
                     className="w-full px-3 py-2.5 rounded-xl bg-[var(--surface-main)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
@@ -692,6 +693,7 @@ export const VolunteerView: React.FC<VolunteerViewProps> = ({ onNavigate }) => {
                   </span>
                   <input
                     type="date"
+                    lang="en-GB"
                     value={draft.isCurrent ? '' : draft.endDate}
                     disabled={draft.isCurrent}
                     onChange={(e) => setDraft({ ...draft, endDate: e.target.value })}

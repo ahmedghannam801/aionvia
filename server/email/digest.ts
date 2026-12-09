@@ -67,7 +67,7 @@ function slugForRoleTitle(title: string | null): string | null {
   return null;
 }
 
-function safeLink(value: string | null | undefined, fallback = 'https://aionvia.pages.dev'): string {
+function safeLink(value: string | null | undefined, fallback = 'https://aionvia.site'): string {
   if (!value) return fallback;
   try {
     const url = new URL(value);
@@ -144,7 +144,7 @@ async function jobsForRole(role: string | null): Promise<DigestItem[]> {
     const items = result.jobs.slice(0, 5).map((job) => ({
       title: job.title,
       meta: [job.company, job.location].filter(Boolean).join(' · '),
-      url: safeLink(job.url, 'https://aionvia.pages.dev/#/jobs'),
+      url: safeLink(job.url, 'https://aionvia.site/#/jobs'),
     }));
     jobCache.set(key, items);
     return items;
@@ -199,7 +199,7 @@ async function buildContent(
     meta: [row.organization, row.opportunity_kind, row.location].filter(Boolean).join(' · '),
     url: safeLink(
       typeof row.source_url === 'string' ? row.source_url : null,
-      'https://aionvia.pages.dev/#/volunteer',
+      'https://aionvia.site/#/volunteer',
     ),
   }));
   if (opportunityItems.length > 0) {
@@ -209,7 +209,7 @@ async function buildContent(
       .map((row) => ({
         title: String(row.title ?? ''),
         meta: [row.organization, row.location].filter(Boolean).join(' · '),
-        url: 'https://aionvia.pages.dev/#/volunteer',
+        url: 'https://aionvia.site/#/volunteer',
       }));
     sections.push({ title: copy.opportunities, items: opportunityItems });
     if (volunteering.length > 0) sections.push({ title: copy.volunteering, items: volunteering });
@@ -224,7 +224,7 @@ async function buildContent(
   const courseItems = ((courses ?? []) as Array<Record<string, unknown>>).map((row) => ({
     title: String(row.title ?? ''),
     meta: String(row.provider ?? ''),
-    url: `https://aionvia.pages.dev/#/learning`,
+    url: `https://aionvia.site/#/learning`,
   }));
   if (courseItems.length > 0) sections.push({ title: copy.learning, items: courseItems });
 
@@ -238,7 +238,7 @@ async function buildContent(
   const projectItems = ((experiences ?? []) as Array<Record<string, unknown>>).map((row) => ({
     title: String(row.title ?? ''),
     meta: String(row.provider ?? row.category ?? ''),
-    url: 'https://aionvia.pages.dev/#/experiences',
+    url: 'https://aionvia.site/#/experiences',
   }));
   if (projectItems.length > 0) sections.push({ title: copy.projects, items: projectItems });
 
@@ -252,7 +252,7 @@ async function buildContent(
   const announcementItems = ((announcements ?? []) as Array<Record<string, unknown>>).map((row) => ({
     title: String(row.title ?? ''),
     meta: String(row.body ?? '').slice(0, 140),
-    url: `https://aionvia.pages.dev/#/${String(row.link_view ?? 'dashboard')}`,
+    url: `https://aionvia.site/#/${String(row.link_view ?? 'dashboard')}`,
   }));
   if (announcementItems.length > 0) {
     sections.push({ title: copy.announcements, items: announcementItems });
@@ -291,7 +291,7 @@ async function buildContent(
       progressItems.push({
         title: copy.progressLine(completed, inProgress),
         meta: copy.progress,
-        url: 'https://aionvia.pages.dev/#/learning',
+        url: 'https://aionvia.site/#/learning',
       });
     }
     const applicationRows = (applications.data ?? []) as Array<{
@@ -303,7 +303,7 @@ async function buildContent(
       progressItems.push({
         title: [row.role, row.company].filter(Boolean).join(' · '),
         meta: row.stage ?? copy.applications,
-        url: 'https://aionvia.pages.dev/#/applications',
+        url: 'https://aionvia.site/#/applications',
       });
     }
     const roadmapRow = roadmap.data as { title?: string; readiness_pct?: number } | null;
@@ -311,7 +311,7 @@ async function buildContent(
       progressItems.push({
         title: roadmapRow.title,
         meta: `${copy.readiness}: ${Math.round(Number(roadmapRow.readiness_pct ?? 0))}%`,
-        url: 'https://aionvia.pages.dev/#/roadmap',
+        url: 'https://aionvia.site/#/roadmap',
       });
     }
     if (progressItems.length > 0) {
@@ -476,7 +476,7 @@ export async function enqueueDueDigests(options: {
           preheader: content.preheader,
           message: content.message,
           sections: content.sections,
-          actionUrl: 'https://aionvia.pages.dev/#/dashboard',
+          actionUrl: 'https://aionvia.site/#/dashboard',
           actionLabel: 'Open Aionvia',
         },
         idempotencyKey: key,

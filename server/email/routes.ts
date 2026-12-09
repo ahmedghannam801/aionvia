@@ -223,7 +223,7 @@ export function registerEmailRoutes(app: Express): void {
           unsubscribePage({
             title: 'This unsubscribe link is not valid',
             body: 'The link may have been shortened or expired. You can change every email setting from your Aionvia account instead.',
-            action: { href: 'https://aionvia.pages.dev/#/settings?tab=notifications', label: 'Open email settings' },
+            action: { href: 'https://aionvia.site/#/settings?tab=notifications', label: 'Open email settings' },
             status: 404,
           }),
         );
@@ -237,7 +237,7 @@ export function registerEmailRoutes(app: Express): void {
         unsubscribePage({
           title: 'You are unsubscribed',
           body: 'You will no longer receive opportunity, digest or announcement emails. Account, security and payment emails will still be sent because they are part of your account. You can turn any category back on in settings.',
-          action: { href: 'https://aionvia.pages.dev/#/settings?tab=notifications', label: 'Manage email settings' },
+          action: { href: 'https://aionvia.site/#/settings?tab=notifications', label: 'Manage email settings' },
           status: 200,
         }),
       );
@@ -255,7 +255,7 @@ export function registerEmailRoutes(app: Express): void {
         unsubscribePage({
           title: 'The request could not be completed',
           body: 'Please try the link again in a moment, or change your email settings from your account.',
-          action: { href: 'https://aionvia.pages.dev/#/settings?tab=notifications', label: 'Open email settings' },
+          action: { href: 'https://aionvia.site/#/settings?tab=notifications', label: 'Open email settings' },
           status: 500,
         }),
       );
@@ -468,8 +468,8 @@ export function registerEmailRoutes(app: Express): void {
         template,
         payload: req.body?.payload ?? {},
         locale,
-        preferencesUrl: 'https://aionvia.pages.dev/#/settings?tab=notifications',
-        unsubscribeUrl: 'https://aionvia.pages.dev/api/email/unsubscribe?token=preview',
+        preferencesUrl: 'https://aionvia.site/#/settings?tab=notifications',
+        unsubscribeUrl: 'https://aionvia.site/api/email/unsubscribe?token=preview',
       });
       return res.json({ success: true, preview: rendered });
     } catch (error) {

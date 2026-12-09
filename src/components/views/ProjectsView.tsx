@@ -1108,6 +1108,7 @@ export const ProjectsView: React.FC = () => {
                   </label>
                   <input
                     type="date"
+                    lang="en-GB"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]"
@@ -1119,6 +1120,7 @@ export const ProjectsView: React.FC = () => {
                   </label>
                   <input
                     type="date"
+                    lang="en-GB"
                     value={completedAt}
                     onChange={(e) => setCompletedAt(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]"

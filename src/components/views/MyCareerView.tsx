@@ -692,6 +692,7 @@ export const MyCareerView: React.FC<{ onNavigate: (view: string) => void }> = ({
                   <label className="font-semibold text-[var(--text-primary)] block mb-1">{t('Deadline')}</label>
                   <input
                     type="date"
+                    lang="en-GB"
                     value={goalForm.deadline}
                     onChange={(e) => setGoalForm(prev => ({ ...prev, deadline: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)]"
@@ -745,6 +746,7 @@ export const MyCareerView: React.FC<{ onNavigate: (view: string) => void }> = ({
                   <label className="font-semibold text-[var(--text-primary)] block mb-1">{t('Date Achieved')}</label>
                   <input
                     type="date"
+                    lang="en-GB"
                     value={milestoneForm.dateAchieved}
                     onChange={(e) => setMilestoneForm(prev => ({ ...prev, dateAchieved: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)]"

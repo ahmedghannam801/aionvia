@@ -64,16 +64,16 @@ function availabilityNote(
 ): { tone: 'info' | 'warning' | 'danger'; text: string } {
   if (availability.status === 'unavailable') {
     return {
-      tone: 'danger',
+      tone: 'info',
       text: t(
-        'Background processing is not available right now, so no new background work can start. A job that is already running is unaffected.',
+        'Background jobs are paused right now. Everything that does not need them, including CV export, works normally.',
       ),
     };
   }
   if (availability.status === 'unconfigured') {
     return {
-      tone: 'danger',
-      text: t('Background processing is not available on this server, so no background work can be started.'),
+      tone: 'info',
+      text: t('Background jobs are not enabled on this deployment. Everything that does not need them works normally.'),
     };
   }
   if (availability.status === 'degraded') {
