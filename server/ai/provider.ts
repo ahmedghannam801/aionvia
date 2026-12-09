@@ -10,6 +10,7 @@ import {
   isGeminiConfigured,
   isModelOverloaded,
 } from './geminiConfig.ts';
+import { generateWithFreeProviders } from './freeProviders.ts';
 import {
   callOpenRouterChat,
   getOpenRouterModel,
@@ -432,6 +433,36 @@ export const universalAi = {
         provider: response.provider,
         model: response.model,
       };
+    },
+  },
+};
+
+/**
+ * AI client for NON-PERSONAL tasks only: course suggestions, project ideas and
+ * planning. Runs the free-provider failover chain (see freeProviders.ts) and, if
+ * every free provider is inert or fails, degrades to the existing chain
+ * (Gemini, then OpenRouter) so the feature never breaks.
+ *
+ * Never use this for CV parsing/writing or the interview feature: some free
+ * tiers log prompts and outputs. Those paths keep using `universalAi`.
+ */
+export const nonPersonalAi = {
+  models: {
+    async generateContent(args: {
+      model?: string;
+      contents: string;
+      config?: Record<string, unknown>;
+    }): Promise<{ text: string; provider?: string; model?: string }> {
+      const free = await generateWithFreeProviders({
+        system: args.config?.systemInstruction as string | undefined,
+        prompt: args.contents,
+        temperature: args.config?.temperature as number | undefined,
+        maxTokens: args.config?.maxOutputTokens as number | undefined,
+        json: args.config?.responseMimeType === 'application/json',
+      });
+      if (free) return { text: free.text, provider: free.provider, model: free.model };
+      console.warn('[ai] free providers unavailable; falling back to the default provider');
+      return universalAi.models.generateContent(args);
     },
   },
 };

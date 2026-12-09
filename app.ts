@@ -74,7 +74,7 @@ import {
 } from './server/credits/middleware.ts';
 import { boundedList } from './server/ai/boundedList.ts';
 import { generateCoverLetter } from './server/cv/coverLetter.ts';
-import { universalAi, isAnyAiConfigured, getDefaultProvider } from './server/ai/provider.ts';
+import { universalAi, nonPersonalAi, isAnyAiConfigured, getDefaultProvider } from './server/ai/provider.ts';
 
 // Express request augmentation.
 //
@@ -3515,10 +3515,11 @@ app.post('/api/projects/recommendations', requireAuth, aiRateLimit, requireCredi
       language,
     });
 
+    // Project ideas are a non-personal task: NVIDIA first, Gemini on failure.
     const result = await recommendProjects({
       userId: req.authUser!.id,
       jobDescription,
-      ai: client,
+      ai: client ? nonPersonalAi : null,
       model: getGeminiModel(),
       language,
       limit,
@@ -7511,7 +7512,7 @@ app.post('/api/learning/recommendations', requireAuth, aiRateLimit, async (req: 
       const aiConfigured = isAnyAiConfigured();
       aiAttempted = aiConfigured && aiBudget;
       result = await enrichRecommendationsWithAi(deterministic, built.context, {
-        ai: aiAttempted ? universalAi : null,
+        ai: aiAttempted ? nonPersonalAi : null,
         model: getGeminiModel(),
       });
     }
