@@ -22,10 +22,12 @@
 //
 // THE MODEL
 // ---------
-// Google Gemini's `text-embedding-004`, which returns 768 dimensions — the
-// width the `vector(768)` columns are declared with. The model name is
-// recorded with every vector, so a model change invalidates the old vectors
-// rather than mixing two kinds of vector together.
+// Google Gemini's `gemini-embedding-001`, asked for 768 dimensions — the width
+// the `vector(768)` columns are declared with. The model's default width is
+// wider than that, so the request states the width it needs; without that the
+// answer comes back a different size and is refused rather than stored at the
+// wrong width. The model name is recorded with every vector, so a model change
+// invalidates the old vectors rather than mixing two kinds of vector together.
 //
 // THE KEY
 // -------
@@ -130,6 +132,7 @@ export async function embedText(text: string): Promise<number[] | null> {
     const response = await client.models.embedContent({
       model: EMBEDDING_MODEL,
       contents: content,
+      config: { outputDimensionality: EMBEDDING_DIMENSIONS },
     });
     const values = response.embeddings?.[0]?.values;
     if (!values || values.length !== EMBEDDING_DIMENSIONS) return null;
@@ -166,6 +169,7 @@ export async function embedTexts(texts: readonly string[]): Promise<number[][]> 
     const response = await client.models.embedContent({
       model: EMBEDDING_MODEL,
       contents,
+      config: { outputDimensionality: EMBEDDING_DIMENSIONS },
     });
     const embeddings = response.embeddings ?? [];
     const vectors: number[][] = [];
