@@ -19,8 +19,14 @@ import { setTimeout as sleep } from 'node:timers/promises';
 /** How long one request may take before it is abandoned. */
 const REQUEST_TIMEOUT_MS = 15_000;
 
-/** How many times a failed request is retried. */
-const MAX_ATTEMPTS = 3;
+/**
+ * How many times a failed request is tried inside one run.
+ *
+ * One. A retry spends another subrequest from the same invocation's budget,
+ * and a source that is down is read again on the next scheduled run anyway —
+ * retrying here bought nothing and cost the rest of the sweep its budget.
+ */
+const MAX_ATTEMPTS = 1;
 
 /** The gap between two requests to the same host. */
 const HOST_DELAY_MS = 1_200;
