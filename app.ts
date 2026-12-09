@@ -8686,6 +8686,11 @@ app.get('/about', publicPageHandler);
 // an assistant reads the answers instead of the application shell.
 app.get('/answers', publicPageHandler);
 app.get('/answers/ar', publicPageHandler);
+// The FAQ page: the landing page's own questions, server-rendered so that a
+// crawler or an assistant can read and quote the answers instead of the
+// application shell.
+app.get('/faq', publicPageHandler);
+app.get('/faq/ar', publicPageHandler);
 app.get('/terms', publicPageHandler);
 app.get('/privacy', publicPageHandler);
 app.get('/contact', publicPageHandler);
