@@ -111,6 +111,13 @@ interface PublicFeed {
   url: string;
   /** Turns the board's payload into postings, or an empty list. */
   read: (payload: unknown) => RawPosting[];
+  /**
+   * Builds the request for this search, for a board that answers a question
+   * rather than publishing a whole catalogue.
+   */
+  request?: (filters: FeedFilters) => { url: string; init?: RequestInit };
+  /** True when the board's answer depends on what the candidate asked for. */
+  queryDependent?: boolean;
 }
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -369,6 +376,53 @@ function readRemoteOk(payload: unknown): RawPosting[] {
 }
 
 /**
+ * Jooble answers `{ totalCount, jobs: [...] }`.
+ *
+ * Each posting carries the employer's own title, company, place, snippet, a
+ * link back to the posting and the date the board last saw it. Nothing is
+ * completed with a guess: a posting with no stated place is stored with no
+ * place rather than being called remote.
+ */
+function readJooble(payload: unknown): RawPosting[] {
+  const body = record(payload);
+  const jobs = Array.isArray(body?.jobs) ? body.jobs : [];
+  const postings: RawPosting[] = [];
+
+  for (const entry of jobs) {
+    const job = record(entry);
+    if (!job) continue;
+
+    const title = text(job.title);
+    const company = text(job.company);
+    const link = text(job.link);
+    if (!title || !company || !link) continue;
+
+    const location = text(job.location);
+    const id = text(job.id) ?? link;
+
+    postings.push({
+      id: `jooble:${id}`,
+      title,
+      company,
+      location,
+      // Only what the board said. A place that reads as remote is remote; a
+      // posting with no place is left unstated.
+      isRemote: location ? /remote|anywhere|work from home/i.test(location) : null,
+      employmentType: text(job.type),
+      postedAt: isoDate(job.updated),
+      description: text(job.snippet),
+      url: link,
+      applyUrl: link,
+      logoUrl: null,
+      salary: text(job.salary),
+      skills: [],
+    });
+  }
+
+  return postings;
+}
+
+/**
  * The boards, newest first.
  *
  * Order is not cosmetic: it decides which copy of a duplicated vacancy wins a
@@ -407,6 +461,57 @@ const FEEDS: PublicFeed[] = [
   },
 ];
 
+/**
+ * Jooble answers a question instead of publishing a catalogue.
+ *
+ * It is read through its documented REST API with the key the platform holds,
+ * by POSTing the candidate's own words to the board's endpoint. It is the
+ * first board here that covers Egypt and the Gulf with local employers rather
+ * than only remote-first companies, which is the reason it earns a place.
+ *
+ * Without a key the board is simply not in the list: a candidate sees the
+ * boards that were really read, and nothing is presented as read when it was
+ * not.
+ */
+function joobleFeed(): PublicFeed | null {
+  const key = (process.env.JOOBLE_API_KEY ?? '').trim();
+  if (!key) return null;
+
+  return {
+    id: 'jooble',
+    label: 'Jooble',
+    url: `https://jooble.org/api/${key}`,
+    queryDependent: true,
+    request: (filters) => ({
+      url: `https://jooble.org/api/${key}`,
+      init: {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'User-Agent': USER_AGENT,
+        },
+        body: JSON.stringify({
+          keywords: filters.query || 'jobs',
+          // The board takes a place name, not a country code. The candidate's
+          // own words come first; the country they picked is the fallback.
+          ...(filters.location || filters.country
+            ? { location: filters.location || filters.country }
+            : {}),
+          page: '1',
+        }),
+      },
+    }),
+    read: readJooble,
+  };
+}
+
+/** Every board to read for this search. */
+function activeFeeds(): PublicFeed[] {
+  const jooble = joobleFeed();
+  return jooble ? [...FEEDS, jooble] : [...FEEDS];
+}
+
 /* -------------------------------------------------------------------------- */
 /* Cache                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -430,9 +535,13 @@ export function clearPublicFeedCache(): void {
 
 /** Reads one board's JSON, or explains why it could not. */
 async function readFeed(
-  feed: PublicFeed
+  feed: PublicFeed,
+  filters: FeedFilters
 ): Promise<{ postings: RawPosting[]; fetchedAt: string; error: string | null }> {
-  const cached = cache.get(feed.id);
+  const cacheKey = feed.queryDependent
+    ? `${feed.id}|${filters.query}|${filters.location}|${filters.country}`
+    : feed.id;
+  const cached = cache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return { postings: cached.postings, fetchedAt: cached.fetchedAt, error: null };
   }
@@ -441,9 +550,11 @@ async function readFeed(
   const timer = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS);
 
   try {
-    const response = await fetch(feed.url, {
+    const request = feed.request ? feed.request(filters) : { url: feed.url, init: undefined };
+    const response = await fetch(request.url, {
       signal: controller.signal,
       headers: { Accept: 'application/json', 'User-Agent': USER_AGENT },
+      ...(request.init ?? {}),
     });
 
     if (!response.ok) {
@@ -458,7 +569,7 @@ async function readFeed(
     const postings = feed.read(payload);
     const fetchedAt = new Date().toISOString();
 
-    cache.set(feed.id, { expiresAt: Date.now() + FEED_TTL_MS, postings, fetchedAt });
+    cache.set(cacheKey, { expiresAt: Date.now() + FEED_TTL_MS, postings, fetchedAt });
     return { postings, fetchedAt, error: null };
   } catch (error) {
     const aborted = (error as { name?: string } | null)?.name === 'AbortError';
@@ -491,6 +602,8 @@ export interface PublicFeedSearchResult {
 interface FeedFilters {
   query: string;
   location: string;
+  /** The country the candidate picked, when the board takes a place name. */
+  country: string;
   datePosted: string;
   remoteOnly: boolean;
   /** Jobs, internships, or everything. */
@@ -693,13 +806,14 @@ export async function searchPublicFeeds(
   const filters: FeedFilters = {
     query: typeof rawParams.query === 'string' ? rawParams.query : '',
     location: typeof rawParams.location === 'string' ? rawParams.location : '',
+    country: typeof rawParams.country === 'string' ? rawParams.country : '',
     datePosted: typeof rawParams.datePosted === 'string' ? rawParams.datePosted : 'all',
     remoteOnly: rawParams.remoteOnly === true || rawParams.remoteOnly === 'true',
     kind: readJobKind(rawParams.kind),
   };
 
   const results = await withConcurrency(
-    FEEDS.map((feed) => async () => ({ feed, ...(await readFeed(feed)) })),
+    activeFeeds().map((feed) => async () => ({ feed, ...(await readFeed(feed, filters)) })),
     FEED_CONCURRENCY
   );
 
