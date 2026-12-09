@@ -1,0 +1,37 @@
+# Aionvia
+
+> Aionvia is a career-guidance web platform for students, graduates and people starting a career. It maps a target role to the skills and gaps behind it, then turns them into a phased plan with courses, projects, a CV builder and a place to track job and internship applications. The interface is bilingual, English and Arabic.
+
+## What it does
+
+- Career roadmap: a phased plan of tasks for a chosen role, with prerequisites and hour estimates.
+- Skills centre: a readiness score built from the user's own records, with the open gaps listed next to it.
+- CV Studio: CV parsing, editing, templates, version history and an ATS check.
+- Learning and projects: courses matched to the gaps, plus project work the user submits for structured feedback.
+- Opportunities: job and internship listings with a match score that shows the evidence behind it and what is still missing.
+- Interview practice and application tracking.
+
+## Who it is for
+
+Students, recent graduates, and anyone building a career path from the start, including people with no experience yet. Egypt and the wider Arabic-speaking market first; the product works in English and Arabic.
+
+## Main pages
+
+- [Home](https://aionvia.site/): what the platform is and the seven stages it covers.
+- [Career roles](https://aionvia.site/careers): the role catalogue, each role with its skills and roadmap.
+- [Learning](https://aionvia.site/learning): the course catalogue by category.
+- [Opportunities](https://aionvia.site/opportunities): jobs, internships and volunteering.
+- [Answers](https://aionvia.site/answers) and [answers in Arabic](https://aionvia.site/answers/ar): direct answers to the questions people ask before choosing career guidance in Egypt, checking an Arabic CV against an ATS, finding the skills a role is missing, and picking courses that fit a path.
+- [About](https://aionvia.site/about): who builds Aionvia.
+- [Contact](https://aionvia.site/contact) and [contact in Arabic](https://aionvia.site/contact/ar).
+- [Business information](https://aionvia.site/business-information), [privacy](https://aionvia.site/privacy).
+
+## Facts
+
+- Founded in 2026 by Ahmed Ebrahim.
+- Website: https://aionvia.site
+- Contact: aionvia@aionvia.site
+- Languages: English, Arabic.
+- Company page: https://www.linkedin.com/company/aionvia/
+- Facebook: https://www.facebook.com/aionvia/
+- Source code: https://github.com/ahmedghannam801/aionvia

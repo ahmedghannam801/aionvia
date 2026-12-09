@@ -47,7 +47,14 @@ export const SITE_ORGANIZATION = {
   legalName: BRAND_NAME,
   url: DEFAULT_SITE_ORIGIN,
   logo: `${DEFAULT_SITE_ORIGIN}/brand/icon-512.png`,
-  sameAs: [] as string[],
+  // The profiles that belong to this organisation, verified live on 9 Dec 2026.
+  // Every entry must resolve to the real account: a sameAs that 404s or points
+  // at a suspended profile tells a search engine the wrong thing about the brand.
+  sameAs: [
+    'https://www.linkedin.com/company/aionvia',
+    'https://www.facebook.com/aionvia',
+    'https://www.tiktok.com/@aionvia0',
+  ] as string[],
 };
 
 /**

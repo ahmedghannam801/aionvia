@@ -56,6 +56,20 @@ const SITE_NAME = BRAND_NAME;
  */
 const SITE_ALTERNATE_NAMES = [...BRAND_ALTERNATE_NAMES];
 
+/**
+ * The brand's real profiles, verified live on 9 Dec 2026.
+ *
+ * `sameAs` is how a search engine or an assistant tells this Aionvia from every
+ * other use of the name, so it may only list accounts that actually exist and
+ * belong to the brand. Instagram is deliberately absent: that account is
+ * currently disabled, and a sameAs to a suspended profile is worse than none.
+ */
+const SITE_SAME_AS = [
+  'https://www.linkedin.com/company/aionvia',
+  'https://www.facebook.com/aionvia',
+  'https://www.tiktok.com/@aionvia0',
+];
+
 /** The origin the platform used to live at, kept for redirects only. */
 export const LEGACY_SITE_ORIGINS = BRAND_LEGACY_ORIGINS;
 
@@ -254,6 +268,7 @@ function buildPublicJsonLd(view: string, title: string, description: string): un
     logo: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/brand/icon-512.png` },
     image: `${SITE_ORIGIN}/brand/og-image-1200x630.png`,
     description,
+    sameAs: SITE_SAME_AS,
   };
 
   if (view !== 'landing') {

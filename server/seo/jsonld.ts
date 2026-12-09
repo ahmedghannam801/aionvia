@@ -22,6 +22,7 @@
 import {
   SITE_ALTERNATE_NAMES,
   SITE_NAME,
+  SITE_ORGANIZATION,
   SITE_TAGLINE,
   absoluteUrl,
   ogImageUrl,
@@ -45,6 +46,11 @@ export function organizationSchema(): Record<string, unknown> {
     image: ogImageUrl(),
     description:
       'Aionvia is an AI-powered career development platform for students and young professionals: goals, skills, roadmaps, CVs, job applications and interview practice in one workspace.',
+    // Ties the site to the brand's real profiles so a search engine or an
+    // assistant can tell this Aionvia from any other use of the name.
+    ...(SITE_ORGANIZATION.sameAs.length > 0
+      ? { sameAs: [...SITE_ORGANIZATION.sameAs] }
+      : {}),
   };
 }
 

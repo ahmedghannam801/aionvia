@@ -38,6 +38,7 @@ import {
   buildContactPage as buildContactDocument,
   buildRefundPolicyPage,
 } from './businessInfo.ts';
+import { buildAnswersPage } from './answers.ts';
 import { escapeHtml, renderPublicPage, type PublicPage } from './html.ts';
 import {
   breadcrumbSchema,
@@ -1138,6 +1139,12 @@ export async function resolvePublicPage(pathname: string): Promise<PublicPageRes
     page = buildRefundPolicyPage('en');
   } else if (path === '/refund-policy/ar') {
     page = buildRefundPolicyPage('ar');
+  } else if (path === '/answers') {
+    // The answers page: the questions a person types before they know the
+    // product's name, answered from what the product does today.
+    page = buildAnswersPage('en');
+  } else if (path === '/answers/ar') {
+    page = buildAnswersPage('ar');
   } else if (path === '/careers') {
     page = buildCareersIndexPage();
   } else if (path.startsWith('/careers/')) {

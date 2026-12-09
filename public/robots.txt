@@ -13,4 +13,4 @@ Disallow: /api/
 Disallow: /admin
 
 # Sitemaps
-Sitemap: https://aionvia.pages.dev/sitemap.xml
+Sitemap: https://aionvia.site/sitemap.xml

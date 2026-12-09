@@ -236,6 +236,7 @@ const HEADER_LINKS: PublicLink[] = [
   { href: '/careers', label: 'Careers' },
   { href: '/learning', label: 'Learning' },
   { href: '/opportunities', label: 'Opportunities' },
+  { href: '/answers', label: 'Answers' },
 ];
 
 /**

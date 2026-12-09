@@ -64,6 +64,6 @@
     "VITE_SUPABASE_URL": "https://ciihprsfdojzvjnqgbxl.supabase.co",
     "VITE_SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNpaWhwcnNmZG9qenZqbnFnYnhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzNTg4NTAsImV4cCI6MjEwNzkzNDg1MH0.NNdgeEeKqSsUS8iyUwiAS526CAF33wtC83juqhN5RHE",
     "OPENROUTER_MODEL": "openrouter/free",
-    "SITE_ORIGIN": "https://aionvia.pages.dev"
+    "SITE_ORIGIN": "https://aionvia.site"
   }
 }

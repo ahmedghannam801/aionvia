@@ -8681,6 +8681,11 @@ const publicPageHandler = async (req: Request, res: Response) => {
 };
 
 app.get('/about', publicPageHandler);
+// The answers page: the questions a person types before they know the
+// product's name. Server-rendered like the documents above, so a crawler or
+// an assistant reads the answers instead of the application shell.
+app.get('/answers', publicPageHandler);
+app.get('/answers/ar', publicPageHandler);
 app.get('/terms', publicPageHandler);
 app.get('/privacy', publicPageHandler);
 app.get('/contact', publicPageHandler);

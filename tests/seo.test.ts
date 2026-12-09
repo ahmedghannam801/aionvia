@@ -428,7 +428,7 @@ describe('the document metadata of the application', () => {
       'Aionvia AI',
       'Aionvia Career Platform',
     ]);
-    assert.equal(website.url, 'https://aionvia.pages.dev/');
+    assert.equal(website.url, 'https://aionvia.site/');
     assert.equal(websiteSchema().name, website.name);
     assert.equal(websiteSchema().url, website.url);
     assert.equal((websiteSchema().alternateName as string[])[0], website.alternateName[0]);
@@ -492,7 +492,7 @@ describe('the document metadata of the application', () => {
     // The application is one document at one address; a hash is not part of
     // the address a crawler sees.
     for (const view of ['landing', 'dashboard', 'learning']) {
-      assert.equal(routeMetaFor(view).canonical, 'https://aionvia.pages.dev/');
+      assert.equal(routeMetaFor(view).canonical, 'https://aionvia.site/');
     }
   });
 });

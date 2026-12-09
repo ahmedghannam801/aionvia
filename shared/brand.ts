@@ -16,7 +16,7 @@
 export const BRAND_NAME = 'Aionvia';
 
 /** The canonical production origin, without a trailing slash. */
-export const BRAND_ORIGIN = 'https://aionvia.pages.dev';
+export const BRAND_ORIGIN = 'https://aionvia.site';
 
 /** The canonical production URL, with the trailing slash used by canonical links. */
 export const BRAND_URL = `${BRAND_ORIGIN}/`;

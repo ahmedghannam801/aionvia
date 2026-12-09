@@ -90,6 +90,9 @@ function isSeoPath(pathname: string): boolean {
   // a request that falls through to the asset binding would answer with the
   // SPA shell instead of the document.
   if (pathname === '/about' || pathname === '/privacy' || pathname === '/terms') return true;
+  // The answers page is server-rendered for the same reason: its text is what
+  // a crawler or an assistant reads, so it must not be the application shell.
+  if (pathname === '/answers' || pathname === '/answers/ar') return true;
   // The Business Information / Contact Us page and the Refund Policy are
   // server-rendered for the same reason as the legal documents: they carry the
   // business details a payment provider verifies, and a request for one must
