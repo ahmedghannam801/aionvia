@@ -17,6 +17,7 @@ import type {
   CvTemplateDefinition,
   CvTemplateStructure,
 } from '../../shared/cvTemplates';
+import { handOffFile } from './fileHandoff';
 
 /**
  * A template as the catalogue presents it.
@@ -172,18 +173,10 @@ export async function downloadCvTemplateDocx(input: {
     fileNameFromDisposition(res.headers.get('content-disposition')) ||
     input.fileName ||
     'CV.docx';
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.target = '_self';
-  link.rel = 'noopener';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // Give the browser a moment to start the download before the object URL is
-  // revoked; revoking immediately cancels it in some browsers.
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  // The handoff is the shared one: a download in a normal browser tab, and
+  // the share sheet in an installed app on iOS, where a Word file cannot be
+  // downloaded and the click would otherwise appear to do nothing.
+  await handOffFile(blob, fileName);
 }
 
 /* -------------------------------------------------------------------------- */
