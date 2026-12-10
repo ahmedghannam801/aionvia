@@ -1129,13 +1129,12 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
             </div>
             <div className="space-y-1">
               <label className="block text-xs text-[var(--text-secondary)]">
-                {t('Enter your current password to confirm')}
+                {t('Current Password')}
               </label>
               <input
                 type="password"
                 value={deletePassword}
                 onChange={(e) => setDeletePassword(e.target.value)}
-                placeholder={t('Current password')}
                 autoComplete="current-password"
                 className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]"
               />
