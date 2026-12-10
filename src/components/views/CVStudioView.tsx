@@ -627,8 +627,15 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
                 </span>
               </button>
               {isArabicDocument && (
-                <p className="w-full text-end text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                  {t('Send the Word file to employers. Its Arabic text keeps the right order.')}
+                // The line is written in Arabic whichever language the
+                // interface is in. It is about the Arabic document, and it is
+                // read by the person who is about to send that document to an
+                // employer.
+                <p
+                  dir="rtl"
+                  className="w-full text-[11px] leading-relaxed text-[var(--text-secondary)]"
+                >
+                  ابعت ملف Word لأصحاب العمل. النص العربي فيه محفوظ بترتيبه الصح.
                 </p>
               )}
             </div>
