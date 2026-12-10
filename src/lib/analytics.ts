@@ -50,7 +50,7 @@ function configuredMeasurementId(): string {
  * design — Google requires it in the page source for the tag to work — so it
  * is safe to ship in the browser bundle.
  */
-export const GA_MEASUREMENT_ID: string = configuredMeasurementId() || 'G-KVH4XKTE23';
+export const GA_MEASUREMENT_ID: string = configuredMeasurementId() || 'G-GRBXL5052J';
 
 /**
  * The events the funnel is built from.
