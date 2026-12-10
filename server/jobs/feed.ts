@@ -81,8 +81,15 @@ export interface AggregatedJobSearchResult {
   boardErrors: Array<{ board: string; message: string }>;
 }
 
-/** The label the provider's own quota belongs to. */
-const PROVIDER_BOARD_LABEL = 'JSearch';
+/**
+ * What a candidate sees when the provider's own postings are the ones that
+ * were read.
+ *
+ * The vendor's name is our plumbing. A candidate reading a list of boards
+ * cannot act on it, so the interface says what the source is, not who
+ * supplies it.
+ */
+const PROVIDER_PUBLIC_LABEL = 'Aggregated job boards';
 
 /** The boards the aggregated provider can return a posting for. */
 const PROVIDER_SOURCE_IDS = new Set<JobSourceId>([
@@ -104,7 +111,7 @@ function readBoardLabels(result: JobSearchResult): string[] {
   for (const job of result.jobs) {
     if (job.publisher) labels.add(job.publisher);
   }
-  return labels.size ? [...labels] : [PROVIDER_BOARD_LABEL];
+  return labels.size ? [...labels] : [PROVIDER_PUBLIC_LABEL];
 }
 
 /**
@@ -513,12 +520,12 @@ export async function searchAllJobs(
     ...(ats.result?.boardsRead ?? []),
   ];
   const boardsFailed = [
-    ...(providerFailure ? [PROVIDER_BOARD_LABEL] : []),
+    ...(providerFailure ? [PROVIDER_PUBLIC_LABEL] : []),
     ...(publicFeeds.result?.boardsFailed ?? []),
     ...(ats.result?.boardsFailed ?? []),
   ];
   const boardErrors = [
-    ...(providerFailure ? [{ board: PROVIDER_BOARD_LABEL, message: providerFailure }] : []),
+    ...(providerFailure ? [{ board: PROVIDER_PUBLIC_LABEL, message: providerFailure }] : []),
     ...(publicFeeds.result?.boardErrors ?? []),
     ...(publicFeeds.error ? [{ board: 'Public job boards', message: publicFeeds.error }] : []),
     ...(ats.error ? [{ board: 'Company careers pages', message: ats.error }] : []),
