@@ -94,10 +94,76 @@ export async function storedJobVectors(jobKeys: readonly string[]): Promise<Map<
     return result;
   }
 
-  for (const row of (data ?? []) as Array<{ job_key: string; embedding: number[] | null }>) {
-    if (Array.isArray(row.embedding)) result.set(row.job_key, row.embedding);
+  for (const row of (data ?? []) as Array<{ job_key: string; embedding: unknown }>) {
+    const vector = parseStoredVector(row.embedding);
+    if (vector) result.set(row.job_key, vector);
   }
 
+  return result;
+}
+
+/**
+ * A stored vector, in the shape it arrives in.
+ *
+ * `embedding` is a pgvector column, and PostgREST answers it as the text form
+ * `[0.01,-0.02,...]`, not as a JSON array. Reading only the array shape meant
+ * every stored vector looked missing: each search re-embedded every posting
+ * (a paid call per posting, every time) and no posting could ever be compared
+ * with a stored vector. Both shapes are read here so neither can happen
+ * again.
+ */
+export function parseStoredVector(value: unknown): number[] | null {
+  if (Array.isArray(value)) {
+    return value.every((entry) => typeof entry === 'number') ? (value as number[]) : null;
+  }
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (Array.isArray(parsed) && parsed.every((entry) => typeof entry === 'number')) {
+        return parsed as number[];
+      }
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * The cosine similarity of two vectors, or null when it cannot be computed.
+ *
+ * 1 is the same direction, 0 is nothing in common, -1 is opposite. A zero
+ * vector has no direction, so it has no similarity to report rather than a
+ * made-up zero.
+ */
+export function cosineSimilarity(a: readonly number[], b: readonly number[]): number | null {
+  const length = Math.min(a.length, b.length);
+  if (!length) return null;
+
+  let dot = 0;
+  let aSquared = 0;
+  let bSquared = 0;
+  for (let index = 0; index < length; index += 1) {
+    dot += a[index] * b[index];
+    aSquared += a[index] * a[index];
+    bSquared += b[index] * b[index];
+  }
+  if (aSquared === 0 || bSquared === 0) return null;
+
+  const similarity = dot / (Math.sqrt(aSquared) * Math.sqrt(bSquared));
+  return Number.isFinite(similarity) ? similarity : null;
+}
+
+/** The similarity of each stored posting to the candidate's vector. */
+export function similaritiesFor(
+  candidateVector: readonly number[],
+  vectors: ReadonlyMap<string, number[]>
+): Map<string, number> {
+  const result = new Map<string, number>();
+  for (const [key, vector] of vectors) {
+    const similarity = cosineSimilarity(candidateVector, vector);
+    if (similarity !== null) result.set(key, similarity);
+  }
   return result;
 }
 
@@ -245,9 +311,20 @@ export async function embedAndStoreProfile(
 /**
  * Compares the candidate's vector with the postings' vectors.
  *
- * The distance is computed by Postgres, which owns the index. The candidate's
- * vector is passed in as a bound parameter, so nothing the browser sends can
- * become part of the statement.
+ * WHY THIS IS NOT A DATABASE QUERY
+ * It used to call `match_jobs_semantically`, which answers "the postings in
+ * the table closest to this vector". That is not the question a search asks:
+ * it asks about the postings it is about to show. The function returned the
+ * nearest `match_count` rows across the whole table, so a search showing
+ * thirty-five postings got a score for whichever half of them happened to be
+ * nearest overall, and a search showing three postings got nothing at all,
+ * because the three nearest postings in the table were other postings. That
+ * is why a filtered search never carried the factor.
+ *
+ * The vectors of the postings being shown are already read here (they are
+ * what decides which postings still need embedding), so the comparison is
+ * done over exactly those vectors. Every posting with a vector gets a score,
+ * and none is paid for twice.
  */
 /**
  * The semantic factor for each posting, measured against what the candidate
@@ -323,25 +400,9 @@ export async function semanticSimilarities(
   candidateVector: readonly number[],
   jobKeys: readonly string[]
 ): Promise<Map<string, number>> {
-  const result = new Map<string, number>();
-  if (!jobKeys.length) return result;
-
-  const { data, error } = await getSupabaseServer().rpc('match_jobs_semantically', {
-    candidate_embedding: toVectorLiteral(candidateVector),
-    match_count: Math.min(jobKeys.length, 100),
-    min_similarity: 0,
-  });
-
-  if (error) {
-    console.error('Could not read the semantic matches:', error.message);
-    return result;
-  }
-
-  for (const row of (data ?? []) as Array<{ job_key: string; similarity: number }>) {
-    result.set(row.job_key, Number(row.similarity));
-  }
-
-  return result;
+  if (!jobKeys.length) return new Map();
+  const vectors = await storedJobVectors(jobKeys);
+  return similaritiesFor(candidateVector, vectors);
 }
 
 /**
