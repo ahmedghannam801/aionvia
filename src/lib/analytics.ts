@@ -92,22 +92,21 @@ export function isAnalyticsInitialized(): boolean {
 }
 
 /**
- * The queue function the official tag uses.
+ * The tag function the snippet in `index.html` created.
  *
- * `gtag.js` reads `window.dataLayer` when it loads, so the queue is created
- * before the script is requested. That is the same order the official snippet
- * uses, and it means no event is lost while the tag is still downloading.
+ * This module never builds a queue of its own. It used to, and that queue is
+ * why nothing was ever measured: events were pushed into a layer the official
+ * tag had already read, so they were never sent, and nothing in the console
+ * said so. The snippet is the only place the queue is created. If it did not
+ * run, this says so out loud rather than queueing into a void.
  */
-function ensureTagQueue(): GtagFunction {
-  const layer = (window.dataLayer = window.dataLayer || []);
+function requireTagQueue(): GtagFunction | null {
   const existing = window.gtag;
   if (typeof existing === 'function') return existing;
-
-  const gtag: GtagFunction = (...args: unknown[]) => {
-    layer.push(args);
-  };
-  window.gtag = gtag;
-  return gtag;
+  console.error(
+    '[analytics] window.gtag is not a function: the Google tag snippet in index.html did not run, so no measurement can be sent. Events are not being queued.'
+  );
+  return null;
 }
 
 /**
@@ -119,7 +118,8 @@ function ensureTagQueue(): GtagFunction {
 export function initializeAnalytics(): void {
   if (initialized || !canUseAnalytics()) return;
 
-  const gtag = ensureTagQueue();
+  const gtag = requireTagQueue();
+  if (!gtag) return;
 
   gtag('js', new Date());
   gtag('config', GA_MEASUREMENT_ID, {
