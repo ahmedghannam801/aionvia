@@ -169,6 +169,10 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
     [settings.cvTemplateId, studioTemplateCatalog]
   );
 
+  // The language the document is written in. It is the CV's own language, not
+  // the language of the interface around it.
+  const isArabicDocument = settings.resumeLanguage === 'ar';
+
   useEffect(() => {
     let cancelled = false;
     void fetchCvTemplateCatalog()
@@ -572,10 +576,21 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
               the controls that change the document. */}
           {activeTab === 'editor' && (
             <div className="ms-auto flex flex-wrap items-center gap-2">
+              {/* THE WORD FILE IS THE DEFAULT FOR AN ARABIC CV
+                  An Arabic CV exported as a PDF keeps its words in the right
+                  order on the page, but the text a parser pulls out of it is
+                  reordered by whichever tool reads it, and the tools disagree
+                  with each other. The Word file carries the letters in reading
+                  order in its own markup, so it is the one to send. The PDF
+                  stays one click away for the candidate who wants it. */}
               <button
                 onClick={handleDocxExport}
                 disabled={isExportingDocx}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-main)] px-3 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50"
+                className={
+                  isArabicDocument
+                    ? 'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--color-on-primary)] shadow-xs transition-colors hover:bg-[var(--accent-secondary)] disabled:opacity-50'
+                    : 'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-main)] px-3 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50'
+                }
               >
                 {isExportingDocx ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -590,7 +605,11 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
                 onClick={() => void handlePdfExport()}
                 disabled={isExportingPdf}
                 title={t('Downloads the document you see as a PDF file.')}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--color-on-primary)] shadow-xs transition-colors hover:bg-[var(--accent-secondary)] disabled:opacity-50"
+                className={
+                  isArabicDocument
+                    ? 'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-main)] px-3 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50'
+                    : 'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--color-on-primary)] shadow-xs transition-colors hover:bg-[var(--accent-secondary)] disabled:opacity-50'
+                }
               >
                 {isExportingPdf ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -607,6 +626,11 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
                     : t('Download as PDF')}
                 </span>
               </button>
+              {isArabicDocument && (
+                <p className="w-full text-end text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                  {t('Send the Word file to employers. Its Arabic text keeps the right order.')}
+                </p>
+              )}
             </div>
           )}
         </div>
