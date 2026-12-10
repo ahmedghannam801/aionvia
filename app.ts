@@ -396,7 +396,7 @@ import {
   updateCvVersion,
   deleteCvVersion,
 } from './server/db/cvVersions.ts';
-import { uploadPortfolioFile } from './server/db/portfolioStorage.ts';
+import { deletePortfolioFilesForUrls, uploadPortfolioFile } from './server/db/portfolioStorage.ts';
 import {
   type ProjectDifficulty,
   type ProjectStatus,
@@ -4984,6 +4984,15 @@ app.delete('/api/projects/:id', requireAuth, async (req: Request, res: Response)
     if (!isUuid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
     const deleted = await deleteProject(req.authUser!.id, req.params.id);
     if (!deleted) return res.status(404).json({ error: 'Project not found' });
+    // The row is gone, so the files it pointed at go with it. The portfolio
+    // bucket is public: an object no row can reach is still a file the user
+    // believes they deleted, and anyone holding its URL can still open it.
+    // A failed removal is logged and never turns a successful delete into an
+    // error response.
+    await deletePortfolioFilesForUrls(req.authUser!.id, [
+      deleted.thumbnailUrl,
+      ...deleted.screenshots,
+    ]);
     return res.json({ success: true });
   } catch (error) {
     console.error('Failed to delete project:', error);
@@ -5548,6 +5557,10 @@ app.delete('/api/certifications/:id', requireAuth, async (req: Request, res: Res
     if (!isUuid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
     const deleted = await deleteCertification(req.authUser!.id, req.params.id);
     if (!deleted) return res.status(404).json({ error: 'Certification not found' });
+    // The uploaded certificate document goes with the row, for the same reason
+    // a deleted project's files do: the bucket is public, so a leftover object
+    // stays readable by anyone who kept its link.
+    await deletePortfolioFilesForUrls(req.authUser!.id, [deleted.attachmentUrl]);
     return res.json({ success: true });
   } catch (error) {
     console.error('Failed to delete certification:', error);
