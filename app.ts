@@ -358,6 +358,7 @@ import {
 import {
   aiLanguageInstruction,
   normalizeAiLanguage,
+  resolveResponseLanguage,
   type AiLanguageCode,
 } from './shared/aiLanguages.ts';
 import {
@@ -2177,7 +2178,11 @@ app.post('/api/copilot', requireAuth, (req: Request, res: Response, next) => {
     // The response language is an explicit choice, not something inferred
     // from the prompt. It is passed into the context loader so the same
     // instruction appears in every prompt built on this block.
-    const language = normalizeAiLanguage(req.body?.language);
+    // The candidate's own words decide the language. A question typed in
+    // Arabic is answered in Arabic even when the interface is set to English:
+    // the stored preference is only the fallback for a message that says
+    // nothing about language.
+    const language = resolveResponseLanguage(normalizeAiLanguage(req.body?.language), userPrompt);
 
     // The active view is a UI hint, not a career fact, so it is still taken
     // from the client — but it is length-capped and string-typed.
