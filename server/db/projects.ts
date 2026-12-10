@@ -397,13 +397,36 @@ export async function updateProject(
   return toDTO(row, skillMap.get(row.id) ?? []);
 }
 
-export async function deleteProject(profileId: string, projectId: string): Promise<boolean> {
+/** The stored file URLs a deleted project pointed at. */
+export interface DeletedProjectFiles {
+  thumbnailUrl: string | null;
+  screenshots: string[];
+}
+
+/**
+ * Deletes a project and reports the file URLs it referenced, so the caller can
+ * remove the objects behind them as well.
+ *
+ * The deleted row comes back in the same statement as the delete, so by the
+ * time the objects are removed no row of this user points at them any more.
+ */
+export async function deleteProject(
+  profileId: string,
+  projectId: string
+): Promise<DeletedProjectFiles | null> {
   const { data, error } = await getSupabaseServer()
     .from('projects')
     .delete()
     .eq('profile_id', profileId)
     .eq('id', projectId)
-    .select('id');
+    .select('id, thumbnail_url, screenshots');
   if (error) throw error;
-  return (data ?? []).length > 0;
+  const row = (data ?? [])[0];
+  if (!row) return null;
+  return {
+    thumbnailUrl: typeof row.thumbnail_url === 'string' ? row.thumbnail_url : null,
+    screenshots: Array.isArray(row.screenshots)
+      ? row.screenshots.filter((entry: unknown): entry is string => typeof entry === 'string')
+      : [],
+  };
 }
