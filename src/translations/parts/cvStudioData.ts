@@ -126,6 +126,4 @@ export const cvStudioDataAr: Record<string, string> = {
   'Opens the browser print dialog. Choose "Save as PDF" as the destination.': 'يفتح نافذة الطباعة في المتصفح. اختر «حفظ كملف PDF» وجهةً للطباعة.',
   'Preparing PDF...': 'جارٍ إعداد ملف PDF...',
   'Download as PDF': 'تنزيل بصيغة PDF',
-  'Send the Word file to employers. Its Arabic text keeps the right order.':
-    'ابعت ملف Word لأصحاب العمل. النص العربي فيه محفوظ بترتيبه الصح.',
 };
