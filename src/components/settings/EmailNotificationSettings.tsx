@@ -29,6 +29,7 @@ import {
   type EmailPreferenceKey,
   type EmailPreferences,
 } from '../../lib/emailPreferencesApi';
+import { formatDate } from '../../lib/dateFormat';
 
 const CARD = 'rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-main)]';
 
@@ -319,8 +320,8 @@ export const EmailNotificationSettings: React.FC = () => {
               </p>
               <p className="mt-2 text-[10px] text-[var(--text-muted)]">
                 {t('Consent recorded')}:{' '}
-                {new Date(preferences.consentGrantedAt).toLocaleDateString()} ·{' '}
-                {t('Last updated')}: {new Date(preferences.consentUpdatedAt).toLocaleDateString()}
+                {formatDate(preferences.consentGrantedAt)} ·{' '}
+                {t('Last updated')}: {formatDate(preferences.consentUpdatedAt)}
               </p>
             </div>
 
