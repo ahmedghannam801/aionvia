@@ -79,7 +79,6 @@ import {
 import { translations } from '../translations';
 import { translate } from '../translations/sourceStrings';
 import { getBrowserSupabase, getAccessToken, isSupabaseConfigured } from '../lib/supabase';
-import { detectBrowserTimezone } from '../lib/timezone';
 import { trackEvent } from '../lib/analytics';
 import { apiUrl } from '../lib/native';
 import { fetchCvAiQuota } from '../lib/cvQuotaApi';
@@ -1843,18 +1842,6 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           setIsEnrolledInRoadmap(roadmapRecord.isEnrolled);
         }
         if (profileRecord) {
-          // The zone a candidate sees is resolved from the browser when the
-          // profile names none, or still carries the old "UTC" default. Write
-          // that resolved value back once, so the record the server reads and
-          // the value on the screen cannot drift apart. A zone someone chose
-          // by hand is never touched.
-          const storedZone = (profileRecord.timezone ?? '').trim();
-          if (!storedZone || storedZone.toUpperCase() === 'UTC') {
-            const detectedZone = detectBrowserTimezone();
-            if (detectedZone && detectedZone.toUpperCase() !== 'UTC') {
-              void patchProfile({ timezone: detectedZone }).catch(() => undefined);
-            }
-          }
           setProfile(prev => ({
             ...prev,
             name: profileRecord.fullName ?? prev.name,
