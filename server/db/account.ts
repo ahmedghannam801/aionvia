@@ -92,6 +92,11 @@ export async function changeEmail(
 /**
  * Delete the authenticated user's account.
  *
+ * The caller's current password is required, exactly as for a password or an
+ * email change. Deleting an account is irreversible and destroys every stored
+ * file, so it must not be easier to trigger than changing an email: holding a
+ * session token is not proof of who is holding it.
+ *
  * `auth.users` cascades to the profile-owned tables via their FKs, but
  * Supabase Storage has NO cascade: an object outlives the row that named it.
  * Two buckets hold this user's files — `cv-files` (private) and
@@ -105,7 +110,22 @@ export async function changeEmail(
  * silent: whatever could not be removed is logged with the user id and the
  * object paths, which is the only record a later manual cleanup can work from.
  */
-export async function deleteAccount(userId: string): Promise<{ ok: boolean; error?: string }> {
+export async function deleteAccount(
+  userId: string,
+  currentPassword: string
+): Promise<{ ok: boolean; error?: string }> {
+  // Re-authentication, exactly as a password or email change requires.
+  //
+  // Deletion destroys every stored file and cannot be undone, so a stolen
+  // session token must not be enough to trigger it. The password is checked
+  // against the login identity before anything is removed: a caller who
+  // cannot prove they know it leaves with the account intact.
+  const { data: target, error: lookupError } = await getSupabaseServer().auth.admin.getUserById(userId);
+  if (lookupError || !target?.user?.email) return { ok: false, error: 'Account not found' };
+
+  const correct = await verifyPassword(target.user.email, currentPassword);
+  if (!correct) return { ok: false, error: 'Current password is incorrect' };
+
   // Captured before the identity row goes, so the log below can still say
   // whose files these were.
   const storageOwnerId = userId;
