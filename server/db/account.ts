@@ -4,6 +4,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { getSupabaseServer } from './supabase';
 import { CV_BUCKET } from './cvStorage';
+import { PORTFOLIO_BUCKET, deletePortfolioFilesForUser } from './portfolioStorage';
+import { deleteStoredFilesUnderPrefix, describeError, type StorageBucket } from './storageCleanup';
 
 /**
  * Verifies a password for a user without disturbing the service-role client.
@@ -89,29 +91,64 @@ export async function changeEmail(
 
 /**
  * Delete the authenticated user's account.
- * auth.users cascades to the profile-owned tables via their FKs.
  *
- * Supabase Storage has NO cascade: an object in the `cv-files` bucket would
- * outlive the user and become unreachable (the bucket policy compares the
- * path's first segment to auth.uid(), and the user no longer exists). The
- * user's folder is therefore emptied BEFORE the identity is deleted.
+ * `auth.users` cascades to the profile-owned tables via their FKs, but
+ * Supabase Storage has NO cascade: an object outlives the row that named it.
+ * Two buckets hold this user's files — `cv-files` (private) and
+ * `portfolio-attachments` (public by design) — and both folders are emptied
+ * BEFORE the identity row is deleted. The order matters twice over: the folder
+ * name IS the user id, so once `deleteUser` has run there is nothing left that
+ * maps a folder back to a person, and a public object that survives is still
+ * readable by anyone holding its URL.
+ *
+ * A storage failure must not block the deletion itself, but it is never
+ * silent: whatever could not be removed is logged with the user id and the
+ * object paths, which is the only record a later manual cleanup can work from.
  */
 export async function deleteAccount(userId: string): Promise<{ ok: boolean; error?: string }> {
+  // Captured before the identity row goes, so the log below can still say
+  // whose files these were.
+  const storageOwnerId = userId;
+  const leftovers: { bucket: string; prefix: string; objects: string[] }[] = [];
+
   try {
-    const { data: objects, error: listError } = await getSupabaseServer()
-      .storage.from(CV_BUCKET)
-      .list(userId, { limit: 1000 });
-    if (!listError && (objects ?? []).length > 0) {
-      const paths = (objects ?? [])
-        .filter((entry) => entry && typeof entry.name === 'string')
-        .map((entry) => `${userId}/${entry.name}`);
-      if (paths.length > 0) {
-        await getSupabaseServer().storage.from(CV_BUCKET).remove(paths);
-      }
+    const portfolio = await deletePortfolioFilesForUser(storageOwnerId);
+    if (portfolio.remaining.length > 0) {
+      leftovers.push({
+        bucket: PORTFOLIO_BUCKET,
+        prefix: storageOwnerId,
+        objects: portfolio.remaining,
+      });
     }
-  } catch {
-    // A storage failure must not block the account deletion itself; the
-    // bucket sweeper can still reclaim the objects later.
+  } catch (error) {
+    leftovers.push({
+      bucket: PORTFOLIO_BUCKET,
+      prefix: storageOwnerId,
+      objects: [`(folder could not be listed: ${describeError(error)})`],
+    });
+  }
+
+  try {
+    const cv = await deleteStoredFilesUnderPrefix(
+      getSupabaseServer().storage.from(CV_BUCKET) as unknown as StorageBucket,
+      storageOwnerId
+    );
+    if (cv.remaining.length > 0) {
+      leftovers.push({ bucket: CV_BUCKET, prefix: storageOwnerId, objects: cv.remaining });
+    }
+  } catch (error) {
+    leftovers.push({
+      bucket: CV_BUCKET,
+      prefix: storageOwnerId,
+      objects: [`(folder could not be listed: ${describeError(error)})`],
+    });
+  }
+
+  if (leftovers.length > 0) {
+    console.error(
+      '[account-delete] storage cleanup incomplete: the account is being deleted and these objects are now orphaned',
+      JSON.stringify({ userId: storageOwnerId, leftovers })
+    );
   }
 
   const { error } = await getSupabaseServer().auth.admin.deleteUser(userId);
