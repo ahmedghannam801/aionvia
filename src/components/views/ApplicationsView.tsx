@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+
+import { formatDate } from '../../lib/dateFormat';import React, { useEffect, useMemo, useState } from 'react';
 import {
   Briefcase,
   Plus,
@@ -139,7 +140,7 @@ export const ApplicationsView: React.FC = () => {
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       months.push({
         key,
-        label: date.toLocaleDateString(undefined, { month: 'short' }),
+        label: formatDate(date, undefined, { month: 'short' }),
         count: 0,
       });
     }
