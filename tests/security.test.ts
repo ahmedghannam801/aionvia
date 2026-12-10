@@ -157,7 +157,12 @@ describe('account deletion removes the Storage objects (M-2)', () => {
       const before = await admin.storage.from('cv-files').list(temp.id, { limit: 100 });
       assert.equal((before.data ?? []).length, 1, 'the fixture file must be there');
 
-      const deleted = await api('POST', '/api/account/delete', { token: temp.token });
+      // Deleting an account asks for the password again: the session alone is
+      // not enough to destroy everything the account holds.
+      const deleted = await api('POST', '/api/account/delete', {
+        token: temp.token,
+        body: { currentPassword: temp.password },
+      });
       assert.equal(deleted.status, 200, 'the account must be deleted');
 
       // Storage has no cascade, so the deletion must remove the folder itself.
@@ -195,7 +200,12 @@ describe('deleting rows removes the portfolio files they pointed at', () => {
       const before = await admin.storage.from(PORTFOLIO).list(temp.id, { limit: 100 });
       assert.equal((before.data ?? []).length, 1, 'the fixture file must be there');
 
-      const deleted = await api('POST', '/api/account/delete', { token: temp.token });
+      // Deleting an account asks for the password again: the session alone is
+      // not enough to destroy everything the account holds.
+      const deleted = await api('POST', '/api/account/delete', {
+        token: temp.token,
+        body: { currentPassword: temp.password },
+      });
       assert.equal(deleted.status, 200, 'the account must be deleted');
 
       const after = await admin.storage.from(PORTFOLIO).list(temp.id, { limit: 100 });
