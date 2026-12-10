@@ -512,9 +512,11 @@ describe('the analytics', () => {
 
   it('names only the events the product reports', () => {
     assert.deepEqual([...ANALYTICS_EVENTS].sort(), [
+      'career_asset_added',
       'feedback_form_opened',
       'feedback_invitation_dismissed',
       'feedback_invitation_impression',
+      'fit_score_measured',
       'learning_complete',
       'learning_start',
       'login',
