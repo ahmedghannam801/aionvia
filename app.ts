@@ -3803,12 +3803,23 @@ app.post('/api/account/change-email', requireAuth, accountRateLimit, async (req:
 });
 
 // Account: Delete Account
+//
+// The password is required, as it is for a password or email change. Deleting
+// the account is irreversible and takes every stored file with it, so a
+// session token alone is not enough to trigger it. The typed confirmation in
+// the interface is a second gate, not a replacement for this one.
 app.post('/api/account/delete', requireAuth, accountRateLimit, async (req: Request, res: Response) => {
   try {
+    const { currentPassword } = req.body ?? {};
+    if (!currentPassword) {
+      return res.status(400).json({ error: 'Current password is required to delete the account' });
+    }
+
     // Target is exclusively the verified Supabase Auth user id.
-    const result = await deleteAccount(req.authUser!.id);
+    const result = await deleteAccount(req.authUser!.id, currentPassword);
     if (!result.ok) {
-      return res.status(500).json({ error: result.error || 'Failed to delete account' });
+      const refused = result.error === 'Current password is incorrect';
+      return res.status(refused ? 403 : 500).json({ error: result.error || 'Failed to delete account' });
     }
 
     return res.json({ success: true, message: 'Account and associated career data deleted successfully' });
@@ -4371,8 +4382,7 @@ app.post('/api/cover-letters', requireAuth, async (req: Request, res: Response) 
     const keyHighlights = Array.isArray(body.keyHighlights)
       ? body.keyHighlights.filter((v: unknown): v is string => typeof v === 'string').slice(0, 50)
       : [];
-    const applicationId = str(body.applicationId, 40);
-    if (applicationId && !isUuid(applicationId)) {
+    const applicationId = str(body.applicationId, 40);    if (applicationId && !isUuid(applicationId)) {
       return res.status(400).json({ error: 'Invalid applicationId' });
     }
     const coverLetter = await createCoverLetter(req.authUser!.id, {
