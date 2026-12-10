@@ -31,6 +31,7 @@ import type { ResumeLanguage } from '../../shared/resumeLanguage.ts';
 import type { CvTemplateDefinition } from '../../shared/cvTemplates.ts';
 import { buildCvLayoutPlan } from '../../shared/cvLayout.ts';
 import { buildCvPdfBytes } from './pdf/cvPdfRenderer.ts';
+import { handOffFile } from './fileHandoff.ts';
 import { loadPdfFonts } from './pdf/pdfFonts.ts';
 
 /** The paper's width at 96dpi, which is A4. */
@@ -111,25 +112,20 @@ export async function generateCvPdf(options: CvPdfOptions): Promise<CvPdfResult>
   };
 }
 
-/** Hands a PDF to the browser's download machinery. */
-export function savePdf(bytes: Uint8Array, fileName: string): void {
-  const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.target = '_self';
-  link.rel = 'noopener';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // Revoking immediately cancels the download in some browsers.
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+/**
+ * Hands a PDF to the device.
+ *
+ * The handoff is the shared one (`lib/fileHandoff`): a download in a normal
+ * browser tab, and the share sheet in an installed app on iOS, where a
+ * download is not honoured and the file would otherwise never leave the page.
+ */
+export async function savePdf(bytes: Uint8Array, fileName: string): Promise<void> {
+  await handOffFile(new Blob([bytes as BlobPart], { type: 'application/pdf' }), fileName);
 }
 
 /** Generates the PDF from the document and downloads it. */
 export async function downloadCvPdf(options: CvPdfOptions): Promise<CvPdfResult> {
   const result = await generateCvPdf(options);
-  savePdf(result.bytes, result.fileName);
+  await savePdf(result.bytes, result.fileName);
   return result;
 }
