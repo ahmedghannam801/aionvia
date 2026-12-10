@@ -155,41 +155,72 @@ export class PdfPainter {
     const lines: PdfLine[] = [];
 
     for (const paragraph of paragraphs) {
+      const direction = this.paragraphDirection(paragraph, style);
+      const paragraphStyle: PdfTextStyle = { ...style, rtl: direction };
       const words = paragraph.split(/(\s+)/).filter((part) => part.length > 0);
       if (words.length === 0) {
-        lines.push(this.makeLine('', style, lineHeight));
+        lines.push(this.makeLine('', paragraphStyle, lineHeight));
         continue;
       }
 
       let current = '';
       for (const word of words) {
         const candidate = current + word;
-        if (current && this.measure(candidate.trimEnd(), style) > maxWidth) {
-          lines.push(this.makeLine(current.trimEnd(), style, lineHeight));
+        if (current && this.measure(candidate.trimEnd(), paragraphStyle) > maxWidth) {
+          lines.push(this.makeLine(current.trimEnd(), paragraphStyle, lineHeight));
           current = word.trimStart();
           // A single word that cannot fit on a line of its own is broken
           // between its characters rather than allowed to run off the page.
-          while (this.measure(current, style) > maxWidth && current.length > 1) {
+          while (this.measure(current, paragraphStyle) > maxWidth && current.length > 1) {
             let cut = current.length - 1;
-            while (cut > 1 && this.measure(current.slice(0, cut), style) > maxWidth) {
+            while (cut > 1 && this.measure(current.slice(0, cut), paragraphStyle) > maxWidth) {
               cut -= 1;
             }
-            lines.push(this.makeLine(current.slice(0, cut), style, lineHeight));
+            lines.push(this.makeLine(current.slice(0, cut), paragraphStyle, lineHeight));
             current = current.slice(cut);
           }
           continue;
         }
         current = candidate;
       }
-      lines.push(this.makeLine(current.trimEnd(), style, lineHeight));
+      lines.push(this.makeLine(current.trimEnd(), paragraphStyle, lineHeight));
     }
 
     return lines;
   }
 
+  /**
+   * The direction a paragraph reads in.
+   *
+   * A paragraph is laid out in the direction of its first strong character —
+   * the rule the Unicode algorithm uses, and the one a browser follows. The
+   * document's direction is only the fallback for a paragraph with no strong
+   * character in it, such as one that is only a number or a dash.
+   *
+   * WHY IT MATTERS
+   * An English paragraph on an Arabic CV used to be laid out as if it read
+   * right to left. Its own text then came out left to right, correctly, but
+   * the full stop at the end of it — a character with no direction of its own
+   * — took the paragraph's direction and was painted at the far LEFT of the
+   * line. On the page that reads as a stray dot before the first word, and a
+   * reader that pulls the text out reports the same thing. Laying the
+   * paragraph out in the direction it is actually written in puts the stop
+   * back where it belongs.
+   */
+  private paragraphDirection(text: string, style: PdfTextStyle): boolean {
+    if (style.rtl !== undefined) return style.rtl;
+    // Only one case is taken out of the document's hands: a paragraph with no
+    // right-to-left letter in it at all, on a page that reads right to left.
+    // That is an English paragraph quoted on an Arabic CV. Everything with
+    // Arabic in it keeps the document's direction, so the Arabic text on the
+    // page is laid out exactly as it was before.
+    if (this.baseRtl && /[A-Za-z]/.test(text) && !containsArabicScript(text)) return false;
+    return this.baseRtl;
+  }
+
   /** One line of text, with its runs resolved. */
-  private makeLine(text: string, style: PdfTextStyle, lineHeight: number): PdfLine {
-    const runs = bidiRuns(text, this.direction(style));
+  private makeLine(text: string, style: PdfTextStyle, lineHeight: number, rtl?: boolean): PdfLine {
+    const runs = bidiRuns(text, rtl ?? this.direction(style));
     const width = this.widthOfRuns(runs, style, text.length);
     return { text, runs, width, height: lineHeight };
   }
