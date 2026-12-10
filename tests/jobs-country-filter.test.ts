@@ -148,4 +148,16 @@ describe('the country filter', () => {
       ['europe', 'london']
     );
   });
+  it('drops a posting that is restricted to another region', () => {
+    const asia = job({ id: 'asia', location: 'Asia', isRemote: true, title: 'Software Engineer' });
+    const ukOnly = job({ id: 'uk-only', location: 'UK Only', isRemote: true, title: 'Software Engineer' });
+    const jobs = [asia, ukOnly, anywhere];
+
+    assert.deepEqual(ids(rankJobsForCandidate(jobs, { query: 'engineer', country: 'eg' })), ['anywhere']);
+    assert.deepEqual(
+      ids(rankJobsForCandidate(jobs, { query: 'engineer', country: 'gb' })).sort(),
+      ['anywhere', 'uk-only']
+    );
+    assert.deepEqual(ids(rankJobsForCandidate(jobs, { query: 'engineer', country: 'us' })), ['anywhere']);
+  });
 });
