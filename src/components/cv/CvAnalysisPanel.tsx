@@ -43,8 +43,10 @@ import {
   fetchMeasurementHistory,
   requestMeasuredAnalysis,
   streamMeasuredAnalysis,
+  type MeasuredAnalysis,
   type MeasurementRecord,
 } from '../../lib/cvAnalysisApi';
+import { trackEvent } from '../../lib/analytics';
 import { extractCv } from '../../lib/cvExtractionApi';
 import { CV_UPLOAD_MAX_BYTES, CV_UPLOAD_MAX_LABEL } from '../../../shared/cvUpload';
 import { useCareer } from '../../context/CareerContext';
@@ -125,6 +127,18 @@ export const CvAnalysisPanel: React.FC<CvAnalysisPanelProps> = ({
     setStageStates((previous) => ({ ...previous, [event.stage]: event.status }));
   }, []);
 
+  /**
+   * Records the measurement in the funnel.
+   *
+   * The band is reported, never the score: a band is enough to see where
+   * candidates stand, and the number itself stays on the device. Both the
+   * streamed and the plain answer come through here, so one measurement is
+   * one event whichever route produced it.
+   */
+  const recordMeasurement = useCallback((measured: MeasuredAnalysis) => {
+    trackEvent('fit_score_measured', { score_band: measured.analysis.band });
+  }, []);
+
   const refreshHistory = useCallback(async () => {
     try {
       setHistory(await fetchMeasurementHistory(null));
@@ -158,6 +172,7 @@ export const CvAnalysisPanel: React.FC<CvAnalysisPanelProps> = ({
       try {
         const measured = await streamMeasuredAnalysis(request, onStage, controller.signal);
         setReport(measured.analysis);
+        recordMeasurement(measured);
         onMeasured?.(measured.analysis);
         await refreshHistory();
         setPhase('results');
@@ -172,6 +187,7 @@ export const CvAnalysisPanel: React.FC<CvAnalysisPanelProps> = ({
         try {
           const measured = await requestMeasuredAnalysis(request);
           setReport(measured.analysis);
+          recordMeasurement(measured);
           onMeasured?.(measured.analysis);
           await refreshHistory();
           setPhase('results');
@@ -188,7 +204,7 @@ export const CvAnalysisPanel: React.FC<CvAnalysisPanelProps> = ({
         setIsRunning(false);
       }
     },
-    [jobDescription, onMeasured, onStage, refreshHistory, resetStages, t, targetRole?.title ?? '']
+    [jobDescription, onMeasured, onStage, recordMeasurement, refreshHistory, resetStages, t, targetRole?.title ?? '']
   );
 
   /**
