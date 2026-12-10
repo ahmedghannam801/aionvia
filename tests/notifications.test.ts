@@ -207,7 +207,15 @@ describe('notifications', () => {
       assert.equal(created.status, 201);
       const id = created.body?.notification?.id;
 
-      await api('POST', '/api/account/delete', { token: temp.token });
+      // The password is asked for again, so the session alone cannot delete
+      // an account. Without it the route answers 400 and nothing is removed,
+      // which would make the cascade assertion below pass for the wrong
+      // reason.
+      const deleted = await api('POST', '/api/account/delete', {
+        token: temp.token,
+        body: { currentPassword: temp.password },
+      });
+      assert.equal(deleted.status, 200, 'the account must be deleted');
 
       const { data } = await admin
         .from('notifications')
