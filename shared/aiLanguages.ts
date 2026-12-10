@@ -126,6 +126,38 @@ export function aiLanguageDefinition(code: AiLanguageCode): AiLanguageDefinition
  * form, because a translated `SQL` or `React` is harder to recognise, not
  * easier.
  */
+/**
+ * Whether a piece of text is written in Arabic script.
+ *
+ * Only the script is read, not the dialect and not a word list, so a question
+ * typed in Egyptian Arabic is recognised as Arabic while a question typed in
+ * English with a technical term in it is not.
+ */
+export function containsArabicScript(text: unknown): boolean {
+  if (typeof text !== 'string' || !text) return false;
+  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text);
+}
+
+/**
+ * The language an answer must be written in.
+ *
+ * The candidate's own words decide it. Someone whose interface is English who
+ * writes in Arabic gets an Arabic answer, because that is the language they
+ * chose to ask in; the stored preference decides only when the message itself
+ * says nothing about language, such as a bare "CV" or a pasted job advert.
+ *
+ * This is a rule rather than a sentence in the prompt: a prompt that states
+ * both "answer in the language they wrote in" and "write the answer entirely
+ * in English" contains a contradiction, and the model resolves it by obeying
+ * the explicit instruction.
+ */
+export function resolveResponseLanguage(
+  declared: AiLanguageCode,
+  messageText: unknown
+): AiLanguageCode {
+  return containsArabicScript(messageText) ? 'ar' : declared;
+}
+
 export function aiLanguageInstruction(code: AiLanguageCode): string {
   return `${aiLanguageDefinition(code).instruction} Keep industry-standard technical names (for example SQL, React, CV, ATS) in the form they are normally written, and do not mix in another language without a reason.`;
 }
