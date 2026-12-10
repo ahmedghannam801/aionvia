@@ -173,6 +173,105 @@ describe('account deletion removes the Storage objects (M-2)', () => {
   });
 });
 
+describe('deleting rows removes the portfolio files they pointed at', () => {
+  // The portfolio bucket is public by design, so a file that outlives its row
+  // stays readable by anyone who kept the link. The rows are the only handle on
+  // those objects, which makes the cleanup part of the delete, not a follow-up.
+  const PORTFOLIO = 'portfolio-attachments';
+
+  function publicUrlFor(path: string): string {
+    return `${process.env.SUPABASE_URL}/storage/v1/object/public/${PORTFOLIO}/${path}`;
+  }
+
+  test('deleting the account empties the portfolio folder too', async () => {
+    const temp = await createTestUser('portfoliocascade');
+    try {
+      const path = `${temp.id}/to-be-deleted.png`;
+      const upload = await admin.storage
+        .from(PORTFOLIO)
+        .upload(path, Buffer.from('orphan me'), { contentType: 'image/png' });
+      assert.equal(upload.error, null, 'the fixture upload must succeed');
+
+      const before = await admin.storage.from(PORTFOLIO).list(temp.id, { limit: 100 });
+      assert.equal((before.data ?? []).length, 1, 'the fixture file must be there');
+
+      const deleted = await api('POST', '/api/account/delete', { token: temp.token });
+      assert.equal(deleted.status, 200, 'the account must be deleted');
+
+      const after = await admin.storage.from(PORTFOLIO).list(temp.id, { limit: 100 });
+      assert.equal(
+        (after.data ?? []).length,
+        0,
+        'a public object must not survive the account it belonged to'
+      );
+    } finally {
+      await deleteTestUser(temp);
+    }
+  });
+
+  test('deleting a project removes the files it pointed at', async () => {
+    const temp = await createTestUser('portfoliodelete');
+    try {
+      const path = `${temp.id}/thumbnail.png`;
+      const upload = await admin.storage
+        .from(PORTFOLIO)
+        .upload(path, Buffer.from('thumbnail'), { contentType: 'image/png' });
+      assert.equal(upload.error, null, 'the fixture upload must succeed');
+
+      const created = await api('POST', '/api/projects', {
+        token: temp.token,
+        body: { title: 'Portfolio project', thumbnailUrl: publicUrlFor(path) },
+      });
+      assert.equal(created.status, 201, 'the project must be created');
+
+      const removed = await api('DELETE', `/api/projects/${created.body.project.id}`, {
+        token: temp.token,
+      });
+      assert.equal(removed.status, 200, 'the project must be deleted');
+
+      const after = await admin.storage.from(PORTFOLIO).list(temp.id, { limit: 100 });
+      assert.equal(
+        (after.data ?? []).length,
+        0,
+        'the thumbnail must not outlive the project that named it'
+      );
+    } finally {
+      await deleteTestUser(temp);
+    }
+  });
+
+  test('deleting a certification removes its certificate document', async () => {
+    const temp = await createTestUser('certificatefile');
+    try {
+      const path = `${temp.id}/certificate.pdf`;
+      const upload = await admin.storage
+        .from(PORTFOLIO)
+        .upload(path, Buffer.from('%PDF-1.4 fixture'), { contentType: 'application/pdf' });
+      assert.equal(upload.error, null, 'the fixture upload must succeed');
+
+      const created = await api('POST', '/api/certifications', {
+        token: temp.token,
+        body: { name: 'Data Analysis', issuer: 'NTI', attachmentUrl: publicUrlFor(path) },
+      });
+      assert.equal(created.status, 201, 'the certification must be created');
+
+      const removed = await api('DELETE', `/api/certifications/${created.body.certification.id}`, {
+        token: temp.token,
+      });
+      assert.equal(removed.status, 200, 'the certification must be deleted');
+
+      const after = await admin.storage.from(PORTFOLIO).list(temp.id, { limit: 100 });
+      assert.equal(
+        (after.data ?? []).length,
+        0,
+        'the certificate document must not outlive its row'
+      );
+    } finally {
+      await deleteTestUser(temp);
+    }
+  });
+});
+
 describe('the skills catalogue (M-6)', () => {
   test('an authenticated client can READ the catalogue', async () => {
     const client = await signedInClient(user);
