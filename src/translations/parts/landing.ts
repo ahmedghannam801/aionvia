@@ -168,8 +168,8 @@ export const landingAr: Record<string, string> = {
     'لا تُكتب فوقها أبدًا. تُنشأ النسخة المعدّلة سجلًا منفصلًا يحتفظ بلقطة من السير الذاتية التي بُنيت عليها، فترى دائمًا ما تغيّر وتعود إلى الأصل متى شئت.',
   'Is my data private?':
     'هل بياناتي خاصة؟',
-  'Your records are private to your account, enforced by row-level security on the database. Your uploaded documents live in a private storage bucket. You can export your data, review your consents, or delete your account and your data from Settings.':
-    'سجلاتك خاصة بحسابك، وتفرض ذلك سياسات أمان على مستوى الصفوف في قاعدة البيانات. وتوجد مستنداتك المرفوعة في حاوية تخزين خاصة. ويمكنك تصدير بياناتك، أو مراجعة موافقاتك، أو حذف حسابك وبياناتك من الإعدادات.',
+  'Your records are private to your account, enforced by row-level security on the database. Your CV files are private too: they open only through a link that expires after a few minutes. Portfolio images and certificate documents are different: they are public, so anyone who has the link can open them. You can export your data, review your consents, or delete your account and your data from Settings.':
+    'سجلاتك خاصة بحسابك، وتفرض ذلك سياسات أمان على مستوى الصفوف في قاعدة البيانات. وملفات سيرك الذاتية خاصة أيضًا: لا تُفتح إلا عبر رابط ينتهي بعد دقائق. أما صور أعمالك ومستندات شهاداتك فلها رابط عام، وأي شخص يحصل على هذا الرابط يستطيع فتحها. ويمكنك تصدير بياناتك، أو مراجعة موافقاتك، أو حذف حسابك وبياناتك من الإعدادات.',
   'Does it work in Arabic?':
     'هل يعمل بالعربية؟',
   'Yes. The entire interface is available in English and Arabic, including right-to-left layout, and the platform is built for the Egyptian and regional market rather than translated into it after the fact.':
