@@ -286,20 +286,21 @@ const COUNTRY_REGION_HINTS: Record<string, RegExp> = {
  * not read, rather than as a match.
  */
 const OTHER_COUNTRY_NAMES =
-  /\b(united states|usa|u\.s\.|us|canada|mexico|brazil|brasil|argentina|chile|colombia|peru|uruguay|united kingdom|great britain|england|scotland|wales|ireland|france|spain|portugal|italy|germany|austria|switzerland|netherlands|belgium|luxembourg|denmark|sweden|norway|finland|iceland|poland|czechia|czech republic|slovakia|hungary|romania|bulgaria|serbia|croatia|slovenia|greece|turkey|turkiye|russia|ukraine|belarus|israel|lebanon|iraq|iran|pakistan|india|bangladesh|sri lanka|nepal|china|japan|south korea|korea|taiwan|hong kong|singapore|malaysia|indonesia|thailand|vietnam|philippines|australia|new zealand|south africa|nigeria|kenya|ghana|ethiopia|morocco|tunisia|algeria|libya|sudan|egypt|saudi arabia|saudi|united arab emirates|uae|qatar|kuwait|bahrain|oman|jordan)\b/i;
+  /\b(united states|usa|u\.s\.|us|canada|mexico|brazil|brasil|argentina|chile|colombia|peru|uruguay|united kingdom|uk|great britain|england|scotland|wales|ireland|france|spain|portugal|italy|germany|austria|switzerland|netherlands|belgium|luxembourg|denmark|sweden|norway|finland|iceland|poland|czechia|czech republic|slovakia|hungary|romania|bulgaria|serbia|croatia|slovenia|greece|turkey|turkiye|russia|ukraine|belarus|israel|lebanon|iraq|iran|pakistan|india|bangladesh|sri lanka|nepal|china|japan|south korea|korea|taiwan|hong kong|singapore|malaysia|indonesia|thailand|vietnam|philippines|australia|new zealand|south africa|nigeria|kenya|ghana|ethiopia|morocco|tunisia|algeria|libya|sudan|egypt|saudi arabia|saudi|united arab emirates|uae|qatar|kuwait|bahrain|oman|jordan)\b/i;
 
 /** The posting says the work can be done from anywhere at all. */
 const OPEN_ANYWHERE = /anywhere|worldwide|world-wide|global|fully remote|remote first|remote-first|distributed/i;
 
 /**
- * Europe named as a posting's reach.
+ * Regions a posting names as its reach.
  *
- * It is a place, so it is only open to the countries that sit in it. The
- * check is guarded by the searched country's own region words, because the
- * same word is a match for a British or German search and a refusal for an
- * Egyptian one.
+ * A region is a place. "EMEA" is open to somebody in Egypt and not to
+ * somebody in the United States, and "Asia" is the reverse. So a region is
+ * only a match when the searched country's own region words cover it, which
+ * is what the guard in `countryFit` reads.
  */
-const EUROPE_REGION = /europe|european union|\beu\b/i;
+const REGION_WORDS =
+  /\bemea\b|\bmena\b|middle east|north africa|\bgcc\b|\bgulf\b|\barab\b|europe|european union|\beu\b|asia|\bapac\b|americas|north america|latin america|south america|oceania|\banz\b|\bafrica\b/i;
 
 /**
  * How a posting relates to the country the candidate asked for.
@@ -322,19 +323,22 @@ function countryFit(job: LiveJob, country: string): CountryFit {
   if (jobCountry && jobCountry === country) return 'in_country';
   if (places?.test(location) || names?.test(location)) return 'in_country';
 
-  // Placed somewhere else: another country code, another country's name, or a
-  // city that is not in this country. A remote role restricted to that place
-  // is not open to this candidate, so it is dropped rather than ranked down.
+  // Placed somewhere else: another country code, another country's name, a
+  // city that is not in this country, or a region that does not contain it.
+  // A remote role restricted to that place is not open to this candidate, so
+  // it is dropped rather than ranked down.
+  const namesRegion = REGION_WORDS.test(location);
+  const regionFits = Boolean(region?.test(location));
   const elsewhere =
     Boolean(jobCountry && jobCountry !== country) ||
     OTHER_COUNTRY_NAMES.test(location) ||
     FOREIGN_CITIES.test(location) ||
-    (EUROPE_REGION.test(location) && !region?.test(location));
+    (namesRegion && !regionFits);
   if (elsewhere) return null;
 
   // No other place named, so the only thing left to read is reach: a region
   // this country sits in, or the plain statement that it can be done anywhere.
-  if (region?.test(location)) return 'open_to_country';
+  if (regionFits) return 'open_to_country';
   if (!location) return 'open_to_country';
   if (OPEN_ANYWHERE.test(location) || job.isRemote === true) return 'open_to_country';
 
