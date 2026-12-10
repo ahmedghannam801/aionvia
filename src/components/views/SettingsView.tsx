@@ -117,6 +117,8 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
   // Delete Account modal state
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  // Re-authentication for deletion, as for a password or email change.
+  const [deletePassword, setDeletePassword] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -219,14 +221,17 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
   };
 
   const handleDeleteAccount = async () => {
-    if (deleteConfirmText !== 'DELETE') return;
+    if (deleteConfirmText !== 'DELETE' || !deletePassword) return;
     setIsDeleting(true);
     setDeleteError(null);
     try {
       const token = await getAccessToken();
       const res = await fetch(apiUrl('/api/account/delete'), {
         method: 'POST',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: token
+          ? { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+          : { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword: deletePassword })
       });
       if (res.ok) {
         // The auth user is already deleted. Clear the local Supabase session
@@ -1122,11 +1127,32 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
                 className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono"
               />
             </div>
+            <div className="space-y-1">
+              <label className="block text-xs text-[var(--text-secondary)]">
+                {t('Enter your current password to confirm')}
+              </label>
+              <input
+                type="password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                placeholder={t('Current password')}
+                autoComplete="current-password"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]"
+              />
+            </div>
             <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
-              <button onClick={() => setDeleteAccountOpen(false)} className="px-3 py-1.5 text-xs text-[var(--text-secondary)]">{t('Cancel')}</button>
+              <button
+                onClick={() => {
+                  setDeleteAccountOpen(false);
+                  setDeletePassword('');
+                }}
+                className="px-3 py-1.5 text-xs text-[var(--text-secondary)]"
+              >
+                {t('Cancel')}
+              </button>
               <button
                 onClick={handleDeleteAccount}
-                disabled={deleteConfirmText !== 'DELETE' || isDeleting}
+                disabled={deleteConfirmText !== 'DELETE' || !deletePassword || isDeleting}
                 className="px-4 py-1.5 bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-[var(--color-on-primary)] rounded-lg text-xs font-semibold disabled:opacity-40 transition-colors"
               >
                 {isDeleting ? 'Deleting...' : 'Permanently Delete'}
