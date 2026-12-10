@@ -315,18 +315,26 @@ export async function updateCertification(
   return toCertification(row, skills);
 }
 
+/**
+ * Deletes a certification and reports the certificate document it pointed at,
+ * so the caller can remove that object too. Returns null when nothing matched.
+ */
 export async function deleteCertification(
   profileId: string,
   certificationId: string
-): Promise<boolean> {
+): Promise<{ attachmentUrl: string | null } | null> {
   const { data, error } = await getSupabaseServer()
     .from('profile_certifications')
     .delete()
     .eq('profile_id', profileId)
     .eq('id', certificationId)
-    .select('id');
+    .select('id, attachment_url');
   if (error) throw error;
-  return (data ?? []).length > 0;
+  const row = (data ?? [])[0];
+  if (!row) return null;
+  return {
+    attachmentUrl: typeof row.attachment_url === 'string' ? row.attachment_url : null,
+  };
 }
 
 // ---- languages ----
