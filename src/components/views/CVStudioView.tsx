@@ -421,7 +421,7 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
         ready.language === settings.resumeLanguage
       ) {
         const { savePdf } = await import('../../lib/cvPdfExport');
-        savePdf(ready.bytes, ready.fileName);
+        await savePdf(ready.bytes, ready.fileName);
         return;
       }
 
