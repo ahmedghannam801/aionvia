@@ -223,13 +223,11 @@ const COUNTRY_PLACE_HINTS: Record<string, RegExp> = {
   bh: /bahrain|manama/i,
   om: /oman|muscat/i,
   jo: /jordan|amman/i,
-  uk: /united kingdom|\buk\b|london|manchester|birmingham|edinburgh|leeds/i,
+  gb: /united kingdom|\buk\b|london|manchester|birmingham|edinburgh|leeds|bristol|glasgow/i,
   de: /germany|berlin|munich|hamburg|frankfurt|stuttgart/i,
   us: /united states|\busa\b|new york|san francisco|seattle|austin|boston|chicago|atlanta|denver/i,
 };
 
-/** The posting states the work can be done from anywhere. */
-const ANYWHERE = /remote|anywhere|worldwide|global|work from home|wfh|distributed/i;
 
 /**
  * Cities a posting names when it means "you would work here".
@@ -242,6 +240,109 @@ const ANYWHERE = /remote|anywhere|worldwide|global|work from home|wfh|distribute
 const FOREIGN_CITIES =
   /\b(london|manchester|birmingham|edinburgh|leeds|bristol|glasgow|dublin|berlin|munich|hamburg|frankfurt|stuttgart|cologne|paris|lyon|madrid|barcelona|lisbon|porto|amsterdam|rotterdam|brussels|warsaw|krakow|wroclaw|prague|vienna|zurich|geneva|stockholm|oslo|copenhagen|helsinki|milan|rome|turin|athens|istanbul|ankara|dubai|abu dhabi|riyadh|jeddah|doha|kuwait city|manama|muscat|amman|beirut|tel aviv|singapore|bangalore|bengaluru|hyderabad|pune|mumbai|delhi|gurgaon|noida|chennai|tokyo|osaka|seoul|shanghai|beijing|shenzhen|hong kong|taipei|sydney|melbourne|brisbane|auckland|toronto|vancouver|montreal|new york|san francisco|seattle|austin|boston|chicago|atlanta|denver|los angeles|san diego|dallas|houston|miami|phoenix|philadelphia|washington)\b/i;
 
+/** A country's own name, as a board writes it in a location line. */
+const COUNTRY_NAME_HINTS: Record<string, RegExp> = {
+  eg: /egypt/i,
+  sa: /saudi|\bksa\b/i,
+  ae: /united arab emirates|\buae\b|emirat/i,
+  qa: /qatar/i,
+  kw: /kuwait/i,
+  bh: /bahrain/i,
+  om: /oman/i,
+  jo: /jordan/i,
+  gb: /united kingdom|\buk\b|britain|england|scotland|wales/i,
+  de: /germany|deutschland/i,
+  us: /united states|\busa\b|\bus\b|u\.s\./i,
+};
+
+/**
+ * Regions that contain a country, as remote postings name their reach.
+ *
+ * A posting that says "EMEA" or "Middle East" is open to somebody in Egypt;
+ * one that says "United States" is not. This is the whole reason a remote
+ * posting is judged by the place it names rather than by the word "remote".
+ */
+const COUNTRY_REGION_HINTS: Record<string, RegExp> = {
+  eg: /mena|middle east|north africa|africa|emea|gulf|arab/i,
+  sa: /mena|middle east|gcc|gulf|emea|arab/i,
+  ae: /mena|middle east|gcc|gulf|emea|arab/i,
+  qa: /mena|middle east|gcc|gulf|emea|arab/i,
+  kw: /mena|middle east|gcc|gulf|emea|arab/i,
+  bh: /mena|middle east|gcc|gulf|emea|arab/i,
+  om: /mena|middle east|gcc|gulf|emea|arab/i,
+  jo: /mena|middle east|gcc|gulf|emea|arab/i,
+  gb: /europe|emea|european/i,
+  de: /europe|emea|european/i,
+  us: /north america|americas|\busa\b|\bus\b|united states/i,
+};
+
+/**
+ * The countries a posting can be placed in, in the words boards use.
+ *
+ * This exists so that "United States" or "Austria" is read as a place rather
+ * than as a remote role that forgot to say where it is. It is deliberately a
+ * list of names and not a full gazetteer: a posting that names a place this
+ * does not know is treated the way it deserves, as a place the platform could
+ * not read, rather than as a match.
+ */
+const OTHER_COUNTRY_NAMES =
+  /\b(united states|usa|u\.s\.|us|canada|mexico|brazil|brasil|argentina|chile|colombia|peru|uruguay|united kingdom|great britain|england|scotland|wales|ireland|france|spain|portugal|italy|germany|austria|switzerland|netherlands|belgium|luxembourg|denmark|sweden|norway|finland|iceland|poland|czechia|czech republic|slovakia|hungary|romania|bulgaria|serbia|croatia|slovenia|greece|turkey|turkiye|russia|ukraine|belarus|israel|lebanon|iraq|iran|pakistan|india|bangladesh|sri lanka|nepal|china|japan|south korea|korea|taiwan|hong kong|singapore|malaysia|indonesia|thailand|vietnam|philippines|australia|new zealand|south africa|nigeria|kenya|ghana|ethiopia|morocco|tunisia|algeria|libya|sudan|egypt|saudi arabia|saudi|united arab emirates|uae|qatar|kuwait|bahrain|oman|jordan)\b/i;
+
+/** The posting says the work can be done from anywhere at all. */
+const OPEN_ANYWHERE = /anywhere|worldwide|world-wide|global|fully remote|remote first|remote-first|distributed/i;
+
+/**
+ * Europe named as a posting's reach.
+ *
+ * It is a place, so it is only open to the countries that sit in it. The
+ * check is guarded by the searched country's own region words, because the
+ * same word is a match for a British or German search and a refusal for an
+ * Egyptian one.
+ */
+const EUROPE_REGION = /europe|european union|\beu\b/i;
+
+/**
+ * How a posting relates to the country the candidate asked for.
+ *
+ * `in_country` is a posting placed in that country. `open_to_country` is a
+ * posting the candidate could take from there: it is remote, and the place it
+ * names is that country, a region that contains it, or no place at all.
+ * `null` is a posting placed somewhere else, which the filter drops.
+ */
+type CountryFit = 'in_country' | 'open_to_country' | null;
+
+function countryFit(job: LiveJob, country: string): CountryFit {
+  const jobCountry = (job.country ?? '').trim().toLowerCase();
+  const location = (job.location ?? '').trim();
+  const places = COUNTRY_PLACE_HINTS[country];
+  const names = COUNTRY_NAME_HINTS[country];
+  const region = COUNTRY_REGION_HINTS[country];
+
+  // Stated outright, or named in the location line.
+  if (jobCountry && jobCountry === country) return 'in_country';
+  if (places?.test(location) || names?.test(location)) return 'in_country';
+
+  // Placed somewhere else: another country code, another country's name, or a
+  // city that is not in this country. A remote role restricted to that place
+  // is not open to this candidate, so it is dropped rather than ranked down.
+  const elsewhere =
+    Boolean(jobCountry && jobCountry !== country) ||
+    OTHER_COUNTRY_NAMES.test(location) ||
+    FOREIGN_CITIES.test(location) ||
+    (EUROPE_REGION.test(location) && !region?.test(location));
+  if (elsewhere) return null;
+
+  // No other place named, so the only thing left to read is reach: a region
+  // this country sits in, or the plain statement that it can be done anywhere.
+  if (region?.test(location)) return 'open_to_country';
+  if (!location) return 'open_to_country';
+  if (OPEN_ANYWHERE.test(location) || job.isRemote === true) return 'open_to_country';
+
+  // A place this platform cannot read. It is not evidence of a match, so it
+  // does not become one.
+  return null;
+}
+
 /**
  * The vacancies that belong to this search, in the order a candidate reads.
  *
@@ -252,14 +353,21 @@ const FOREIGN_CITIES =
  * Romania, every card stamped Remote. The merge was honest and the list was
  * useless.
  *
- * A vacancy stays when its title carries a word of the role, and when it is
- * in the candidate's own country or the employer states it can be done from
- * anywhere. Local postings come first, then remote ones, then the rest by how
- * much of the role the title carries.
+ * WHAT A COUNTRY FILTER MEANS
+ * When the candidate names a country, that country is a filter and not a
+ * hint. A posting stays when it is placed in that country, or when it is
+ * remote and the place it names is that country, a region that contains it,
+ * or no place at all. A posting placed in the United States is not a match
+ * for Egypt, and a remote posting restricted to the United States is not
+ * either: "remote" describes where the desk is, not who may apply.
  *
- * A filter that leaves nothing is not an answer, so the unfiltered list is
- * returned rather than an empty screen: the candidate is told the list is
- * short, never that no such job exists.
+ * Nothing is returned in place of the answer: an Egypt search that finds
+ * three postings returns three, and the interface says the list is short
+ * rather than filling it with vacancies the candidate cannot take.
+ *
+ * A search with no country asked for keeps the older behaviour: the role is
+ * the only question, and every posting the boards offered for it is shown,
+ * newest first.
  */
 export function rankJobsForCandidate(
   jobs: LiveJob[],
@@ -269,63 +377,28 @@ export function rankJobsForCandidate(
   const country = searchCountry(params.country);
   if (tokens.length === 0 && !country) return jobs;
 
-  const placeHints = country ? COUNTRY_PLACE_HINTS[country] : undefined;
+  type ScoredJob = { job: LiveJob; relevance: number };
 
-  const scored = jobs.map((job) => {
-    const relevance = titleRelevance(job.title, tokens);
-    const jobCountry = (job.country ?? '').trim().toLowerCase();
-    const location = (job.location ?? '').trim();
-    const anywhere = ANYWHERE.test(location);
-    const local = Boolean(country && jobCountry && jobCountry === country);
-    const foreign = Boolean(country && jobCountry && jobCountry !== country);
-    const remote = job.isRemote === true || anywhere;
-    // The posting names a place in its location line and no country at all.
-    const localPlace = Boolean(country && placeHints && placeHints.test(location));
-    const foreignPlace = Boolean(
-      country && !localPlace && FOREIGN_CITIES.test(location) && !anywhere
-    );
-    return { job, relevance, local, foreign, remote, localPlace, foreignPlace };
-  });
-
-  const onRole = scored.filter(
-    (entry) => tokens.length === 0 || entry.relevance > 0
-  );
-
-  const relevant = onRole.filter((entry) => {
-    // A posting in another country is only for this candidate when the
-    // employer says it can be done from anywhere.
-    if (entry.foreign && !entry.remote) return false;
-    // The same rule for a posting that names a foreign city instead of a
-    // country code.
-    if (entry.foreignPlace) return false;
-    return true;
-  });
-
-  if (relevant.length === 0) return jobs;
-
-  // A short list is a dead end. When the country rule leaves fewer postings
-  // than a candidate can read, the role's own vacancies come back at the end
-  // of the list, behind everything that is in reach: a nearby posting still
-  // beats an empty screen.
-  const thin = relevant.length < 6;
-  const overflow = thin
-    ? onRole.filter((entry) => !relevant.includes(entry))
-    : [];
-
-  const rank = (entry: { local: boolean; localPlace: boolean; remote: boolean }): number => {
-    if (entry.local || entry.localPlace) return 0;
-    if (entry.remote) return 1;
-    return 2;
+  const newestFirst = (a: ScoredJob, b: ScoredJob): number => {
+    if (a.relevance !== b.relevance) return b.relevance - a.relevance;
+    return (Date.parse(b.job.postedAt ?? '') || 0) - (Date.parse(a.job.postedAt ?? '') || 0);
   };
 
-  return [...relevant, ...overflow]
-    .sort((a, b) => {
-      const byRank = rank(a) - rank(b);
-      if (byRank !== 0) return byRank;
-      if (a.relevance !== b.relevance) return b.relevance - a.relevance;
-      return (Date.parse(b.job.postedAt ?? '') || 0) - (Date.parse(a.job.postedAt ?? '') || 0);
-    })
-    .map((entry) => entry.job);
+  const onRole: ScoredJob[] = jobs
+    .map((job) => ({ job, relevance: titleRelevance(job.title, tokens) }))
+    .filter((entry) => tokens.length === 0 || entry.relevance > 0);
+
+  if (!country) return onRole.sort(newestFirst).map((entry) => entry.job);
+
+  const here: ScoredJob[] = [];
+  const openToHere: ScoredJob[] = [];
+  for (const entry of onRole) {
+    const fit = countryFit(entry.job, country);
+    if (fit === 'in_country') here.push(entry);
+    else if (fit === 'open_to_country') openToHere.push(entry);
+  }
+
+  return [...here.sort(newestFirst), ...openToHere.sort(newestFirst)].map((entry) => entry.job);
 }
 
 export async function searchAllJobs(
