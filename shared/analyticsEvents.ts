@@ -13,6 +13,11 @@ export const ANALYTICS_EVENTS = [
   'sign_up',
   'login',
   'select_career',
+  // The candidate's own document entering the account, and the measurement
+  // that follows it. Both are named after the action rather than after the
+  // document, because an event name may never name what a person owns.
+  'career_asset_added',
+  'fit_score_measured',
   'roadmap_enroll',
   'learning_start',
   'learning_complete',
@@ -51,6 +56,17 @@ export interface AnalyticsParams {
   outcome?: 'completed' | 'started' | 'abandoned';
   /** How the session arrived. */
   source?: string;
+  /**
+   * Where a career asset came from: a document the candidate supplied, or the
+   * studio. Which of the two tells us whether the upload path works; it says
+   * nothing about the document.
+   */
+  asset_source?: 'upload' | 'studio';
+  /**
+   * The band a measured fit score fell into. The score itself is never sent:
+   * the band is enough to see where candidates stand.
+   */
+  score_band?: 'excellent' | 'good' | 'needs_improvement';
   /** The surface that showed or opened the feedback form, e.g. "settings". */
   feedback_invitation_source?: string;
   /** The number of items in a batch, when the event describes a batch. */
@@ -66,6 +82,8 @@ export interface AnalyticsParams {
 export const ANALYTICS_FUNNEL = [
   { step: 'Registered', event: 'sign_up' },
   { step: 'Chose a career', event: 'select_career' },
+  { step: 'Added a CV', event: 'career_asset_added' },
+  { step: 'Measured the fit', event: 'fit_score_measured' },
   { step: 'Enrolled in a roadmap', event: 'roadmap_enroll' },
   { step: 'Started learning', event: 'learning_start' },
   { step: 'Completed learning', event: 'learning_complete' },
