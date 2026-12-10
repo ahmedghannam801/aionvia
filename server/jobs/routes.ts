@@ -70,6 +70,16 @@ const JOB_START_WINDOW_MS = 60_000;
 const MAX_JOB_DESCRIPTION_CHARS = 12_000;
 
 /**
+ * What a candidate is told when nothing can carry their work out right now.
+ *
+ * It says what happened to their request and what to do next. How the queue
+ * is wired, whether a worker has checked in, which environment this is,
+ * stays in the availability endpoint and the server log, where it belongs.
+ */
+const NO_CAPACITY_MESSAGE =
+  'This work needs our processing service, which is not available right now. Nothing has been started, so nothing is left half done. Please try again in a few minutes.';
+
+/**
  * What each workflow needs and what it costs.
  *
  * `aiUnits` is how many model calls the workflow will make. It is charged when
@@ -369,7 +379,7 @@ export function registerBackgroundJobRoutes(app: Express): void {
       const availability = await backgroundJobAvailability();
       if (availability.status === 'unavailable') {
         return res.status(503).json({
-          error: availability.message,
+          error: NO_CAPACITY_MESSAGE,
           code: 'no_runner_available',
         });
       }
@@ -520,7 +530,7 @@ export function registerBackgroundJobRoutes(app: Express): void {
       const availability = await backgroundJobAvailability();
       if (availability.status === 'unavailable') {
         return res.status(503).json({
-          error: availability.message,
+          error: NO_CAPACITY_MESSAGE,
           code: 'no_runner_available',
         });
       }
