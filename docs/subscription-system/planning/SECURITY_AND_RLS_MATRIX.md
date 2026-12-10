@@ -560,6 +560,8 @@ ON CONFLICT (id) DO UPDATE SET
   allowed_mime_types = ARRAY['image/jpeg', 'image/png'];
 ```
 
+**The other buckets are not covered by this section.** `cv-files` is private (`public = false`) and is read through five-minute signed URLs (`server/db/cvStorage.ts`). `portfolio-attachments` is **public on purpose** (`public = true`, `supabase/migrations/20261105000002_portfolio_storage.sql`): portfolio images and certificate documents are meant to be openable by anyone holding the link, and the public FAQ says so in both languages (`server/seo/answers.ts`). Because those objects are public, deleting a project, a certification, or the whole account removes the files as well as the rows (`server/db/portfolioStorage.ts`, `server/db/account.ts`).
+
 ### 6.2 Path Convention & Storage RLS Policies
 
 All uploads must follow an immutable path convention:
@@ -795,8 +797,8 @@ Under Egyptian commercial practice and Egyptian Tax Authority audit requirements
 #### Receipt Screenshot Retention Policy
 Receipt images contain sensitive personal data (bank account balances, personal phone numbers, device battery levels).
 - **Active Receipts**: Retained during review and active subscription duration.
-- **Automated Purging**: A durable Cloudflare Queues cron job purges physical receipt images from the `payment-receipts` bucket **90 days** after payment confirmation.
-- **Immediate Account Deletion Cascade**: When an account is deleted via [`server/db/account.ts`](file:///d:/Saas/careerpilot-ai/server/db/account.ts#L99-L120), the candidate's receipt folder in `payment-receipts` is purged immediately alongside `cv-files`.
+- **Automated Purging**: NOT IMPLEMENTED. No code in `server/` or `worker/` uploads to, reads from, or purges the `payment-receipts` bucket yet: the bucket exists in `supabase/migrations/20261110000005_payment_receipts_storage.sql` and nothing else references it. The 90-day purge has to be written together with the receipt upload.
+- **Immediate Account Deletion Cascade**: NOT IMPLEMENTED, for the same reason. [`deleteAccount`](file:///d:/Saas/careerpilot-ai/server/db/account.ts) empties the two buckets that actually hold user files today, `cv-files` and `portfolio-attachments`, and logs any object it could not remove. Whoever adds the receipt upload must add `payment-receipts` to that sweep in the same change; see the unchecked item in section 12.
 
 ---
 
