@@ -16,6 +16,8 @@
  * the call-to-action all follow the direction.
  */
 
+import { BRAND_HOST, BRAND_ORIGIN } from '../../shared/brand';
+
 export type EmailLocale = 'en' | 'ar';
 
 export type EmailTemplateId =
@@ -379,7 +381,7 @@ function layout(input: {
                 ${footerLink}
               </p>
               <p style="margin:0;font-family:${copy.font};font-size:11px;line-height:1.65;color:#9AA0AA;">
-                ${escapeHtml(copy.sentBecause)} · <a href="https://aionvia.site" target="_blank" style="color:#9AA0AA;text-decoration:underline;">aionvia.pages.dev</a>
+                ${escapeHtml(copy.sentBecause)} · <a href="${BRAND_ORIGIN}" target="_blank" style="color:#9AA0AA;text-decoration:underline;">${BRAND_HOST}</a>
               </p>
             </td>
           </tr>
