@@ -48,7 +48,7 @@ export const FaqSection: React.FC = () => {
     {
       question: t('Is my data private?'),
       answer: t(
-        'Your records are private to your account, enforced by row-level security on the database. Your uploaded documents live in a private storage bucket. You can export your data, review your consents, or delete your account and your data from Settings.'
+        'Your records are private to your account, enforced by row-level security on the database. Your CV files are private too: they open only through a link that expires after a few minutes. Portfolio images and certificate documents are different: they are public, so anyone who has the link can open them. You can export your data, review your consents, or delete your account and your data from Settings.'
       ),
     },
     {
