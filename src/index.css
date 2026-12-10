@@ -174,7 +174,7 @@
     --shadow-overlay: 0 12px 32px -8px color-mix(in srgb, var(--color-text) 22%, transparent);
 
     /* Fixed colours for the printed-CV paper preview (it stays paper-white in both modes). */
-    --color-print-primary: #B94736;
+    --color-print-primary: #E46B18;
 
     /* Foreground colour for filled primary / accent / success / danger surfaces. */
     --color-on-primary: #FFFFFF;
@@ -276,7 +276,7 @@
     --color-on-primary: #1C201E;
 
     /* The CV preview is a print surface, so its brand colour stays fixed. */
-    --color-print-primary: #B94736;
+    --color-print-primary: #E46B18;
 
     /* Legacy aliases resolve automatically through the tokens above. */
   }
