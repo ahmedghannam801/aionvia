@@ -1,5 +1,4 @@
-
-import { formatDate } from '../../lib/dateFormat';import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Briefcase,
   Plus,
@@ -27,6 +26,7 @@ import { ApplicationStage, JobApplication } from '../../types/career';
 import { Reveal, Stagger, StaggerItem } from '../motion/Motion';
 import { EmptyState } from '../ui/EmptyState';
 import { useToast } from '../toast/ToastProvider';
+import { formatDate } from '../../lib/dateFormat';
 
 export const ApplicationsView: React.FC = () => {
   const {
