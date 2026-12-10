@@ -41,6 +41,7 @@ import {
 } from '../../../shared/cvUpload';
 import { useCareer } from '../../context/CareerContext';
 import { useToast } from '../toast/ToastProvider';
+import { trackEvent } from '../../lib/analytics';
 import { CvExtractionReview, type CvApplyMode } from './CvExtractionReview';
 
 const ACCEPTED_EXTENSIONS = [...CV_UPLOAD_EXTENSIONS];
@@ -155,6 +156,13 @@ export const CvReviewWorkspace: React.FC<CvReviewWorkspaceProps> = ({ onApplied 
     }
 
     const outcome = await importReviewedCv(cv, selectedSections);
+
+    // The funnel records that a CV entered the account, and that it came in
+    // through the upload. Only the fact and the route are reported: nothing
+    // about the document itself leaves the browser.
+    if (outcome.success) {
+      trackEvent('career_asset_added', { asset_source: 'upload' });
+    }
     setResult(outcome);
     applyReviewedCv({
       cv,
