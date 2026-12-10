@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+
+import { formatDate } from '../../lib/dateFormat';import React, { useState, useEffect, useMemo } from 'react';
 import {
   CheckCircle2,
   XCircle,
@@ -2530,7 +2531,7 @@ export const SkillAssessmentView: React.FC<SkillAssessmentViewProps> = ({ onNavi
                   return (
                     <>
                       <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                        {selectedCategory.title} · {new Date().toLocaleDateString()}
+                        {selectedCategory.title} · {formatDate(new Date())}
                       </p>
 
                       {/* Why this level and not another one. */}
@@ -2974,7 +2975,7 @@ export const SkillAssessmentView: React.FC<SkillAssessmentViewProps> = ({ onNavi
                       {att.categoryTitle}
                     </td>
                     <td className="py-2.5">
-                      {new Date(att.date).toLocaleDateString()}
+                      {formatDate(att.date)}
                     </td>
                     <td className="py-2.5 font-mono font-semibold text-[var(--color-primary-text)]">
                       {att.score} / {att.total} ({att.percentage}%)
