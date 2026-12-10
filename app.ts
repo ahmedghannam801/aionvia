@@ -4382,7 +4382,8 @@ app.post('/api/cover-letters', requireAuth, async (req: Request, res: Response) 
     const keyHighlights = Array.isArray(body.keyHighlights)
       ? body.keyHighlights.filter((v: unknown): v is string => typeof v === 'string').slice(0, 50)
       : [];
-    const applicationId = str(body.applicationId, 40);    if (applicationId && !isUuid(applicationId)) {
+    const applicationId = str(body.applicationId, 40);
+    if (applicationId && !isUuid(applicationId)) {
       return res.status(400).json({ error: 'Invalid applicationId' });
     }
     const coverLetter = await createCoverLetter(req.authUser!.id, {
