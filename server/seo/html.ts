@@ -171,6 +171,16 @@ ul.clean li:last-child { border-bottom: 0; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .tag { font-size: 0.8rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; color: var(--text-2); }
 .cta { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+/* The mascot, used on the not-found page. It sits beside the one line it
+ * says, at a size that reads as an illustration rather than a hero image,
+ * and it shrinks on a phone so it never pushes the heading off the screen. */
+.mascot-row { display: flex; align-items: center; gap: 16px; margin: 0 0 22px; flex-wrap: wrap; }
+.mascot { width: 124px; height: 124px; flex: none; }
+.mascot-line {
+  margin: 0; max-width: 20rem; padding: 10px 14px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 16px; font-size: 0.95rem; color: var(--text);
+}
 .button {
   display: inline-block; background: var(--primary); color: #fff; text-decoration: none;
   border-radius: 10px; padding: 11px 20px; font-weight: 600; font-size: 0.95rem;
@@ -191,6 +201,8 @@ ul.clean li:last-child { border-bottom: 0; }
 @media (max-width: 640px) {
   .site-nav { gap: 14px; font-size: 0.85rem; }
   main { padding: 32px 0 56px; }
+  .mascot { width: 96px; height: 96px; }
+  .mascot-line { max-width: calc(100% - 112px); }
 }
 
 /* The contact page.

@@ -1702,7 +1702,14 @@ export function renderNotFoundPage(): string {
   const path = '/404';
   const description = 'The page you asked for is not here.';
 
+  // The character carries the moment. It is the only page a visitor reaches
+  // by mistake, so it is the one place where an apology with a face is worth
+  // more than another paragraph of explanation.
   const body = `      <section class="hero">
+        <div class="mascot-row">
+          <img class="mascot" src="/mascot/facepalm-192.png" width="132" height="132" alt="Aionvia's cartoon character with a hand over his face" />
+          <p class="mascot-line" lang="ar" dir="rtl">الصفحة دي مش موجودة. تعال نرجع.</p>
+        </div>
         <h1>Page not found</h1>
         <p class="lede">The page you asked for is not here. It may have moved, or the link may be wrong.</p>
         <div class="cta">

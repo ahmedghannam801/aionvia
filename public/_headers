@@ -17,6 +17,12 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The mascot poses. A page that does not draw the character never requests
+# one; a page that does gets it from the cache on the next visit. A redraw
+# ships under a new file name, so a week here cannot serve stale artwork.
+/mascot/*
+  Cache-Control: public, max-age=604800
+
 # The HTML document must always be revalidated so a new deployment is picked up.
 /
   Cache-Control: public, max-age=0, must-revalidate
