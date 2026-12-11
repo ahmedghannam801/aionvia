@@ -15,7 +15,16 @@ import { describe, it } from 'node:test';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { MASCOT_POSES, MASCOT_WIDTHS, mascotSrc, mascotSrcSet } from '../src/components/ui/Mascot.tsx';
+import {
+  AUTH_POSES,
+  MASCOT_POSES,
+  MASCOT_WIDTHS,
+  SCREEN_POSES,
+  STEP_POSES,
+  mascotSrc,
+  mascotSrcSet,
+  publicPagePose,
+} from '../shared/mascot.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const MASCOT_DIR = join(ROOT, 'public', 'mascot');
@@ -138,33 +147,131 @@ function read(relativePath: string): string {
 
 /** How many times a file draws the character. */
 function mascotAppearances(text: string): number {
-  return (text.match(/<Mascot(?:Note)?[\s>]|mascot=\{\{?/g) ?? []).length;
+  return (text.match(/<(?:Screen)?Mascot(?:Note)?[\s>]|mascot=\{\{?/g) ?? []).length;
+}
+
+/** The signed-in views the router can show, taken from the router itself. */
+function routedViews(): string[] {
+  const app = read('src/App.tsx');
+  const switchStart = app.indexOf('const renderView = () => {');
+  assert.ok(switchStart > 0, 'App.tsx no longer has a renderView switch');
+  const switchBody = app.slice(switchStart, app.indexOf('default:', switchStart));
+  return [...switchBody.matchAll(/case '([a-z-]+)':/g)].map((match) => match[1]);
+}
+
+/** The steps of the guided setup, in the order the view runs them. */
+function onboardingSteps(): number {
+  const view = read('src/components/views/OnboardingView.tsx');
+  const list = view.slice(view.indexOf('const STEPS = ['), view.indexOf('] as const;'));
+  return (list.match(/\{ id: '/g) ?? []).length;
 }
 
 describe('where the mascot appears', () => {
-  it('welcomes a first-time candidate on the first step of onboarding', () => {
+  it('gives every screen the router can show its own pose', () => {
+    const views = routedViews();
+    assert.ok(views.length >= 20, `the router only lists ${views.length} views`);
+    for (const view of views) {
+      assert.ok(
+        Object.prototype.hasOwnProperty.call(SCREEN_POSES, view),
+        `the "${view}" screen has no pose, so it would fall back to a generic one`
+      );
+    }
+    for (const view of Object.keys(SCREEN_POSES)) {
+      assert.ok(views.includes(view), `SCREEN_POSES names "${view}", which is not a screen`);
+    }
+  });
+
+  it('draws it once on every screen, from the top bar of the shell', () => {
+    const shell = read('src/components/layout/AppShell.tsx');
+    assert.equal(
+      mascotAppearances(shell),
+      1,
+      'the shell must draw the character exactly once, or a screen gets two'
+    );
+    const header = shell.slice(shell.indexOf('<header'), shell.indexOf('</header>'));
+    assert.match(header, /<ScreenMascot view=\{currentView\}/, 'the accent must sit in the top bar');
+    const main = shell.slice(shell.indexOf('<main'), shell.indexOf('</main>'));
+    assert.doesNotMatch(main, /<ScreenMascot|<Mascot\b/, 'the character must never sit over the page');
+  });
+
+  it('leaves the views themselves drawing nothing', () => {
+    for (const view of routedViews()) {
+      const file = `src/components/views/${viewPascal(view)}.tsx`;
+      assert.ok(existsSync(join(ROOT, file)), `${file} does not exist`);
+      assert.equal(mascotAppearances(read(file)), 0, `${file} draws the character as well as the bar`);
+    }
+  });
+
+  it('never draws the character inside a control, a field or a form', () => {
+    const component = read('src/components/ui/Mascot.tsx');
+    const accent = component.slice(component.indexOf('export const ScreenMascot'));
+    for (const forbidden of ['<button', '<input', '<form', '<label', '<a ', 'onClick', 'href=']) {
+      assert.ok(
+        !accent.includes(forbidden),
+        `the screen accent contains ${forbidden}, so the character is something to press or fill`
+      );
+    }
+    // The onboarding accent is the same rule: it is a mark in the progress
+    // row, not a control.
+    const onboarding = read('src/components/views/OnboardingView.tsx');
+    const accentBlock = onboarding.slice(
+      onboarding.indexOf('data-mascot="step"') - 400,
+      onboarding.indexOf('data-mascot="step"') + 400
+    );
+    for (const forbidden of ['<button', '<input', '<label', 'onClick']) {
+      assert.ok(!accentBlock.includes(forbidden), `the onboarding accent contains ${forbidden}`);
+    }
+  });
+
+  it('meets a first-time candidate on the welcome step, then keeps to one per step', () => {
     const onboarding = read('src/components/views/OnboardingView.tsx');
     assert.match(onboarding, /<MascotNote\s+pose="cheer"/);
+    assert.match(onboarding, /\{step > 0 && \(/, 'the accent must not double the welcome greeting');
+    assert.equal(
+      STEP_POSES.length,
+      onboardingSteps(),
+      'every step of the guided setup needs its own pose'
+    );
     assert.equal(
       mascotAppearances(onboarding),
-      1,
-      'the character belongs to one moment in the onboarding flow, not several'
+      2,
+      'the flow draws the greeting and the step accent, never a third'
     );
   });
 
-  it('stands in the empty CV area and the empty applications area', () => {
-    assert.match(read('src/components/views/DocumentsView.tsx'), /pose: 'reading'/);
-    assert.match(read('src/components/views/ApplicationsView.tsx'), /pose: 'laptop'/);
+  it('puts one character on each auth screen, away from the fields', () => {
+    for (const file of [
+      'src/components/auth/AuthModal.tsx',
+      'src/components/auth/ConsentGate.tsx',
+      'src/components/auth/PasswordRecoveryModal.tsx',
+    ]) {
+      const text = read(file);
+      assert.equal(mascotAppearances(text), 1, `${file} draws the character more than once`);
+      const character = text.indexOf('<Mascot');
+      const form = text.indexOf('<form');
+      assert.ok(form === -1 || character < form, `${file} draws the character inside the form`);
+    }
+    const modal = read('src/components/auth/AuthModal.tsx');
+    assert.match(modal, /data-mascot-pose=\{AUTH_POSES\[mode\]\}/, 'the auth pose must follow the mode');
+    assert.deepEqual(Object.keys(AUTH_POSES).sort(), ['forgot', 'login', 'register']);
   });
 
-  it('appears once per screen at most', () => {
-    for (const file of [
-      'src/components/views/DocumentsView.tsx',
-      'src/components/views/ApplicationsView.tsx',
-      'src/components/views/OnboardingView.tsx',
-    ]) {
-      assert.equal(mascotAppearances(read(file)), 1, `${file} draws the character more than once`);
-    }
+  it('keeps the character off the loading surface', () => {
+    // The wait is shown with the assistant's own mark, not with this
+    // character: a character that sits on a loading screen reads as a page
+    // that is stuck.
+    const loader = read('src/components/processing/MascotLoader.tsx');
+    assert.doesNotMatch(loader, /\/mascot\//, 'the loading surface must not draw the character');
+    assert.doesNotMatch(read('src/components/processing/ProcessingOverlay.tsx'), /\/mascot\//);
+  });
+
+  it('stands in the empty areas it was made for', () => {
+    const documents = read('src/components/views/DocumentsView.tsx');
+    const applications = read('src/components/views/ApplicationsView.tsx');
+    // The screens carry the accent in the bar now, so their empty states keep
+    // the words and drop the second drawing.
+    assert.doesNotMatch(documents, /mascot=\{\{?/, 'the CV empty state draws a second character');
+    assert.doesNotMatch(applications, /mascot=\{\{?/, 'the applications empty state draws a second character');
   });
 
   it('is on the not-found page, with the line it says and a described pose', () => {
@@ -184,16 +291,60 @@ describe('where the mascot appears', () => {
     assert.match(empty, /<p class="mascot-line">Nothing matched that\./);
   });
 
-  it('is not drawn on the working screens', () => {
-    for (const file of [
-      'src/components/views/CVStudioView.tsx',
-      'src/components/views/JobsView.tsx',
-      'src/components/views/InterviewsView.tsx',
-      'src/components/views/RoadmapView.tsx',
-      'src/components/views/SettingsView.tsx',
-      'src/components/views/DashboardView.tsx',
-    ]) {
-      assert.equal(mascotAppearances(read(file)), 0, `${file} draws the character`);
+  it('carries one character on every public page, and never two', () => {
+    const html = read('server/seo/html.ts');
+    assert.match(html, /class="mascot-mark"/, 'the public shell must draw the character once');
+    assert.match(
+      html,
+      /page\.body\.includes\('class="mascot"'\)/,
+      'a page whose body already draws the character must not get a second one'
+    );
+    // The pose follows the section of the site.
+    assert.equal(publicPagePose('/careers/software-engineer'), 'reading');
+    assert.equal(publicPagePose('/learning/course/abc'), 'reading');
+    assert.equal(publicPagePose('/opportunities/xyz'), 'thumbs-up');
+    assert.equal(publicPagePose('/answers'), 'thinking');
+    assert.equal(publicPagePose('/terms'), 'sitting');
+  });
+
+  it('keeps the downcast pose for a genuine failure only', () => {
+    for (const pose of [...Object.values(SCREEN_POSES), ...STEP_POSES, ...Object.values(AUTH_POSES)]) {
+      assert.notEqual(pose, 'sad', 'a working screen is not a failure');
+      assert.notEqual(pose, 'facepalm', 'a working screen is not a mistake');
     }
   });
 });
+
+/** The component file a view id is rendered by. */
+function viewPascal(view: string): string {
+  const explicit: Record<string, string> = {
+    dashboard: 'DashboardView',
+    'my-career': 'MyCareerView',
+    roles: 'CareerSetupView',
+    analysis: 'CareerAnalysisView',
+    plan: 'CareerPlanView',
+    roadmap: 'RoadmapView',
+    skills: 'SkillsCenterView',
+    assessment: 'SkillAssessmentView',
+    learning: 'LearningCenterView',
+    experiences: 'ExperienceHubView',
+    projects: 'ProjectsView',
+    volunteer: 'VolunteerView',
+    evidence: 'EvidenceView',
+    'cv-studio': 'CVStudioView',
+    documents: 'DocumentsView',
+    jobs: 'JobsView',
+    'job-discovery': 'JobDiscoveryView',
+    applications: 'ApplicationsView',
+    interviews: 'InterviewsView',
+    profile: 'ProfileView',
+    activity: 'ActivityView',
+    progress: 'ProgressView',
+    referrals: 'ReferralsView',
+    settings: 'SettingsView',
+    admin: 'AdminCenterView',
+  };
+  const name = explicit[view];
+  assert.ok(name, `no component is mapped for the "${view}" screen`);
+  return name;
+}
