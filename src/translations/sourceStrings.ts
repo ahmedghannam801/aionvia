@@ -53,6 +53,7 @@ import { cvStudioDataAr } from './parts/cvStudioData.ts';
 import { subscriptionsAr } from './parts/subscriptions.ts';
 import { notificationsAr } from './parts/notifications.ts';
 import { emailAr } from './parts/email.ts';
+import { mascotAr } from './parts/mascot.ts';
 
 /** The Arabic catalogue, keyed by the English source string. */
 export const AR_STRINGS: Record<string, string> = {
@@ -93,6 +94,7 @@ export const AR_STRINGS: Record<string, string> = {
   ...subscriptionsAr,
   ...notificationsAr,
   ...emailAr,
+  ...mascotAr,
 };
 
 /**

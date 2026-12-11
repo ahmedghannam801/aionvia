@@ -782,6 +782,10 @@ export const ApplicationsView: React.FC = () => {
       ) : applications.length === 0 ? (
         <EmptyState
           icon={Briefcase}
+          mascot={{
+            pose: 'laptop',
+            line: t('No applications yet. Track the first one and it lives here.'),
+          }}
           title={t('No tracked job applications yet')}
           description={t('Track live opportunities or manual applications to keep linked CV versions, cover letters, follow-up dates, and interview stages organized.')}
           actionLabel={t('Track New Application')}

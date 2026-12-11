@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { MascotNote, type MascotPose } from './Mascot';
 
 /**
  * Aionvia AI — shared empty state.
@@ -19,6 +20,15 @@ interface EmptyStateProps {
   description?: string;
   /** A muted icon that hints at the kind of content that belongs here. */
   icon?: LucideIcon;
+  /**
+   * The mascot, for an area that is genuinely empty rather than filtered.
+   *
+   * It is offered only where the person has nothing yet and the page is not
+   * asking them to fill in a form: a first saved CV, a first tracked
+   * application, a search that matched nothing. When it is given it replaces
+   * the icon, so the empty state carries one visual and one voice.
+   */
+  mascot?: { pose: MascotPose; line: string };
   /** Optional label for the action that resolves the empty state. */
   actionLabel?: string;
   /** Invoked when the action is chosen. */
@@ -31,6 +41,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   title,
   description,
   icon: Icon,
+  mascot,
   actionLabel,
   onAction,
   compact = false,
@@ -40,10 +51,20 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       compact ? 'px-4 py-6' : 'px-6 py-10'
     }`}
   >
-    {Icon && (
-      <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-accent-surface)] text-[var(--color-primary-text)]">
-        <Icon className="h-5 w-5" />
-      </span>
+    {mascot ? (
+      <MascotNote
+        pose={mascot.pose}
+        line={mascot.line}
+        align="center"
+        size={compact ? 80 : 104}
+        className="mb-4"
+      />
+    ) : (
+      Icon && (
+        <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-accent-surface)] text-[var(--color-primary-text)]">
+          <Icon className="h-5 w-5" />
+        </span>
+      )
     )}
 
     <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
