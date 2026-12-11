@@ -449,8 +449,14 @@ export async function generateAtsCvContent(input: {
     return { ok: false, reason: 'no_model' };
   }
 
+  // The instruction the context engine composed for this feature already
+  // carries the candidate's verified record, so the context is only loaded
+  // when there is no instruction to lean on. Reading it again was twelve
+  // subrequests out of a Workers budget of fifty for the whole invocation,
+  // spent on facts the prompt already had (audit: "Too many subrequests by
+  // single Worker invocation").
   const [careerContext, experiences, projects, groundingProfile] = await Promise.all([
-    loadAiCareerContext(input.userId),
+    input.systemInstruction ? Promise.resolve(null) : loadAiCareerContext(input.userId),
     listExperiences(input.userId).catch(() => []),
     listProjects(input.userId).catch(() => []),
     buildGroundingProfileForUser(input.userId),
@@ -527,7 +533,11 @@ export async function generateAtsCvContent(input: {
   const prompt = buildAtsCvPrompt({
     analysis: input.analysis,
     match: input.match,
-    careerContextBlock: buildAiContextBlock(careerContext),
+    // No context block when the instruction already carries the record: an
+    // empty block is honest, and inventing one would be a second source.
+    careerContextBlock: careerContext
+      ? buildAiContextBlock(careerContext)
+      : "The candidate's verified record is in the instructions above.",
     experienceBlock,
     projectBlock,
     documentBlock,
