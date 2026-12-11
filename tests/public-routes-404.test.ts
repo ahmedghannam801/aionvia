@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APP_ROUTES, legacyPathRedirect } from '../src/lib/routing.ts';
+import { APP_ROUTES, isSpaShellAnswer, legacyPathRedirect } from '../src/lib/routing.ts';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path: string) => readFileSync(join(REPO_ROOT, path), 'utf8');
@@ -50,6 +50,27 @@ describe('path-style links to application views', () => {
   });
 });
 
+describe('telling the application shell from a real page', () => {
+  const base = { pathname: '/nonexistent-xyz', isNavigation: true, status: 200, isHtml: true };
+
+  test('the shell answered for an unknown path is not a page', () => {
+    assert.equal(isSpaShellAnswer(base), true);
+  });
+
+  test('the home page is the shell on purpose', () => {
+    assert.equal(isSpaShellAnswer({ ...base, pathname: '/' }), false);
+  });
+
+  test('a real 404 is still a 404', () => {
+    assert.equal(isSpaShellAnswer({ ...base, status: 404, isHtml: true }), true);
+  });
+
+  test('a file, or a non-navigation request, is left alone', () => {
+    assert.equal(isSpaShellAnswer({ ...base, isNavigation: false }), false);
+    assert.equal(isSpaShellAnswer({ ...base, isHtml: false, status: 200 }), false);
+  });
+});
+
 describe('the deployed worker and the application agree on the 404', () => {
   const worker = read('worker/index.ts');
   const app = read('app.ts');
@@ -61,6 +82,7 @@ describe('the deployed worker and the application agree on the 404', () => {
       'the shell fallback is the soft 404 the audit measured'
     );
     assert.match(worker, /legacyPathRedirect/, 'the worker must send old view addresses to their view');
+    assert.match(worker, /isSpaShellAnswer/, 'and it must not pass the shell off as a page');
   });
 
   test('the application owns the 404 document', () => {

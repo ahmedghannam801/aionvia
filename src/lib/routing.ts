@@ -167,6 +167,26 @@ export function legacyPathRedirect(pathname: string): string | null {
   return namesAView ? `/#/${segment}` : null;
 }
 
+/**
+ * Whether the static host answered a navigation with the application shell.
+ *
+ * Cloudflare Pages answers a path it cannot resolve with `index.html` and a
+ * 200 rather than a 404, so the status alone cannot tell a real page from the
+ * shell. A navigation that is not the home page and came back as HTML is the
+ * shell, and it is the soft 404 the audit measured (ISS-06).
+ */
+export function isSpaShellAnswer(input: {
+  pathname: string;
+  isNavigation: boolean;
+  status: number;
+  isHtml: boolean;
+}): boolean {
+  if (!input.isNavigation) return false;
+  if (input.pathname === '/' || input.pathname === '') return false;
+  if (input.status === 404) return true;
+  return input.status === 200 && input.isHtml;
+}
+
 /** Where an aliased route now lives, or `null` when the route is not an alias. */
 export function resolveRouteAlias(
   route: string

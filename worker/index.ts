@@ -33,7 +33,7 @@
 import { handleAsNodeRequest } from 'cloudflare:node';
 import { app } from '../app.ts';
 import { indexNowKey, indexNowKeyPath } from '../server/seo/indexnow.ts';
-import { legacyPathRedirect } from '../src/lib/routing.ts';
+import { isSpaShellAnswer, legacyPathRedirect } from '../src/lib/routing.ts';
 import { VERIFICATION_PATH } from '../server/seo/verification.ts';
 import { CloudflareQueueProducer, setJobQueueProducer } from '../server/jobs/queue.ts';
 import { withRuntimeEnv } from '../server/runtimeEnv.ts';
@@ -211,9 +211,17 @@ export default {
       });
     }
 
-    if (response.status !== 404 || !isNavigationRequest(request, url.pathname)) {
-      return response;
-    }
+    // Pages answers a path it cannot resolve with the shell and a 200, so the
+    // status alone does not say whether a page exists. Anything that is not the
+    // home page and came back as HTML is the shell, and it is answered with the
+    // application's 404 instead of being passed on as a real page (ISS-06).
+    const answeredWithShell = isSpaShellAnswer({
+      pathname: url.pathname,
+      isNavigation: isNavigationRequest(request, url.pathname),
+      status: response.status,
+      isHtml: isHtmlResponse(response),
+    });
+    if (!answeredWithShell) return response;
 
     // An unknown path is not a page. Answering it with the landing shell and a
     // 200 made every mistyped address look real to a crawler and made the
