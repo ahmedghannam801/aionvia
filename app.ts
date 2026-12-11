@@ -3398,19 +3398,21 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCr
     }
 
     // The tailoring writes a whole CV, so it is an AI edit like any other: a
-    // free account may make three in a twenty-four hour window. The edit is
-    // taken out of the allowance before the model is called and given back if
-    // the write fails.
-    const claim = await claimCvAiEdit(req.authUser!.id);
-    if (!claim.allowed) {
-      return cvAiEditLimitResponse(res, claim.state);
+    // free account may make three in a twenty-four hour window.
+    //
+    // The allowance is CHECKED here and TAKEN only once there is a CV to take
+    // it for. It used to be taken before the model was called and released if
+    // the write failed, and that release did not hold in production: two
+    // failed generations each cost the candidate an edit and the third locked
+    // the studio for the day, with no CV produced (audit Section 24.1). An
+    // attempt is never charged.
+    const allowance = await getCvAiQuotaState(req.authUser!.id);
+    if (allowance.locked) {
+      return cvAiEditLimitResponse(res, allowance);
     }
 
     const blocked = consumeAiBudget(res, req.authUser!.id, 2);
-    if (blocked) {
-      if (claim.reserved) await refundCvAiEdit(req.authUser!.id);
-      return blocked;
-    }
+    if (blocked) return blocked;
 
     try {
       // One instruction for both calls: the same verified record, the same
@@ -3443,8 +3445,7 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCr
       });
 
       if (!outcome.ok) {
-        // Nothing was written, so nothing was spent.
-        if (claim.reserved) await refundCvAiEdit(req.authUser!.id);
+        // Nothing was written, so nothing was spent: no edit was taken.
         return res.status(503).json({
           error:
             'The CV for this job description could not be written. Nothing was changed; please try again shortly.',
@@ -3454,6 +3455,18 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCr
 
       markAiCreditCompleted(req as AuthedRequest);
 
+      // There is a CV, so the edit is taken now. A failure to take it must not
+      // fail the request: the candidate has the result in hand, and the
+      // allowance is a capacity guard rather than a purchase.
+      try {
+        const claim = await claimCvAiEdit(req.authUser!.id);
+        if (!claim.allowed) {
+          console.warn('A tailored CV was returned without taking an AI edit from the allowance.');
+        }
+      } catch (claimError) {
+        console.error('Could not take the CV AI edit after a successful generation:', claimError);
+      }
+
       return res.json({
         success: true,
         analysis,
@@ -3462,8 +3475,7 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCr
       });
     } catch (error) {
       // Nothing is written on a failed call, so the candidate's CV is
-      // untouched and the studio keeps working — and the edit is given back.
-      if (claim.reserved) await refundCvAiEdit(req.authUser!.id);
+      // untouched, the studio keeps working, and no edit was taken.
       return respondAiFailure(
         res,
         error,

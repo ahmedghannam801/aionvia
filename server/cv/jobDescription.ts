@@ -29,6 +29,7 @@ import {
   emptyAtsCvContent,
   emptyJobDescriptionAnalysis,
   extractDeterministicJobDescription,
+  extractJsonObject,
   groundJobDescriptionAnalysis,
   parseAtsCvPayload,
   parseJobDescriptionAnalysis,
@@ -502,19 +503,41 @@ export async function generateAtsCvContent(input: {
     language: input.language,
   });
 
-  let payload: unknown;
+  // A whole CV in one answer needs room: the default ceiling cut the JSON off
+  // mid-object, and the truncated text failed to parse (audit Section 24.1).
+  const generationConfig = {
+    responseMimeType: 'application/json',
+    maxOutputTokens: 8192,
+    ...(input.systemInstruction ? { systemInstruction: input.systemInstruction } : {}),
+  };
+
+  let payload: unknown = null;
   try {
     const response = await input.ai.models.generateContent({
       model: input.model,
       contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        ...(input.systemInstruction ? { systemInstruction: input.systemInstruction } : {}),
-      },
+      config: generationConfig,
     });
-    payload = JSON.parse(response.text || '{}');
+    payload = extractJsonObject(response.text ?? '');
+    if (!payload) {
+      // One repair attempt. A model that wraps the object in prose or in a code
+      // fence used to fail the whole request; the same facts are asked again
+      // with the answer's shape restated.
+      console.warn('The job-description CV answer was not JSON; asking once more.');
+      const repaired = await input.ai.models.generateContent({
+        model: input.model,
+        contents: `${prompt}\n\nYour previous answer could not be read as JSON. Answer with the JSON object alone: no prose, no code fence, no explanation.`,
+        config: generationConfig,
+      });
+      payload = extractJsonObject(repaired.text ?? '');
+    }
   } catch (error) {
     console.error('Failed to generate the job-description CV:', error);
+    return { ok: false, reason: 'invalid_response' };
+  }
+
+  if (!payload) {
+    console.error('The job-description CV answer contained no JSON object.');
     return { ok: false, reason: 'invalid_response' };
   }
 

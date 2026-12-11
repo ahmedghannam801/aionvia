@@ -1035,37 +1035,90 @@ export function validateAtsCvPayload(payload: unknown): string[] {
 }
 
 /**
- * Turns a validated model payload into CV content.
+ * The JSON object inside a model's answer, or null.
  *
- * Returns null when the payload does not satisfy the contract.
+ * Models answer a JSON request in three shapes: the object itself, the object
+ * inside a ```json fence, or the object after a sentence of prose. All three
+ * are the same answer, and only the first used to be readable: the other two
+ * threw, the whole request failed, and the candidate was told the CV could not
+ * be written (audit Section 24.1).
+ */
+export function extractJsonObject(text: string): unknown | null {
+  const trimmed = (text ?? '').trim();
+  if (!trimmed) return null;
+
+  const attempt = (candidate: string): unknown | null => {
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      return null;
+    }
+  };
+
+  const direct = attempt(trimmed);
+  if (direct !== null) return direct;
+
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced) {
+    const inside = attempt(fenced[1].trim());
+    if (inside !== null) return inside;
+  }
+
+  const start = trimmed.indexOf('{');
+  const end = trimmed.lastIndexOf('}');
+  if (start !== -1 && end > start) {
+    const inside = attempt(trimmed.slice(start, end + 1));
+    if (inside !== null) return inside;
+  }
+
+  return null;
+}
+
+/**
+ * Turns a model payload into CV content.
+ *
+ * The shape is coerced rather than rejected. An answer that names the
+ * candidate's experiences without the ids the prompt asked for, or that writes
+ * a bullet list as one string, is still an answer: the entries that cannot be
+ * matched to a record are dropped by the caller's grounding step, which is
+ * where the truth is enforced. Refusing the whole payload instead turned a
+ * slightly untidy answer into a failed generation the candidate paid for
+ * (audit Section 24.1). Null is returned only when there is nothing to read.
  */
 export function parseAtsCvPayload(payload: unknown): AtsCvContent | null {
-  if (validateAtsCvPayload(payload).length > 0) return null;
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
   const record = (payload ?? {}) as Record<string, unknown>;
 
   const headline = typeof record.headline === 'string' ? record.headline.trim() : null;
   const summary = typeof record.summary === 'string' ? record.summary.trim() : null;
 
+  // A model that writes the bullets as one line has still written a bullet:
+  // the same value is read either way.
+  const bulletsOf = (value: unknown): string[] =>
+    typeof value === 'string' ? coerceRequirementList([value]) : coerceRequirementList(value);
+
   const experiences: AtsCvExperienceEntry[] = Array.isArray(record.experiences)
     ? record.experiences
         .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object')
         .map((entry) => ({
-          id: String(entry.id),
-          bullets: coerceRequirementList(entry.bullets),
+          id: entry.id == null ? '' : String(entry.id).trim(),
+          bullets: bulletsOf(entry.bullets),
         }))
+        .filter((entry) => entry.id !== '')
     : [];
 
   const projects: AtsCvProjectEntry[] = Array.isArray(record.projects)
     ? record.projects
         .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object')
         .map((entry) => ({
-          id: String(entry.id),
-          bullets: coerceRequirementList(entry.bullets),
+          id: entry.id == null ? '' : String(entry.id).trim(),
+          bullets: bulletsOf(entry.bullets),
           description:
             typeof entry.description === 'string' && entry.description.trim()
               ? entry.description.trim()
               : null,
         }))
+        .filter((entry) => entry.id !== '')
     : [];
 
   return {

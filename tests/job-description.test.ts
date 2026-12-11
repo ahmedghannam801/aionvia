@@ -481,8 +481,17 @@ describe('the generated CV contract', () => {
     assert.ok(validateAtsCvPayload({ skills: [{}] }).length > 0);
   });
 
-  it('returns null for a payload it cannot trust', () => {
-    assert.equal(parseAtsCvPayload({ experiences: [{ id: 1 }] }), null);
+  it('drops an entry it cannot place instead of failing the whole answer', () => {
+    // An entry with no id cannot be matched to a record, so it is dropped by
+    // the grounding step rather than turning the generation into a failure the
+    // candidate paid for (audit Section 24.1).
+    const parsed = parseAtsCvPayload({ experiences: [{ id: 1 }] });
+    assert.ok(parsed, 'the answer must still be usable');
+    assert.deepEqual(parsed!.experiences, [{ id: '1', bullets: [] }]);
+  });
+
+  it('returns null when there is nothing to read', () => {
+    assert.equal(parseAtsCvPayload(null), null);
   });
 
   it('starts from an empty CV', () => {
