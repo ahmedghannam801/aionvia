@@ -3236,11 +3236,16 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, async (re
       });
 
       if (!outcome.ok) {
-        // Nothing was written, so nothing was spent: no edit was taken.
+        // Nothing was written. The reason is reported so the interface, support
+        // and monitoring can tell a refused model from an outage instead of
+        // reading one word for every failure.
+        console.error('CV generation failed:', outcome.reason, outcome.detail ?? '');
         return res.status(503).json({
           error:
             'The CV for this job description could not be written. Nothing was changed; please try again shortly.',
-          code: 'invalid_response',
+          code: 'cv_generation_failed',
+          reason: outcome.reason,
+          detail: outcome.detail ?? null,
         });
       }
 

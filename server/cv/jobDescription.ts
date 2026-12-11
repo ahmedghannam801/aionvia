@@ -395,6 +395,24 @@ export function buildAtsCvPrompt(input: {
 }
 
 /**
+ * A short, safe description of why an AI call failed.
+ *
+ * It names the error and the status the provider returned, never the prompt,
+ * the candidate's record or any text the model produced: this string can reach
+ * the browser so the interface and support can tell a refused model from an
+ * outage.
+ */
+export function describeAiFailure(error: unknown): string {
+  const value = error as { message?: unknown; status?: unknown; code?: unknown } | null;
+  const parts: string[] = [];
+  if (value && typeof value.status === 'number') parts.push(`status ${value.status}`);
+  if (value && typeof value.code === 'string') parts.push(value.code);
+  const message = value && typeof value.message === 'string' ? value.message : String(error);
+  parts.push(message.replace(/\s+/g, ' ').slice(0, 160));
+  return parts.join(': ');
+}
+
+/**
  * Writes the CV for the advertisement.
  *
  * Every line the model wrote is checked against the candidate's record before
@@ -413,7 +431,10 @@ export async function generateAtsCvContent(input: {
   language?: AiLanguageCode;
   /** The instruction the context engine composed for this feature. */
   systemInstruction?: string;
-}): Promise<{ ok: true; content: AtsCvContent } | { ok: false; reason: 'no_model' | 'invalid_response' }> {
+}): Promise<
+  | { ok: true; content: AtsCvContent }
+  | { ok: false; reason: 'no_model' | 'provider_error' | 'unparseable' | 'contract'; detail?: string }
+> {
   if (!input.ai) {
     return { ok: false, reason: 'no_model' };
   }
@@ -533,18 +554,21 @@ export async function generateAtsCvContent(input: {
     }
   } catch (error) {
     console.error('Failed to generate the job-description CV:', error);
-    return { ok: false, reason: 'invalid_response' };
+    // The reason travels back to the caller. It used to be collapsed into one
+    // word, which made a provider outage, a refused model and an unreadable
+    // answer look identical from outside, and left the fix to guesswork.
+    return { ok: false, reason: 'provider_error', detail: describeAiFailure(error) };
   }
 
   if (!payload) {
     console.error('The job-description CV answer contained no JSON object.');
-    return { ok: false, reason: 'invalid_response' };
+    return { ok: false, reason: 'unparseable', detail: 'the answer contained no JSON object' };
   }
 
   const parsed = parseAtsCvPayload(payload);
   if (!parsed) {
     console.error('The job-description CV payload did not satisfy the contract.');
-    return { ok: false, reason: 'invalid_response' };
+    return { ok: false, reason: 'contract', detail: 'the payload was not a CV object' };
   }
 
   // The records the server loaded are the only ones that may be written to.
