@@ -54,6 +54,7 @@ import { listEducations } from '../db/educations.ts';
 import { listProjects } from '../db/projects.ts';
 import { listVolunteerExperiences } from '../db/volunteer.ts';
 import { listCertifications } from '../db/profileExtensions.ts';
+import { cached } from '../ai/shortCache.ts';
 import { getUserSkills } from '../db/userSkills.ts';
 import { listLearningItems, listCourses } from '../db/learning.ts';
 
@@ -79,6 +80,15 @@ export interface JobDescriptionAiClient {
  * degrades that section alone.
  */
 export async function loadAtsProfileFacts(userId: string): Promise<AtsProfileFacts> {
+  // One request often asks for the same record twice — once to score the match
+  // and once to write the CV — and every read is a subrequest on the deployed
+  // runtime, which caps them per invocation (audit: "Too many subrequests by
+  // single Worker invocation"). A few seconds of reuse keeps the route inside
+  // the budget without making the record stale in any way a candidate notices.
+  return cached(`ats-facts:${userId}`, () => loadAtsProfileFactsUncached(userId));
+}
+
+async function loadAtsProfileFactsUncached(userId: string): Promise<AtsProfileFacts> {
   const [skills, experiences, educations, projects, volunteering, certifications, learningItems] =
     await Promise.all([
       getUserSkills(userId).catch(() => []),

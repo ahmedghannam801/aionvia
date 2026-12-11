@@ -15,6 +15,7 @@ import { listProjects } from '../db/projects.ts';
 import { listVolunteerExperiences } from '../db/volunteer.ts';
 import { listCertifications } from '../db/profileExtensions.ts';
 import { buildGroundingProfile, type GroundingProfile } from './grounding.ts';
+import { cached } from './shortCache.ts';
 
 /**
  * Assembles the record of what the user really has.
@@ -27,6 +28,13 @@ import { buildGroundingProfile, type GroundingProfile } from './grounding.ts';
 export async function buildGroundingProfileForUser(
   userId: string
 ): Promise<GroundingProfile> {
+  // Cached for a few seconds: one request often needs the same record twice
+  // (the match report and the writing), and every read is a subrequest on the
+  // deployed runtime.
+  return cached(`grounding:${userId}`, () => loadGroundingProfileForUser(userId));
+}
+
+async function loadGroundingProfileForUser(userId: string): Promise<GroundingProfile> {
   const [profile, skills, experiences, educations, projects, volunteering, certifications] =
     await Promise.all([
       getProfileDto(userId).catch(() => null),
