@@ -38,6 +38,7 @@ import { useFeedback } from '../../context/FeedbackContext';
 import { FEEDBACK_FORM_URL } from '../../../shared/feedback';
 import { Logo } from '../brand/Logo';
 import { AiMascot } from '../copilot/AiMascot';
+import { ScreenMascot } from '../ui/Mascot';
 import { backdropVariants, drawerLeftVariants, drawerVariants } from '../../lib/motion';
 import { useRouteParam } from '../../lib/useRouteParams';
 import { AionviaAvatar } from '../ui/AionviaAvatars';
@@ -409,6 +410,13 @@ export const AppShell: React.FC<AppShellProps> = ({ currentView, onNavigate, chi
                 {currentViewLabel}
               </span>
             </div>
+
+            {/* One character per screen, in the same place on every screen:
+                the end of the page-name trail in the top bar. It is the only
+                mascot the signed-in application draws — the views themselves
+                never draw one, so no screen can end up with two, and it sits
+                in the chrome above the content rather than over it. */}
+            <ScreenMascot view={currentView} className="ms-0.5" />
           </div>
 
           {/* Top Actions: Search / Command, Language, Theme, Notifications, Profile */}
