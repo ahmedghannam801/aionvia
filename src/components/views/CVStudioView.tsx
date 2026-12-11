@@ -1022,7 +1022,13 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
                     <div className="text-3xl font-extrabold font-mono tabular-nums text-[var(--color-primary-text)]">
                       {latestAnalysis.overallScore} / 100
                     </div>
-                    <div className="text-xs text-[var(--text-muted)]">{t('Benchmark Passing Score: 75')}</div>
+                    {/* Two scores share this screen: this one is the AI's
+                        alignment figure for the role, and the measured block
+                        further down is counted from the document itself. Each
+                        one says which it is, because an unlabelled pair reads
+                        as a contradiction (audit ISS-36). */}
+                    <div className="text-xs font-semibold text-[var(--text-secondary)]">{t('Role alignment score')}</div>
+                    <div className="text-[11px] text-[var(--text-muted)]">{t('Benchmark Passing Score: 75')}</div>
                   </div>
                 </div>
 

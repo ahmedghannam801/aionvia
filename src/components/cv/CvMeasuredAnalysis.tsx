@@ -418,7 +418,7 @@ export const CvMeasuredAnalysis: React.FC<{
               <div className="text-3xl font-extrabold font-mono tabular-nums text-[var(--color-primary-text)]">
                 {report.overallScore}
               </div>
-              <div className="text-[11px] text-[var(--text-muted)]">/ 100</div>
+              <div className="text-[11px] text-[var(--text-muted)]">{t('Measured score, out of 100')}</div>
             </div>
           )}
           <button

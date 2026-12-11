@@ -140,6 +140,7 @@ export const cvAr: Record<string, string> = {
   'Analyzing…': 'جارٍ التحليل…',
   'Audit for': 'تدقيق لـ',
   'Alignment for': 'توافق مع',
+  'Role alignment score': 'درجة التوافق مع الدور',
   'Current target:': 'الهدف الحالي:',
   'Matched Keywords': 'الكلمات المطابقة',
   'Missing Role Keywords': 'الكلمات الناقصة للدور',
@@ -374,6 +375,7 @@ export const cvAr: Record<string, string> = {
   'Add another target role…': 'أضف وظيفة مستهدفة أخرى…',
   // The measured analysis: the score counted from the CV itself.
   'Measured analysis': 'تحليل مقاس',
+  'Measured score, out of 100': 'الدرجة المقيسة من 100',
   'Every number below is counted from your CV. Nothing here is a guess.':
     'كل رقم أدناه محسوب من سيرتك الذاتية، ولا شيء هنا هو تخمين.',
   'Measure again': 'إعادة القياس',
