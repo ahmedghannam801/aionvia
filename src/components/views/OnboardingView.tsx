@@ -5,6 +5,7 @@ import { CareerState, CareerGoal } from '../../types/career';
 import { Reveal } from '../motion/Motion';
 import { TargetRolePicker } from '../career/TargetRolePicker';
 import { BuiltCvPanel } from '../cv/BuiltCvPanel';
+import { MascotNote } from '../ui/Mascot';
 import { fetchPersonalizedRoadmap, fetchVolunteerOpportunities, type VolunteerOpportunity } from '../../lib/personalizationApi';
 import {
   computeSkillGaps,
@@ -280,6 +281,16 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
         {/* STEP 1: WELCOME */}
         {step === 0 && (
           <Reveal onMount delay={0.04} className="space-y-6">
+            {/* The character greets a candidate who has just arrived, before
+                the first instruction. It sits above the heading rather than
+                beside it: at this width a column beside the text squeezed the
+                paragraph into a narrow ribbon. */}
+            <MascotNote
+              pose="cheer"
+              line={t("Welcome in. Let's start with the first step.")}
+              size={104}
+              eager
+            />
             <div className="space-y-3">
               <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {t('Let\'s build your career path')}
