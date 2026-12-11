@@ -33,6 +33,7 @@
 import { handleAsNodeRequest } from 'cloudflare:node';
 import { app } from '../app.ts';
 import { indexNowKey, indexNowKeyPath } from '../server/seo/indexnow.ts';
+import { legacyPathRedirect } from '../src/lib/routing.ts';
 import { VERIFICATION_PATH } from '../server/seo/verification.ts';
 import { CloudflareQueueProducer, setJobQueueProducer } from '../server/jobs/queue.ts';
 import { withRuntimeEnv } from '../server/runtimeEnv.ts';
@@ -182,6 +183,21 @@ export default {
       return withRuntimeEnv(env, () => handleAsNodeRequest(NODE_PORT, request));
     }
 
+    // A path-style address for an application view. The application routes by
+    // hash, so these paths name nothing on their own; they are sent to the
+    // view they were meant for instead of being answered with the landing page
+    // and a 200 (audit ISS-06).
+    const viewAddress = legacyPathRedirect(url.pathname);
+    if (viewAddress && isNavigationRequest(request, url.pathname)) {
+      return new Response(null, {
+        status: 308,
+        headers: {
+          location: viewAddress,
+          'cache-control': 'public, max-age=3600',
+        },
+      });
+    }
+
     const response = await env.ASSETS.fetch(request);
 
     if (
@@ -199,13 +215,16 @@ export default {
       return response;
     }
 
-    // Serve the SPA shell for unknown client-side routes, preserving the
-    // original response status semantics (200 for the shell itself).
-    const shellUrl = new URL('/index.html', url);
-    const shellRequest = new Request(shellUrl.toString(), {
+    // An unknown path is not a page. Answering it with the landing shell and a
+    // 200 made every mistyped address look real to a crawler and made the
+    // catalogues' own 404 the only honest one in the product (audit ISS-06).
+    // The application renders the not-found document, so the headers, the
+    // policy and the design stay in one place.
+    const notFoundUrl = new URL('/404', url);
+    const notFoundRequest = new Request(notFoundUrl.toString(), {
       method: request.method,
       headers: request.headers,
     });
-    return env.ASSETS.fetch(shellRequest);
+    return withRuntimeEnv(env, () => handleAsNodeRequest(NODE_PORT, notFoundRequest));
   },
 };

@@ -140,6 +140,33 @@ export const ROUTE_ALIASES: Readonly<
   'profile-certifications': { route: 'profile', params: { section: 'certifications' } },
 };
 
+/**
+ * The view a path-style address names, as a hash route, or `null`.
+ *
+ * The application routes by hash, so `/cv-studio` is not an address it answers
+ * on its own. A link in that shape used to be answered with the landing page
+ * and a 200, which tells a crawler the URL exists and tells a person the site
+ * is broken (audit ISS-06). The addresses the product has used in the wild —
+ * one per view, plus `/app` for the application itself — are mapped to the
+ * hash route that shows the same thing.
+ *
+ * Anything else is not mapped, and the caller answers it with the 404.
+ */
+export function legacyPathRedirect(pathname: string): string | null {
+  const trimmed = pathname.replace(/\/+$/, '');
+  const normalized = trimmed === '' ? '/' : trimmed;
+  if (normalized === '/') return null;
+  // `/app` was the application's own address in the marketing pages.
+  if (normalized === '/app') return '/#/dashboard';
+  const segment = normalized.slice(1);
+  if (!segment || segment.includes('/')) return null;
+  const namesAView =
+    (APP_ROUTES as readonly string[]).includes(segment) ||
+    (SESSION_ROUTES as readonly string[]).includes(segment) ||
+    Object.prototype.hasOwnProperty.call(ROUTE_ALIASES, segment);
+  return namesAView ? `/#/${segment}` : null;
+}
+
 /** Where an aliased route now lives, or `null` when the route is not an alias. */
 export function resolveRouteAlias(
   route: string

@@ -8669,6 +8669,19 @@ const publicPageHandler = async (req: Request, res: Response) => {
   }
 };
 
+// The not-found document.
+//
+// The application routes by hash, so a path that reaches the application and
+// names no page has nothing to render. The Pages worker sends an unknown
+// navigation here instead of answering the landing shell with a 200: a soft
+// 404 tells a crawler that every mistyped address exists (audit ISS-06). This
+// is a real 404, marked `noindex` in the document itself.
+app.get('/404', (_req: Request, res: Response) => {
+  res.setHeader('Content-Security-Policy', PUBLIC_PAGE_CSP);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(404).type('html').send(renderNotFoundPage());
+});
+
 app.get('/about', publicPageHandler);
 // The answers page: the questions a person types before they know the
 // product's name. Server-rendered like the documents above, so a crawler or
