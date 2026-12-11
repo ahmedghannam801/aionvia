@@ -13,6 +13,7 @@
  * two surfaces look like one product.
  */
 
+import { MASCOT_POSES, mascotSrc, publicPagePose, type MascotPose } from '../../shared/mascot.ts';
 import { SITE_NAME, SITE_TAGLINE, absoluteUrl, ogImageUrl } from './config.ts';
 
 /**
@@ -98,6 +99,12 @@ export interface PublicPage {
   headerLinks?: PublicLink[];
   /** The document language. English is the default. */
   language?: 'en' | 'ar';
+  /**
+   * The pose the character stands in on this page. It defaults to the pose
+   * the page's path implies, so a new page inherits the right one without
+   * having to say anything.
+   */
+  mascot?: MascotPose;
 }
 
 /** The stylesheet shared by every public page. */
@@ -138,6 +145,15 @@ a:hover { color: var(--primary-hover); }
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 700; }
 .brand img { width: 34px; height: 34px; border-radius: 9px; }
+/* The character, beside the name in the bar — the same place it takes in the
+ * application, at a size that reads as a signature rather than an
+ * illustration. It is deliberately outside the brand link: the character is
+ * never something to click. */
+.brand-row { display: flex; align-items: center; gap: 12px; }
+.mascot-mark {
+  width: 32px; height: 32px; flex: none; padding: 2px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+}
 .brand span { font-size: 1.05rem; letter-spacing: -0.01em; }
 .site-nav { display: flex; gap: 22px; flex-wrap: wrap; font-size: 0.9rem; }
 .site-nav a { color: var(--text-2); text-decoration: none; font-weight: 500; }
@@ -451,16 +467,31 @@ export function renderPublicPage(page: PublicPage): string {
   const direction = language === 'ar' ? 'rtl' : 'ltr';
   const headerLinks = page.headerLinks ?? HEADER_LINKS;
 
+  // One character per public page, in the same place on every page: beside
+  // the name in the header. A page whose body already draws the character
+  // (the not-found page, a catalogue that matched nothing) keeps the one it
+  // has — a page never shows two.
+  const pose = page.mascot ?? publicPagePose(page.path);
+  const bodyCarriesMascot = page.body.includes('class="mascot"');
+  const mascotMark = bodyCarriesMascot
+    ? ''
+    : `          <img class="mascot-mark" src="${mascotSrc(pose, 128)}" width="32" height="32" alt="${escapeHtml(
+        MASCOT_POSES[pose].alt
+      )}" />`;
+
   return `<!doctype html>
 <html lang="${language}" dir="${direction}">
 ${renderHead(page)}
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/">
-          <img src="/brand/icon-512.png" width="34" height="34" alt="" />
-          <span>${escapeHtml(SITE_NAME)}</span>
-        </a>
+        <div class="brand-row">
+          <a class="brand" href="/">
+            <img src="/brand/icon-512.png" width="34" height="34" alt="" />
+            <span>${escapeHtml(SITE_NAME)}</span>
+          </a>
+${mascotMark}
+        </div>
         <nav class="site-nav" aria-label="${language === 'ar' ? 'التنقل الرئيسي' : 'Main'}">
 ${headerLinks.map((link) => `          <a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`).join('\n')}
         </nav>
