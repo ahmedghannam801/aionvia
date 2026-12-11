@@ -172,8 +172,16 @@ describe('where the mascot appears', () => {
     const notFound = pages.slice(pages.indexOf('export function renderNotFoundPage'));
     assert.match(notFound, /\/mascot\/facepalm-192\.png/);
     assert.match(notFound, /alt="Aionvia's cartoon character with a hand over his face"/);
-    assert.match(notFound, /class="mascot-line"[^>]*lang="ar"/);
+    assert.match(notFound, /<p class="mascot-line">This page isn't here\. Let's get you back\.<\/p>/);
     assert.match(read('server/seo/html.ts'), /\.mascot-row \{/);
+  });
+
+  it('answers a search that matched nothing, on the public catalogues', () => {
+    const catalogue = read('server/seo/cataloguePage.ts');
+    const empty = catalogue.slice(catalogue.indexOf('function renderEmptyState'));
+    assert.match(empty, /\/mascot\/thinking-192\.png/);
+    assert.match(empty, /alt="Aionvia's cartoon character with a hand on his chin, thinking"/);
+    assert.match(empty, /<p class="mascot-line">Nothing matched that\./);
   });
 
   it('is not drawn on the working screens', () => {

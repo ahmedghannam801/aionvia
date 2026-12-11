@@ -16,7 +16,4 @@ export const mascotAr: Record<string, string> = {
     'لسه مفيش CV محفوظ. أول واحد بتحفظه هو اللي بيفرق.',
   'No applications yet. Track the first one and it lives here.':
     'مفيش تقديمات لسه. سجّل أول واحدة وهتلاقيها هنا.',
-  'Nothing matched that. Try another word, or fewer of them.':
-    'مفيش حاجة بالكلمة دي. جرّب كلمة تانية أو أقل.',
-  "This page isn't here. Let's get you back.": 'الصفحة دي مش موجودة. تعال نرجع.',
 };

@@ -1708,7 +1708,7 @@ export function renderNotFoundPage(): string {
   const body = `      <section class="hero">
         <div class="mascot-row">
           <img class="mascot" src="/mascot/facepalm-192.png" width="132" height="132" alt="Aionvia's cartoon character with a hand over his face" />
-          <p class="mascot-line" lang="ar" dir="rtl">الصفحة دي مش موجودة. تعال نرجع.</p>
+          <p class="mascot-line">This page isn't here. Let's get you back.</p>
         </div>
         <h1>Page not found</h1>
         <p class="lede">The page you asked for is not here. It may have moved, or the link may be wrong.</p>

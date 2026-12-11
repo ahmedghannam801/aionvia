@@ -169,8 +169,11 @@ function renderEmptyState(config: CatalogueBrowserConfig, view: CatalogueView): 
     .join('\n');
 
   return `      <section class="results empty" id="results" aria-labelledby="results-heading" tabindex="-1">
+        <div class="mascot-row">
+          <img class="mascot" src="/mascot/thinking-192.png" width="124" height="124" alt="Aionvia's cartoon character with a hand on his chin, thinking" />
+          <p class="mascot-line">Nothing matched that. Try a shorter word, or the English name of the skill.</p>
+        </div>
         <h2 id="results-heading">No ${escapeHtml(config.nounPlural)} match${quoted}</h2>
-        <p>Nothing in the catalogue matches that yet. Try a shorter word, the English name of the skill, or take a filter off.</p>
 ${
   related
     ? `        <p class="meta">Try one of these instead:</p>
