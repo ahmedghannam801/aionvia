@@ -8451,7 +8451,12 @@ registerEmailRoutes(app);
 // serve exactly the same pages.
 const publicPageHandler = async (req: Request, res: Response) => {
   try {
-    const page = await resolvePublicPage(req.path);
+    // The query string is the catalogue's state: a search and the filters a
+    // visitor chose live in the URL, so a narrowed catalogue can be shared and
+    // the page can be rendered on the server without any scripting.
+    const queryStart = req.originalUrl.indexOf('?');
+    const search = queryStart === -1 ? '' : req.originalUrl.slice(queryStart + 1);
+    const page = await resolvePublicPage(req.path, search);
     if (!page) {
       // A path that looks like a public page but names nothing. The answer is
       // a real 404, not the application's home document: a soft 404 would tell

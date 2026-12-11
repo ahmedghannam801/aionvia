@@ -31,6 +31,15 @@ import {
 import { hasApprovedTerms, TERMS_DOCUMENT } from '../../shared/legal.ts';
 import { CAREER_ROLES } from '../../shared/careerRoles.ts';
 import type { TargetRole } from '../../shared/careerTypes.ts';
+import {
+  buildCatalogueView,
+  catalogueHref,
+  readSearchParams,
+  type CatalogueEntry,
+  type CatalogueView,
+  type FacetGroup,
+} from '../../shared/catalogueSearch.ts';
+import { renderCatalogueBrowser } from './cataloguePage.ts';
 import { getSupabaseServer } from '../db/supabase.ts';
 import { SITE_NAME, clampDescription, slugify } from './config.ts';
 import {
@@ -275,6 +284,385 @@ export async function loadOpportunities(
 }
 
 /* -------------------------------------------------------------------------- */
+/* Search entries: the three catalogues as the matcher sees them              */
+/* -------------------------------------------------------------------------- */
+
+/** The order the level facet is offered in: easiest first. */
+const LEVEL_ORDER = ['Beginner', 'Intermediate', 'Advanced'];
+
+/** The order the cost facet is offered in: cheapest first. */
+const COST_ORDER = ['free', 'free-with-limits', 'free-to-audit', 'paid'] as const;
+type CourseCost = (typeof COST_ORDER)[number];
+
+/** What each cost bucket is called on the page. */
+const COST_LABELS: Record<CourseCost, string> = {
+  free: 'Free',
+  'free-with-limits': 'Free with limits',
+  'free-to-audit': 'Free to audit',
+  paid: 'Paid',
+};
+
+/**
+ * Which cost bucket a course belongs to.
+ *
+ * The catalogue stores the exact arrangement the provider offers — free,
+ * free to audit, free with a paid certificate — and a visitor thinks in three
+ * or four words. The mapping is explicit so the chip on a card and the filter
+ * can never disagree.
+ */
+export function courseCost(availability: string): CourseCost {
+  switch (availability) {
+    case 'free':
+    case 'youtube_free':
+      return 'free';
+    case 'free_with_limitations':
+      return 'free-with-limits';
+    case 'audit':
+    case 'free_course_paid_certificate':
+      return 'free-to-audit';
+    default:
+      return 'paid';
+  }
+}
+
+/** The salary bands the role catalogue is offered in, in USD per year. */
+const SALARY_ORDER = ['under-60', '60-90', '90-120', '120-plus', 'not-stated'] as const;
+const SALARY_LABELS: Record<(typeof SALARY_ORDER)[number], string> = {
+  'under-60': 'Under $60k',
+  '60-90': '$60k – $90k',
+  '90-120': '$90k – $120k',
+  '120-plus': '$120k+',
+  'not-stated': 'Not stated',
+};
+
+/**
+ * The salary band of a role, from the range the catalogue holds.
+ *
+ * The band is read from the lower end of the range, which is the number that
+ * decides whether a role is in reach for someone starting out. A range the
+ * catalogue describes rather than numbers is reported as not stated instead
+ * of being forced into a band.
+ */
+export function salaryBand(range: string): (typeof SALARY_ORDER)[number] {
+  if (!range || /varies|negotiable|depends/i.test(range)) return 'not-stated';
+  const numbers = (range.match(/\d[\d,]*/g) ?? []).map((value) => Number(value.replace(/,/g, '')));
+  if (numbers.length === 0) return 'not-stated';
+  const lowest = Math.min(...numbers);
+  if (lowest >= 120000) return '120-plus';
+  if (lowest >= 90000) return '90-120';
+  if (lowest >= 60000) return '60-90';
+  return 'under-60';
+}
+
+/** The deadline buckets an opportunity is offered in. */
+const DEADLINE_ORDER = ['week', 'month', 'later', 'rolling'] as const;
+const DEADLINE_LABELS: Record<(typeof DEADLINE_ORDER)[number], string> = {
+  week: 'Closing in 7 days',
+  month: 'Closing in 30 days',
+  later: 'Deadline later',
+  rolling: 'Rolling (no deadline)',
+};
+
+/**
+ * Which deadline buckets an opportunity belongs to.
+ *
+ * The buckets nest on purpose: something closing in three days is both
+ * "closing in 7 days" and "closing in 30 days", so a visitor who chooses
+ * either sees it. An opportunity with no deadline is rolling, not closed.
+ */
+export function deadlineBuckets(deadline: string | null, now: number): string[] {
+  if (!deadline) return ['rolling'];
+  const time = Date.parse(deadline);
+  if (!Number.isFinite(time)) return ['rolling'];
+  const days = Math.ceil((time - now) / 86_400_000);
+  if (days < 0) return ['rolling'];
+  if (days <= 7) return ['week', 'month'];
+  if (days <= 30) return ['month'];
+  return ['later'];
+}
+
+/** The distinct values of a list of optional strings, in a stable order. */
+function distinctValues(values: Array<string | null | undefined>): string[] {
+  return Array.from(new Set(values.filter((value): value is string => Boolean(value)))).sort(
+    (a, b) => a.localeCompare(b)
+  );
+}
+
+/** A learning resource as a search entry. */
+function courseEntry(course: PublicCourse): CatalogueEntry {
+  const cost = courseCost(course.availability);
+  return {
+    id: course.id,
+    href: coursePath(course.id),
+    title: course.title,
+    subtitle: [course.provider, course.level, course.category].filter(Boolean).join(' · '),
+    meta: course.durationHours ? `${course.durationHours} hours` : undefined,
+    chip: COST_LABELS[cost],
+    fields: [
+      { value: course.title, weight: 3 },
+      { value: course.provider, weight: 2 },
+      { value: course.category, weight: 2 },
+      { value: course.skills.join(' '), weight: 2 },
+      { value: course.description ?? '', weight: 1 },
+      { value: course.level, weight: 1 },
+      { value: course.language, weight: 1 },
+      { value: course.format, weight: 1 },
+    ],
+    facets: {
+      domain: course.category ? [course.category] : [],
+      level: course.level ? [course.level] : [],
+      cost: [cost],
+      language: course.language ? [course.language] : [],
+      provider: course.provider ? [course.provider] : [],
+    },
+  };
+}
+
+/** An opportunity as a search entry. */
+function opportunityEntry(opportunity: PublicOpportunity, now: number): CatalogueEntry {
+  const place = opportunity.location || opportunity.country || 'Worldwide';
+  return {
+    id: opportunity.id,
+    href: opportunityPath(opportunity.id),
+    title: opportunity.title,
+    subtitle: [opportunity.organization, place].filter(Boolean).join(' · '),
+    meta: opportunity.commitment ?? undefined,
+    chip: opportunity.category || 'opportunity',
+    fields: [
+      { value: opportunity.title, weight: 3 },
+      { value: opportunity.organization, weight: 2 },
+      { value: opportunity.category, weight: 2 },
+      { value: opportunity.skillsGained.join(' '), weight: 2 },
+      { value: place, weight: 1 },
+      { value: opportunity.country ?? '', weight: 1 },
+      { value: opportunity.commitment ?? '', weight: 1 },
+      { value: opportunity.description ?? '', weight: 1 },
+    ],
+    facets: {
+      type: opportunity.category ? [opportunity.category] : [],
+      location: [place],
+      where: [opportunity.isRemote ? 'remote' : 'onsite'],
+      deadline: deadlineBuckets(opportunity.deadline, now),
+    },
+  };
+}
+
+/** A career role as a search entry. */
+function roleEntry(role: TargetRole): CatalogueEntry {
+  const domain = getCareerDomain(role.domainId);
+  return {
+    id: role.id,
+    href: rolePath(role),
+    title: role.title,
+    subtitle: [domain?.label, role.level].filter(Boolean).join(' · '),
+    meta: role.salaryRange,
+    chip: role.level,
+    fields: [
+      { value: role.title, weight: 3 },
+      { value: role.aliases.join(' '), weight: 2 },
+      { value: domain?.label ?? '', weight: 2 },
+      { value: role.requiredSkills.map((skill) => skill.name).join(' '), weight: 2 },
+      { value: role.overview, weight: 1 },
+      { value: role.tools.join(' '), weight: 1 },
+      { value: role.category, weight: 1 },
+      { value: role.salaryRange, weight: 1 },
+    ],
+    facets: {
+      domain: domain ? [domain.label] : [],
+      level: [role.level],
+      salary: [salaryBand(role.salaryRange)],
+    },
+  };
+}
+
+/** The facet groups of the learning catalogue. */
+function learningFacetGroups(courses: PublicCourse[]): FacetGroup[] {
+  return [
+    {
+      id: 'domain',
+      label: 'Domain',
+      options: distinctValues(courses.map((course) => course.category)).map((value) => ({
+        value,
+        label: value,
+      })),
+    },
+    {
+      id: 'level',
+      label: 'Level',
+      options: LEVEL_ORDER.filter((level) => courses.some((course) => course.level === level)).map(
+        (value) => ({ value, label: value })
+      ),
+    },
+    {
+      id: 'cost',
+      label: 'Cost',
+      hint: 'What the resource costs to start',
+      options: COST_ORDER.filter((cost) =>
+        courses.some((course) => courseCost(course.availability) === cost)
+      ).map((value) => ({ value, label: COST_LABELS[value] })),
+    },
+    {
+      id: 'language',
+      label: 'Language',
+      options: distinctValues(courses.map((course) => course.language)).map((value) => ({
+        value,
+        label: value,
+      })),
+    },
+    {
+      id: 'provider',
+      label: 'Provider',
+      options: distinctValues(courses.map((course) => course.provider)).map((value) => ({
+        value,
+        label: value,
+      })),
+    },
+  ];
+}
+
+/** The facet groups of the opportunities catalogue. */
+function opportunityFacetGroups(opportunities: PublicOpportunity[], now: number): FacetGroup[] {
+  const buckets = new Set(
+    opportunities.flatMap((opportunity) => deadlineBuckets(opportunity.deadline, now))
+  );
+  return [
+    {
+      id: 'type',
+      label: 'Type',
+      options: distinctValues(opportunities.map((opportunity) => opportunity.category)).map(
+        (value) => ({ value, label: value })
+      ),
+    },
+    {
+      id: 'location',
+      label: 'Location',
+      options: distinctValues(
+        opportunities.map(
+          (opportunity) => opportunity.location || opportunity.country || 'Worldwide'
+        )
+      ).map((value) => ({ value, label: value })),
+    },
+    {
+      id: 'where',
+      label: 'Remote or on site',
+      options: [
+        { value: 'remote', label: 'Remote' },
+        { value: 'onsite', label: 'On site' },
+      ].filter((option) =>
+        opportunities.some((opportunity) =>
+          option.value === 'remote' ? opportunity.isRemote : !opportunity.isRemote
+        )
+      ),
+    },
+    {
+      id: 'deadline',
+      label: 'Deadline',
+      options: DEADLINE_ORDER.filter((bucket) => buckets.has(bucket)).map((value) => ({
+        value,
+        label: DEADLINE_LABELS[value],
+      })),
+    },
+  ];
+}
+
+/** The facet groups of the career catalogue. */
+function careerFacetGroups(roles: TargetRole[]): FacetGroup[] {
+  const domains = distinctValues(roles.map((role) => getCareerDomain(role.domainId)?.label));
+  return [
+    {
+      id: 'domain',
+      label: 'Domain',
+      options: domains.map((value) => ({ value, label: value })),
+    },
+    {
+      id: 'level',
+      label: 'Seniority',
+      options: distinctValues(roles.map((role) => role.level)).map((value) => ({
+        value,
+        label: value,
+      })),
+    },
+    {
+      id: 'salary',
+      label: 'Salary band',
+      hint: 'USD per year, from the range the catalogue records',
+      options: SALARY_ORDER.filter((band) =>
+        roles.some((role) => salaryBand(role.salaryRange) === band)
+      ).map((value) => ({ value, label: SALARY_LABELS[value] })),
+    },
+  ];
+}
+
+/** The top facet values of a catalogue, as links, for the empty state. */
+function topBrowseLinks(
+  entries: CatalogueEntry[],
+  group: FacetGroup,
+  basePath: string,
+  limit = 8
+): { label: string; href: string }[] {
+  const counts = new Map<string, number>();
+  for (const entry of entries) {
+    for (const value of entry.facets[group.id] ?? []) {
+      counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([value]) => ({
+      label: group.options.find((option) => option.value === value)?.label ?? value,
+      href: catalogueHref(basePath, '', { [group.id]: [value] }, [group]),
+    }));
+}
+
+/** Related searches offered when a query finds nothing. */
+function relatedSearchLinks(
+  basePath: string,
+  searches: string[]
+): { label: string; href: string }[] {
+  return searches.map((search) => ({
+    label: search,
+    href: `${basePath}?q=${encodeURIComponent(search)}`,
+  }));
+}
+
+/**
+ * The metadata of a catalogue page, whole or narrowed.
+ *
+ * A narrowed page is not a new document for a search engine: it is the same
+ * catalogue in a different view, so it keeps the canonical URL of the
+ * catalogue and is kept out of the index while the links on it stay
+ * followable. The whole catalogue — which is what the sitemap lists, and what
+ * a crawler reaches from the header — is what gets indexed.
+ */
+function cataloguePageMeta(options: {
+  path: string;
+  title: string;
+  description: string;
+  view: CatalogueView;
+  nounPlural: string;
+  /** What the catalogue is called in a title, e.g. "career roles". */
+  catalogue: string;
+}): Pick<PublicPage, 'title' | 'description' | 'noindex' | 'robots' | 'canonicalPath'> {
+  if (!options.view.isFiltered) {
+    return { title: options.title, description: options.description };
+  }
+  const focus = options.view.query
+    ? `\u201c${options.view.query}\u201d`
+    : options.view.active.map((filter) => filter.label).join(', ');
+  const matched = options.view.matched;
+  return {
+    title: `${focus} \u2014 ${matched} of ${options.view.total} ${options.catalogue} | ${SITE_NAME}`,
+    description: `${matched} of ${options.view.total} ${options.nounPlural} in the ${SITE_NAME} catalogue match ${focus}. Search by keyword and narrow by ${options.view.facets
+      .map((facet) => facet.label.toLowerCase())
+      .join(', ')}.`,
+    noindex: true,
+    robots: 'noindex, follow',
+    canonicalPath: options.path,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
 /* Small HTML helpers                                                         */
 /* -------------------------------------------------------------------------- */
 
@@ -493,44 +881,67 @@ function buildTermsPage(): PublicPage {
 }
 
 /** The index of the career catalogue. */
-function buildCareersIndexPage(): PublicPage {
+function buildCareersIndexPage(params: URLSearchParams): PublicPage {
   const path = '/careers';
+  const entries = CAREER_ROLES.map((role) => roleEntry(role));
+  const groups = careerFacetGroups(CAREER_ROLES);
+  const view = buildCatalogueView({ basePath: path, entries, groups, params });
+  const browser = renderCatalogueBrowser(
+    {
+      basePath: path,
+      searchHeading: `Search ${CAREER_ROLES.length} career roles`,
+      inputLabel: 'Which role are you looking for?',
+      placeholder: 'data analyst, marketing, تصميم',
+      hint: 'Searches role titles, alternative titles, domains, skills and tools, in English or Arabic.',
+      noun: 'role',
+      nounPlural: 'roles',
+      groups,
+      relatedSearches: relatedSearchLinks(path, [
+        'data analyst',
+        'marketing',
+        'nurse',
+        'accountant',
+        'designer',
+      ]),
+      browseLinks: topBrowseLinks(entries, groups[0], path),
+      allHeading: `All ${CAREER_ROLES.length} career roles`,
+      resultsAlwaysVisible: false,
+    },
+    view
+  );
+
   const description = `Explore ${CAREER_ROLES.length} career roles across ${CAREER_DOMAINS.length} career domains. Each role lists the responsibilities, core skills, tools, interview topics, salary range and projects that make it real.`;
 
-  const byDomain = new Map<string, TargetRole[]>();
-  for (const role of CAREER_ROLES) {
-    const list = byDomain.get(role.domainId) ?? [];
-    list.push(role);
-    byDomain.set(role.domainId, list);
-  }
-
-  const sections = CAREER_DOMAINS.map((domain) => {
-    const roles = byDomain.get(domain.slug) ?? [];
-    if (roles.length === 0) return '';
-    const cards = roles
-      .map(
-        (role) => `            <div class="card"><span class="chip">${escapeHtml(
-          role.level
-        )}</span><h3><a href="${escapeHtml(rolePath(role))}">${escapeHtml(
-          role.title
-        )}</a></h3><p>${escapeHtml(clampDescription(role.overview, 120))}</p></div>`
-      )
-      .join('\n');
-    return `      <section>
+  const sections = view.isFiltered
+    ? ''
+    : CAREER_DOMAINS.map((domain) => {
+        const roles = CAREER_ROLES.filter((role) => role.domainId === domain.slug);
+        if (roles.length === 0) return '';
+        const cards = roles
+          .map(
+            (role) => `            <div class="card"><span class="chip">${escapeHtml(
+              role.level
+            )}</span><h3><a href="${escapeHtml(rolePath(role))}">${escapeHtml(
+              role.title
+            )}</a></h3><p>${escapeHtml(clampDescription(role.overview, 120))}</p></div>`
+          )
+          .join('\n');
+        return `      <section>
         <h2>${escapeHtml(domain.label)}</h2>
         <p class="meta">${escapeHtml(domain.summary)}</p>
         <div class="grid">
 ${cards}
         </div>
       </section>`;
-  })
-    .filter(Boolean)
-    .join('\n');
+      })
+        .filter(Boolean)
+        .join('\n');
 
   const body = `      <section class="hero">
         <h1>Career roles</h1>
         <p class="lede">${escapeHtml(description)}</p>
       </section>
+${browser.html}
 ${sections}
       <section>
         <h2>Build your own plan</h2>
@@ -538,12 +949,19 @@ ${sections}
         <div class="cta">${appLink('/#/dashboard', 'Open Aionvia')}</div>
       </section>`;
 
-  const items = CAREER_ROLES.map((role) => ({ name: role.title, path: rolePath(role) }));
+  const listed = view.isFiltered ? view.entries : entries;
+  const items = listed.map((entry) => ({ name: entry.title, path: entry.href }));
 
   return {
     path,
-    title: `Career Roles — ${CAREER_ROLES.length} Paths, Skills & Roadmaps | ${SITE_NAME}`,
-    description,
+    ...cataloguePageMeta({
+      path,
+      title: `Career Roles — ${CAREER_ROLES.length} Paths, Skills & Roadmaps | ${SITE_NAME}`,
+      description,
+      view,
+      nounPlural: 'roles',
+      catalogue: 'career roles',
+    }),
     body,
     jsonLd: [
       webPageSchema({ name: 'Career Roles', description, path, hasBreadcrumb: true }),
@@ -562,6 +980,7 @@ ${sections}
     ],
   };
 }
+
 
 /** The page of one career role. */
 function buildRolePage(role: TargetRole): PublicPage {
@@ -706,8 +1125,12 @@ function buildRolePage(role: TargetRole): PublicPage {
 }
 
 /** The index of the learning catalogue. */
-function buildLearningIndexPage(courses: PublicCourse[]): PublicPage {
+function buildLearningIndexPage(courses: PublicCourse[], params: URLSearchParams): PublicPage {
   const path = '/learning';
+  const entries = courses.map((course) => courseEntry(course));
+  const groups = learningFacetGroups(courses);
+  const view = buildCatalogueView({ basePath: path, entries, groups, params });
+
   const categories = new Map<string, PublicCourse[]>();
   for (const course of courses) {
     const list = categories.get(course.category) ?? [];
@@ -729,49 +1152,64 @@ function buildLearningIndexPage(courses: PublicCourse[]): PublicPage {
     )
     .join('\n');
 
-  const featured = courses
-    .filter((course) => course.description && course.description.length > 80)
-    .slice(0, 24)
-    .map(
-      (course) => `            <div class="card"><h3><a href="${escapeHtml(
-        coursePath(course.id)
-      )}">${escapeHtml(course.title)}</a></h3><p class="meta">${escapeHtml(course.provider)} · ${escapeHtml(
-        course.level
-      )} · ${escapeHtml(course.category)}</p></div>`
-    )
-    .join('\n');
+  const browser = renderCatalogueBrowser(
+    {
+      basePath: path,
+      searchHeading: `Search ${courses.length} learning resources`,
+      inputLabel: 'What do you want to learn?',
+      placeholder: 'python, تصميم, data analyst',
+      hint: 'Searches titles, providers, skills and descriptions, in English or Arabic. Arabic spelling variants are handled.',
+      noun: 'resource',
+      nounPlural: 'resources',
+      groups,
+      relatedSearches: relatedSearchLinks(path, [
+        'python',
+        'sql',
+        'data analysis',
+        'design',
+        'marketing',
+      ]),
+      browseLinks: topBrowseLinks(entries, groups[0], path),
+      allHeading: `All ${courses.length} learning resources`,
+      resultsAlwaysVisible: true,
+    },
+    view
+  );
 
   const body = `      <section class="hero">
         <h1>Learning resources</h1>
         <p class="lede">${escapeHtml(description)}</p>
       </section>
-
-      <section>
+${browser.html}
+${
+  view.isFiltered
+    ? ''
+    : `      <section>
         <h2>Browse by category</h2>
         <div class="grid">
 ${categoryLinks}
         </div>
       </section>
-
-      <section>
-        <h2>Recently catalogued</h2>
-        <div class="grid">
-${featured}
-        </div>
-      </section>
-
+`
+}
       <section>
         <h2>Learn against your own gap</h2>
         <p>The platform ranks these resources against the skills your target role expects and the gaps in your record, so the next course is the one that actually moves you forward.</p>
         <div class="cta">${appLink('/#/learning', 'Open the Learning Hub')}</div>
       </section>`;
 
-  const items = courses.map((course) => ({ name: course.title, path: coursePath(course.id) }));
+  const items = entries.map((entry) => ({ name: entry.title, path: entry.href }));
 
   return {
     path,
-    title: `Free Learning Resources & Courses — ${courses.length} Curated | ${SITE_NAME}`,
-    description,
+    ...cataloguePageMeta({
+      path,
+      title: `Free Learning Resources & Courses — ${courses.length} Curated | ${SITE_NAME}`,
+      description,
+      view,
+      nounPlural: 'resources',
+      catalogue: 'learning resources',
+    }),
     body,
     jsonLd: [
       webPageSchema({ name: 'Learning Resources', description, path, hasBreadcrumb: true }),
@@ -790,6 +1228,7 @@ ${featured}
     ],
   };
 }
+
 
 /** The page of one learning category. */
 function buildLearningCategoryPage(category: string, courses: PublicCourse[]): PublicPage {
@@ -942,50 +1381,94 @@ ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</st
 }
 
 /** The index of the volunteering catalogue. */
-function buildOpportunitiesIndexPage(opportunities: PublicOpportunity[]): PublicPage {
+function buildOpportunitiesIndexPage(
+  opportunities: PublicOpportunity[],
+  params: URLSearchParams,
+  now: number
+): PublicPage {
   const path = '/opportunities';
+  const entries = opportunities.map((opportunity) => opportunityEntry(opportunity, now));
+  const groups = opportunityFacetGroups(opportunities, now);
+  const view = buildCatalogueView({ basePath: path, entries, groups, params });
+
   const description = `${opportunities.length} volunteering opportunities, training programmes, fellowships and activities in Egypt and worldwide — filtered to the ones you can actually act on.`;
 
-  const cards = opportunities
-    .map(
-      (opportunity) => `            <div class="card"><span class="chip">${escapeHtml(
-        opportunity.category || 'opportunity'
-      )}</span><h3><a href="${escapeHtml(
-        opportunityPath(opportunity.id)
-      )}">${escapeHtml(opportunity.title)}</a></h3><p class="meta">${escapeHtml(
-        opportunity.organization
-      )} · ${escapeHtml(opportunity.location ?? (opportunity.isRemote ? 'Remote' : '—'))}${
-        opportunity.commitment ? ` · ${escapeHtml(opportunity.commitment)}` : ''
-      }</p></div>`
-    )
-    .join('\n');
+  const browser = renderCatalogueBrowser(
+    {
+      basePath: path,
+      searchHeading: `Search ${opportunities.length} opportunities`,
+      inputLabel: 'What kind of opportunity are you looking for?',
+      placeholder: 'remote, Cairo, education',
+      hint: 'Searches titles, organisations, causes and skills, in English or Arabic. Arabic spelling variants are handled.',
+      noun: 'opportunity',
+      nounPlural: 'opportunities',
+      groups,
+      relatedSearches: relatedSearchLinks(path, [
+        'remote',
+        'Egypt',
+        'education',
+        'environment',
+        'health',
+      ]),
+      browseLinks: topBrowseLinks(entries, groups[0], path),
+      allHeading: `All ${opportunities.length} opportunities`,
+      resultsAlwaysVisible: false,
+    },
+    view
+  );
+
+  const cards = view.isFiltered
+    ? ''
+    : opportunities
+        .map(
+          (opportunity) => `            <div class="card"><span class="chip">${escapeHtml(
+            opportunity.category || 'opportunity'
+          )}</span><h3><a href="${escapeHtml(
+            opportunityPath(opportunity.id)
+          )}">${escapeHtml(opportunity.title)}</a></h3><p class="meta">${escapeHtml(
+            opportunity.organization
+          )} · ${escapeHtml(opportunity.location ?? (opportunity.isRemote ? 'Remote' : '—'))}${
+            opportunity.commitment ? ` · ${escapeHtml(opportunity.commitment)}` : ''
+          }</p></div>`
+        )
+        .join('\n');
 
   const body = `      <section class="hero">
         <h1>Opportunities &amp; activities</h1>
         <p class="lede">${escapeHtml(description)}</p>
       </section>
-
-      <section>
+${browser.html}
+${
+  view.isFiltered
+    ? ''
+    : `      <section>
         <div class="grid">
 ${cards}
         </div>
       </section>
-
+`
+}
       <section>
         <h2>Matched to your gap</h2>
         <p>Inside ${escapeHtml(SITE_NAME)}, opportunities are ranked against your skill gaps, your target role and the skills your roadmap asks for — with the reason for each match shown.</p>
         <div class="cta">${appLink('/#/volunteer', 'See your matched opportunities')}</div>
       </section>`;
 
-  const items = opportunities.map((opportunity) => ({
-    name: opportunity.title,
-    path: opportunityPath(opportunity.id),
+  const items = (view.isFiltered ? view.entries : entries).map((entry) => ({
+    name: entry.title,
+    path: entry.href,
   }));
 
   return {
     path,
-    title: `Volunteer & Training Opportunities — ${opportunities.length} | ${SITE_NAME}`,
-    description,
+    ...cataloguePageMeta({
+      path,
+      title: `Volunteer & Training Opportunities — ${opportunities.length} | ${SITE_NAME}`,
+      description,
+      view,
+      nounPlural: 'opportunities',
+      catalogue: 'opportunities',
+    }),
     body,
     jsonLd: [
       webPageSchema({ name: 'Volunteer & Training Opportunities', description, path, hasBreadcrumb: true }),
@@ -1004,6 +1487,7 @@ ${cards}
     ],
   };
 }
+
 
 /** The page of one volunteering opportunity. */
 function buildOpportunityPage(opportunity: PublicOpportunity): PublicPage {
@@ -1114,8 +1598,12 @@ export interface PublicPageResult {
  * through to the application. A resolved page always has a unique title and a
  * unique description, because each one is built from the entry it describes.
  */
-export async function resolvePublicPage(pathname: string): Promise<PublicPageResult | null> {
+export async function resolvePublicPage(
+  pathname: string,
+  search?: string | URLSearchParams
+): Promise<PublicPageResult | null> {
   const path = pathname.replace(/\/+$/, '') || '/';
+  const params = readSearchParams(search);
 
   let page: PublicPage | null = null;
 
@@ -1152,13 +1640,13 @@ export async function resolvePublicPage(pathname: string): Promise<PublicPageRes
   } else if (path === '/faq/ar') {
     page = buildFaqPage('ar');
   } else if (path === '/careers') {
-    page = buildCareersIndexPage();
+    page = buildCareersIndexPage(params);
   } else if (path.startsWith('/careers/')) {
     const slug = decodeURIComponent(path.slice('/careers/'.length));
     const role = CAREER_ROLES.find((candidate) => candidate.id === slug);
     if (role) page = buildRolePage(role);
   } else if (path === '/learning') {
-    page = buildLearningIndexPage(await loadCourses());
+    page = buildLearningIndexPage(await loadCourses(), params);
   } else if (path.startsWith('/learning/course/')) {
     const id = decodeURIComponent(path.slice('/learning/course/'.length));
     const courses = await loadCourses();
@@ -1172,7 +1660,7 @@ export async function resolvePublicPage(pathname: string): Promise<PublicPageRes
       page = buildLearningCategoryPage(inCategory[0].category, inCategory);
     }
   } else if (path === '/opportunities') {
-    page = buildOpportunitiesIndexPage(await loadOpportunities());
+    page = buildOpportunitiesIndexPage(await loadOpportunities(), params, Date.now());
   } else if (path.startsWith('/opportunities/')) {
     const id = decodeURIComponent(path.slice('/opportunities/'.length));
     // A record's own page is looked up in the WHOLE catalogue, so a URL that

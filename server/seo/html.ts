@@ -78,6 +78,20 @@ export interface PublicPage {
   breadcrumb?: Array<{ name: string; path: string }>;
   /** Whether the page must be kept out of the index. */
   noindex?: boolean;
+  /**
+   * The exact robots instruction, when a page needs one the `noindex` flag
+   * cannot express — a narrowed catalogue is kept out of the index but its
+   * links are still worth following.
+   */
+  robots?: string;
+  /**
+   * The URL this page is a view of, when it is not its own document.
+   *
+   * A narrowed catalogue (`/learning?q=python`) is the same catalogue in a
+   * different view, so it points its canonical link at the catalogue itself
+   * rather than at a URL a search engine would index as a second page.
+   */
+  canonicalPath?: string;
   /** Extra links shown in the footer of this page. */
   footerLinks?: PublicLink[];
   /** Extra links shown in the header of this page (localised pages pass these). */
@@ -228,6 +242,88 @@ ul.clean li:last-child { border-bottom: 0; }
      than side by side, where the label wraps into three short lines. */
   .detail-list li { flex-direction: column; gap: 2px; }
 }
+/* The catalogue browser.
+   The search field and the filters are the difference between a catalogue
+   somebody can use and a list they scroll. On a phone the results come before
+   the filter panel, because a visitor who typed a query wants the answer
+   first; on a wide screen the filters sit beside the results, where they can
+   be narrowed without leaving the page. Nothing here needs JavaScript: the
+   form is a GET form and every facet is a link. */
+.browse {
+  display: grid; gap: 20px; margin-top: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "search" "results" "facets";
+}
+.browse-search { grid-area: search; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+.search-heading { font-size: 1.1rem; margin: 0 0 12px; }
+.search-label { display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-2); margin-bottom: 8px; }
+.search-field { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.search-field input[type="search"] {
+  flex: 1 1 240px; min-height: 46px; padding: 10px 14px; font: inherit;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+.search-field input[type="search"]:focus-visible,
+.facet:focus-visible, .pill:focus-visible, .clear-link:focus-visible,
+.button:focus-visible, .results:focus-visible {
+  outline: 3px solid var(--primary); outline-offset: 2px;
+}
+.search-field .button { min-height: 46px; border: 0; cursor: pointer; }
+.hint { color: var(--text-2); font-size: 0.85rem; margin: 10px 0 0; }
+.active-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.active-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  border-radius: 999px; padding: 4px 12px; font-size: 0.85rem;
+  color: var(--text); text-decoration: none;
+}
+.pill:hover { background: var(--surface); color: var(--text); }
+.clear-link { font-size: 0.85rem; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.skip { margin: 0; font-size: 0.82rem; }
+.facets { grid-area: facets; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.facets-heading { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin: 0; }
+.facet-group + .facet-group { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.facet-group h3 { font-size: 0.9rem; margin: 12px 0 0; }
+.facet-hint { font-size: 0.78rem; color: var(--text-2); margin: 4px 0 0; }
+.facet-group ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 240px; overflow-y: auto; }
+.facet {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  min-height: 34px; padding: 6px 8px; border-radius: 8px; text-decoration: none;
+  color: var(--text); font-size: 0.9rem;
+}
+.facet:hover { background: var(--surface-2); color: var(--text); }
+.facet.is-selected { background: var(--surface-2); font-weight: 700; }
+.facet-count { color: var(--text-2); font-variant-numeric: tabular-nums; font-size: 0.82rem; }
+.facet-remove { color: var(--accent); font-weight: 700; }
+.results { grid-area: results; min-width: 0; }
+.results-heading, .results h2 { margin-top: 0; }
+.result-count { color: var(--text-2); font-size: 0.9rem; margin: 0 0 4px; }
+.result-note { color: var(--text-2); font-size: 0.86rem; margin: 6px 0 0; }
+.results .grid { margin-top: 16px; }
+.result-card .chip { margin-bottom: 8px; }
+.empty { background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 14px; padding: 22px; }
+.empty h2 { margin-top: 0; }
+.browse-links { margin: 8px 0 0; padding-left: 18px; }
+.browse-links li { padding: 3px 0; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+@media (min-width: 900px) {
+  .browse {
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-areas: "search search" "facets results";
+    align-items: start;
+  }
+  .facets { position: sticky; top: 84px; }
+}
+@media (max-width: 640px) {
+  .browse-search { padding: 16px; }
+  .facet-group ul { max-height: none; }
+}
+
 `;
 
 /** The links shown in the header of every public page. */
@@ -269,9 +365,11 @@ const FOOTER_LINKS: PublicLink[] = [
  * up sharing a description by accident.
  */
 function renderHead(page: PublicPage): string {
-  const canonical = absoluteUrl(page.path);
+  const canonical = absoluteUrl(page.canonicalPath ?? page.path);
   const ogImage = ogImageUrl();
-  const robots = page.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+  const robots =
+    page.robots ??
+    (page.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
   const jsonLd = (page.jsonLd ?? [])
     .map(
       (block) =>
