@@ -17,7 +17,7 @@ describe('analytics tag bootstrap', () => {
     expect(typeof window.gtag).toBe('function');
     expect(Array.isArray(window.dataLayer)).toBe(true);
     expect(window.dataLayer!.length).toBeGreaterThan(0);
-    expect(window.dataLayer![0][0]).toBe('js');
+    expect((window.dataLayer as unknown[][])[0][0]).toBe('js');
   });
 
   it('keeps an existing queue instead of replacing it', async () => {
