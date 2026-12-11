@@ -122,10 +122,26 @@ export const AIProcessingModal: React.FC<AIProcessingModalProps> = ({
             </p>
           </div>
         ) : status === 'success' ? (
-          <div className="mt-6 rounded-xl border border-[var(--color-success-strong)]/20 bg-[var(--color-success-strong)]/5 p-3 text-xs text-[var(--text-secondary)]" role="status" aria-live="polite">
-            <div className="flex items-center gap-2 font-semibold text-[var(--color-success-strong)]">
-              <CheckCircle2 className="h-4 w-4" />
-              <span>{t(message ?? 'Done.')}</span>
+          <div className="mt-6 space-y-4">
+            <div className="rounded-xl border border-[var(--color-success-strong)]/20 bg-[var(--color-success-strong)]/5 p-3 text-xs text-[var(--text-secondary)]" role="status" aria-live="polite">
+              <div className="flex items-center gap-2 font-semibold text-[var(--color-success-strong)]">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>{t(message ?? 'Done.')}</span>
+              </div>
+            </div>
+            {/* The work has finished, so the dialog stops being a wall. It used
+                to leave only the small X to dismiss it, and the workspace
+                underneath stayed blocked, which reads as a hang: the candidate
+                could not reach the result the message was announcing (audit
+                ISS-34). One explicit action now closes it. */}
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-lg bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--color-on-primary)] hover:bg-[var(--accent-secondary)]"
+              >
+                {t('Done')}
+              </button>
             </div>
           </div>
         ) : status === 'cancelled' ? (
