@@ -74,7 +74,7 @@ import {
 } from './server/credits/middleware.ts';
 import { boundedList } from './server/ai/boundedList.ts';
 import { generateCoverLetter } from './server/cv/coverLetter.ts';
-import { universalAi, isAnyAiConfigured, getDefaultProvider } from './server/ai/provider.ts';
+import { universalAi, isAnyAiConfigured } from './server/ai/provider.ts';
 
 // Express request augmentation.
 //
@@ -858,14 +858,6 @@ export function getAiClient(): GoogleGenAI {
  */
 const ai = universalAi;
 
-function getActiveAiModel(): string {
-  const provider = getDefaultProvider();
-  if (provider === 'openrouter') {
-    return process.env.OPENROUTER_MODEL?.trim() || 'openrouter/free';
-  }
-  return getGeminiModel();
-}
-
 // The model is configurable so an operator can move to a newer or more
 // available Flash model without editing code. Evaluated dynamically so
 // Cloudflare Pages environment variables injected per-request are respected.
@@ -983,21 +975,24 @@ function validateSummaryPayload(value: unknown): string[] {
 
 // Health Check
 //
-// `modelConfigured` reports WHETHER a model is configured — never the key
-// itself. It lets a client (and the test suite) tell "there is no model on
-// this server" apart from "the model's quota is exhausted", which are very
-// different problems.
+// The liveness endpoint.
+//
+// It answers ONE question — "is this server up?" — and it answers it to
+// anyone, without a session. Everything else is somebody's business:
+//   * which AI providers are configured, and in what order the platform
+//     fails over between them, tells an attacker where to push and how much
+//     a request costs to serve;
+//   * which model is active tells them what to target;
+//   * the names of the environment variables tell them what to look for in a
+//     leaked .env.
+// A public endpoint that lists the platform's internals is a reconnaissance
+// aid, so the body is the status and a timestamp and nothing else.
+//
+// "Is the AI configured?" is still answerable: the AI routes answer an
+// explicit 503 when it is not, which is the server's own statement rather
+// than a public inventory of its configuration.
 app.get('/api/health', (_req: Request, res: Response) => {
-  res.json({
-    status: 'ok',
-    timestamp: new Date().toISOString(),
-    modelConfigured: isAnyAiConfigured(),
-    modelName: getActiveAiModel(),
-    providers: {
-      gemini: Boolean(process.env.GEMINI_API_KEY),
-      openrouter: Boolean(process.env.OPENROUTER_API_KEY),
-    },
-  });
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
 // Persistent State Load
