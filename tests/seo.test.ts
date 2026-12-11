@@ -446,8 +446,18 @@ describe('the document metadata of the application', () => {
     const html = readFileSync(join(REPO_ROOT, 'index.html'), 'utf8');
     const landing = routeMetaFor('landing');
 
-    const metaDescription = /<meta\s+name="description"\s+content="([^"]*)"/.exec(html)?.[1];
-    assert.equal(metaDescription, landing.description);
+    // Every description the static document offers, in the order a crawler
+    // or a social preview would find them. All of them have to be the
+    // application's sentence: a preview card that describes the product in
+    // words the product stopped using is the same defect as a stale snippet.
+    const descriptions: Array<[string, RegExp]> = [
+      ['the description meta tag', /<meta\s+name="description"\s+content="([^"]*)"/],
+      ['the Open Graph description', /<meta\s+property="og:description"\s+content="([^"]*)"/],
+      ['the Twitter description', /<meta\s+name="twitter:description"\s+content="([^"]*)"/],
+    ];
+    for (const [label, pattern] of descriptions) {
+      assert.equal(pattern.exec(html)?.[1], landing.description, label);
+    }
 
     const blocks = [
       ...html.matchAll(
