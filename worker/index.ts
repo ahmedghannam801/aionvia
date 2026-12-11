@@ -41,6 +41,28 @@ import { withRuntimeEnv } from '../server/runtimeEnv.ts';
 /** Routing key for the Node HTTP server registered below (not a TCP port). */
 const NODE_PORT = 3000;
 
+/**
+ * How many outbound requests one invocation has made.
+ *
+ * Workers cap subrequests per invocation, and every Supabase read and every
+ * provider call is one. When a route runs out, the provider answers "Too many
+ * subrequests by single Worker invocation", which says nothing about where
+ * they went. This counter is reported on the response so the cost of a route
+ * can be measured instead of guessed at.
+ */
+let subrequestCount = 0;
+
+function countSubrequests(): void {
+  const target = globalThis as unknown as { fetch: typeof fetch; __subrequestCounter?: boolean };
+  if (target.__subrequestCounter) return;
+  const original = target.fetch.bind(globalThis);
+  target.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+    subrequestCount += 1;
+    return original(input, init);
+  }) as typeof fetch;
+  target.__subrequestCounter = true;
+}
+
 // Register the Express application once per isolate. `listen` does not open a
 // socket in Workers; it adds the server to the runtime's internal routing table
 // so `handleAsNodeRequest` can dispatch to it.
@@ -149,6 +171,8 @@ function isAssetShapedPath(pathname: string): boolean {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    subrequestCount = 0;
+    countSubrequests();
     if (env && typeof env === 'object') {
       for (const [key, value] of Object.entries(env)) {
         if (typeof value === 'string' && process.env[key] !== value) {
@@ -180,7 +204,10 @@ export default {
     }
 
     if (isApiPath(url.pathname) || isSeoPath(url.pathname)) {
-      return withRuntimeEnv(env, () => handleAsNodeRequest(NODE_PORT, request));
+      const answer = await withRuntimeEnv(env, () => handleAsNodeRequest(NODE_PORT, request));
+      const measured = new Response(answer.body, answer);
+      measured.headers.set('x-subrequests', String(subrequestCount));
+      return measured;
     }
 
     // A path-style address for an application view. The application routes by
