@@ -1,14 +1,32 @@
 import React from 'react';
 
+import {
+  AUTH_POSES,
+  MASCOT_POSES,
+  MASCOT_WIDTHS,
+  SCREEN_POSES,
+  STEP_POSES,
+  mascotSrc,
+  mascotSrcSet,
+  publicPagePose,
+  type MascotPose,
+} from '../../../shared/mascot.ts';
+
 /**
  * The Aionvia mascot.
  *
- * The character is Ahmed's own cartoon, drawn as a set of poses. It appears in
- * the moments where a person has nothing to look at yet — the first-run
- * welcome, an area that is genuinely empty, a search that matched nothing and
- * the not-found page — and nowhere else. It never sits behind text, never
- * stands next to a form and never appears twice on one screen, because a
- * character used everywhere stops being a character and becomes wallpaper.
+ * The character is Ahmed's own cartoon, drawn as a set of poses. It appears
+ * once on every screen: on the first-run welcome and the genuinely empty
+ * areas at its most conversational, and on every working screen as a small
+ * accent in the top bar, beside the name of the page. It never sits behind
+ * text, never stands next to a form, never comes between a button and what
+ * pressing it produces, and never appears twice on one screen, because a
+ * character used everywhere without a rule stops being a character and
+ * becomes wallpaper.
+ *
+ * The pose data lives in `shared/mascot.ts`, because the server-rendered
+ * public pages describe the same poses and must not drift from the
+ * application. This file is the browser's half: the components that draw it.
  *
  * The artwork is served from `public/mascot`, not imported, so a page that
  * does not draw the mascot does not fetch it: the files are static assets the
@@ -21,111 +39,8 @@ import React from 'react';
  * which one is on the page rather than being read a decorative silence.
  */
 
-export type MascotPose =
-  | 'cheer'
-  | 'laugh'
-  | 'thinking'
-  | 'reading'
-  | 'running'
-  | 'celebrate'
-  | 'thumbs-up'
-  | 'laptop'
-  | 'arms-crossed'
-  | 'sad'
-  | 'yawn'
-  | 'clap'
-  | 'sitting'
-  | 'drink'
-  | 'facepalm'
-  | 'jump';
-
-interface PoseArt {
-  /** The file name stem in `public/mascot`, without the width or extension. */
-  file: string;
-  /** What the pose shows, for a screen reader. */
-  alt: string;
-}
-
-/** Every pose, with the alt text that describes it. */
-export const MASCOT_POSES: Record<MascotPose, PoseArt> = {
-  cheer: {
-    file: 'cheer',
-    alt: "Aionvia's cartoon character with one arm raised in a cheer",
-  },
-  laugh: {
-    file: 'laugh',
-    alt: "Aionvia's cartoon character laughing with his arms folded",
-  },
-  thinking: {
-    file: 'thinking',
-    alt: "Aionvia's cartoon character with a hand on his chin, thinking",
-  },
-  reading: {
-    file: 'reading',
-    alt: "Aionvia's cartoon character holding an open document",
-  },
-  running: {
-    file: 'running',
-    alt: "Aionvia's cartoon character running",
-  },
-  celebrate: {
-    file: 'celebrate',
-    alt: "Aionvia's cartoon character celebrating with both arms up",
-  },
-  'thumbs-up': {
-    file: 'thumbs-up',
-    alt: "Aionvia's cartoon character giving a thumbs up",
-  },
-  laptop: {
-    file: 'laptop',
-    alt: "Aionvia's cartoon character sitting with a laptop",
-  },
-  'arms-crossed': {
-    file: 'arms-crossed',
-    alt: "Aionvia's cartoon character standing with his arms crossed",
-  },
-  sad: {
-    file: 'sad',
-    alt: "Aionvia's cartoon character looking downcast",
-  },
-  yawn: {
-    file: 'yawn',
-    alt: "Aionvia's cartoon character yawning behind his hand",
-  },
-  clap: {
-    file: 'clap',
-    alt: "Aionvia's cartoon character clapping",
-  },
-  sitting: {
-    file: 'sitting',
-    alt: "Aionvia's cartoon character sitting on the floor",
-  },
-  drink: {
-    file: 'drink',
-    alt: "Aionvia's cartoon character drinking from a cup",
-  },
-  facepalm: {
-    file: 'facepalm',
-    alt: "Aionvia's cartoon character with a hand over his face",
-  },
-  jump: {
-    file: 'jump',
-    alt: "Aionvia's cartoon character jumping with one fist up",
-  },
-};
-
-/** The widths the artwork is published at. */
-export const MASCOT_WIDTHS = [128, 192] as const;
-
-/** The address of one pose at one width. */
-export function mascotSrc(pose: MascotPose, width: number): string {
-  return `/mascot/${MASCOT_POSES[pose].file}-${width}.png`;
-}
-
-/** The `srcset` that lets the browser choose a width for the display. */
-export function mascotSrcSet(pose: MascotPose): string {
-  return MASCOT_WIDTHS.map((width) => `${mascotSrc(pose, width)} ${width}w`).join(', ');
-}
+export { MASCOT_POSES, MASCOT_WIDTHS, SCREEN_POSES, STEP_POSES, AUTH_POSES, mascotSrc, mascotSrcSet };
+export type { MascotPose };
 
 interface MascotProps {
   pose: MascotPose;
@@ -195,5 +110,48 @@ export const MascotNote: React.FC<MascotNoteProps> = ({
     </p>
   </div>
 );
+
+interface ScreenMascotProps {
+  /** The view the shell is showing. The pose comes from `SCREEN_POSES`. */
+  view: string;
+  /** The width of the drawing, in CSS pixels. */
+  size?: number;
+  className?: string;
+}
+
+/**
+ * The one appearance on a working screen.
+ *
+ * It lives in the top bar, beside the name of the page, at 26px: present on
+ * every screen and never in the way of one. The container is a small accent
+ * square rather than the character alone, so the drawing reads as a deliberate
+ * mark in the bar instead of a stray image, and it holds no control, no field
+ * and no link — the character is never something to click and never something
+ * that sits between a control and its result.
+ *
+ * A view the map does not know still gets the character, in its neutral
+ * greeting pose: the test covers every view in the router, so this fallback is
+ * for a view added in the same commit that forgot the map, and a generic pose
+ * is better than a screen without one.
+ */
+export const ScreenMascot: React.FC<ScreenMascotProps> = ({
+  view,
+  size = 26,
+  className = '',
+}) => {
+  const pose = SCREEN_POSES[view] ?? 'cheer';
+  return (
+    <span
+      data-mascot="screen"
+      data-mascot-view={view}
+      data-mascot-pose={pose}
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-surface)] p-0.5 ${className}`}
+    >
+      <Mascot pose={pose} size={size} />
+    </span>
+  );
+};
+
+export { publicPagePose };
 
 export default Mascot;
