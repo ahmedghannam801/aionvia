@@ -5,6 +5,7 @@ import { useCareer } from '../../context/CareerContext';
 import { Logo } from '../brand/Logo';
 import { backdropVariants, dialogVariants } from '../../lib/motion';
 import { useFocusTrap, useScrollLock } from '../../lib/overlay';
+import { Mascot } from '../ui/Mascot';
 
 /**
  * Shown only when Supabase reports a `PASSWORD_RECOVERY` session, which is
@@ -90,6 +91,16 @@ export const PasswordRecoveryModal: React.FC = () => {
             animate="visible"
             exit="exit"
           >
+        {/* One character on the recovery screen, thinking, in the corner: the
+            person is choosing a new password and nothing else on the panel
+            should compete with the two fields. */}
+        <span
+          data-mascot="recovery"
+          data-mascot-pose="thinking"
+          className="absolute top-4 end-4 inline-flex items-center justify-center rounded-lg bg-[var(--color-accent-surface)] p-0.5 sm:top-5 sm:end-5"
+        >
+          <Mascot pose="thinking" size={26} />
+        </span>
         <Logo variant="full" className="w-20 sm:w-24 h-auto" />
         <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-4">
           <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-[var(--color-on-primary)] flex items-center justify-center">

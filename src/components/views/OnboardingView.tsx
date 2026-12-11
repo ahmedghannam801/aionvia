@@ -5,7 +5,7 @@ import { CareerState, CareerGoal } from '../../types/career';
 import { Reveal } from '../motion/Motion';
 import { TargetRolePicker } from '../career/TargetRolePicker';
 import { BuiltCvPanel } from '../cv/BuiltCvPanel';
-import { MascotNote } from '../ui/Mascot';
+import { Mascot, MascotNote, STEP_POSES } from '../ui/Mascot';
 import { fetchPersonalizedRoadmap, fetchVolunteerOpportunities, type VolunteerOpportunity } from '../../lib/personalizationApi';
 import {
   computeSkillGaps,
@@ -264,11 +264,26 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
       <div className="max-w-2xl w-full mx-auto space-y-8">
         {/* Step Progress Bar */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+          <div className="flex items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
             <span className="font-medium text-[var(--color-primary-text)]">
               STEP {step + 1} OF {stepCount}
             </span>
-            <span>{current.title}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="truncate">{current.title}</span>
+              {/* One character on every step but the first, in the same place
+                  each time: the end of the progress row. The welcome step
+                  carries its greeting beside its line instead, so a step never
+                  draws two. */}
+              {step > 0 && (
+                <span
+                  data-mascot="step"
+                  data-mascot-pose={STEP_POSES[step] ?? 'cheer'}
+                  className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-surface)] p-0.5"
+                >
+                  <Mascot pose={STEP_POSES[step] ?? 'cheer'} size={26} />
+                </span>
+              )}
+            </span>
           </div>
           <div className="h-1.5 w-full bg-[var(--color-progress-track)] rounded-full overflow-hidden">
             <div

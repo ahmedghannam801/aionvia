@@ -27,6 +27,7 @@ import React, { useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useCareer } from '../../context/CareerContext';
 import { useFocusTrap, useScrollLock } from '../../lib/overlay';
+import { Mascot } from '../ui/Mascot';
 
 export const ConsentGate: React.FC = () => {
   const { consentState, consentError, acceptConsent, refreshConsent, logout, t } = useCareer();
@@ -82,8 +83,19 @@ export const ConsentGate: React.FC = () => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="consent-gate-title"
-        className="w-full max-w-lg space-y-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-main)] p-6 shadow-2xl sm:p-8"
+        className="relative w-full max-w-lg space-y-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-main)] p-6 shadow-2xl sm:p-8"
       >
+        {/* The one character on this screen, reading the terms it is asking
+            someone to accept, in the corner rather than beside the checkbox:
+            the acceptance is the person's decision, not the character's. */}
+        <span
+          data-mascot="consent"
+          data-mascot-pose="reading"
+          className="absolute top-4 end-4 inline-flex items-center justify-center rounded-lg bg-[var(--color-accent-surface)] p-0.5 sm:top-5 sm:end-5"
+        >
+          <Mascot pose="reading" size={26} />
+        </span>
+
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-primary-text)]" />
           <div>

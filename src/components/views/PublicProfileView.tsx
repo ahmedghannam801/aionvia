@@ -10,6 +10,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { Logo } from '../brand/Logo';
+import { Mascot } from '../ui/Mascot';
 import { SkeletonCard } from '../ui/Skeleton';
 import { AionviaAvatar } from '../ui/AionviaAvatars';
 import { apiUrl } from '../../lib/native';
@@ -135,6 +136,15 @@ export const PublicProfileView: React.FC<{ username: string; onBack: () => void 
             <Logo variant="icon" className="h-8 w-8" alt="" />
             <span className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
               {t('Aionvia')}
+            </span>
+            {/* One character on the shared profile, presenting the person
+                whose page this is — beside the name, as everywhere else. */}
+            <span
+              data-mascot="public"
+              data-mascot-pose="thumbs-up"
+              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-surface)] p-0.5"
+            >
+              <Mascot pose="thumbs-up" size={26} />
             </span>
           </div>
           <button

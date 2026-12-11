@@ -5,6 +5,7 @@ import { useCareer } from '../../context/CareerContext';
 import { TARGET_ROLES } from '../../data/rolesData';
 import { PUBLIC_PATHS, OPERATOR_LINKEDIN_URL, BUSINESS_EMAIL, businessLocation } from '../../../shared/contact.ts';
 import { Logo } from '../brand/Logo';
+import { Mascot } from '../ui/Mascot';
 import { CareerJourneyVisual } from '../brand/CareerJourneyVisual';
 import { HeroEcosystem } from '../landing/HeroEcosystem';
 import { JourneyScrollStory } from '../landing/JourneyScrollStory';
@@ -142,12 +143,24 @@ const navLinks = [
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--surface-main)]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
-          <a href="/" className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-90" aria-label={t('Aionvia')}>
-            <Logo variant="icon" className="h-8 w-8 shrink-0" alt="" />
-            <span className="hidden shrink-0 whitespace-nowrap text-base font-semibold tracking-tight text-[var(--text-primary)] sm:inline">
-              {t('Aionvia')}
+          <div className="flex min-w-0 items-center gap-2">
+            <a href="/" className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-90" aria-label={t('Aionvia')}>
+              <Logo variant="icon" className="h-8 w-8 shrink-0" alt="" />
+              <span className="hidden shrink-0 whitespace-nowrap text-base font-semibold tracking-tight text-[var(--text-primary)] sm:inline">
+                {t('Aionvia')}
+              </span>
+            </a>
+            {/* The one character on the public page, in the same place it
+                takes in the application: beside the name, in the bar. It is
+                not inside the link, so it is never something to click. */}
+            <span
+              data-mascot="public"
+              data-mascot-pose="cheer"
+              className="hidden shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-surface)] p-0.5 sm:inline-flex"
+            >
+              <Mascot pose="cheer" size={26} />
             </span>
-          </a>
+          </div>
 
           {/* The full navigation needs room. Below the large breakpoint the
               seven links do not fit beside the logo and the call to action,
@@ -238,6 +251,17 @@ const navLinks = [
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-14">
             {/* Copy column */}
             <div className="lg:col-span-6 xl:col-span-6">
+              {/* On a phone the header has no room left for the character
+                  beside the name, and squeezing it in there crushed the logo.
+                  It moves to the top of the copy column instead — still one
+                  per screen, still above the content, still out of the way. */}
+              <span
+                data-mascot="public"
+                data-mascot-pose="cheer"
+                className="mb-4 inline-flex items-center justify-center rounded-lg bg-[var(--color-accent-surface)] p-0.5 sm:hidden"
+              >
+                <Mascot pose="cheer" size={26} />
+              </span>
               <Reveal>
                 <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)]/70 px-3 py-1 text-xs font-medium text-[var(--color-primary-text)] backdrop-blur-sm">
                   <Sparkles className="h-3.5 w-3.5" />

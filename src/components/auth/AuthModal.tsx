@@ -6,6 +6,7 @@ import { useCareer } from '../../context/CareerContext';
 import { getBrowserSupabase, isSupabaseConfigured } from '../../lib/supabase';
 import { isNative, OAUTH_DEEP_LINK } from '../../lib/native';
 import { onNativeOAuthResult } from '../../lib/nativeBridge';
+import { AUTH_POSES, Mascot } from '../ui/Mascot';
 import { Logo } from '../brand/Logo';
 import { backdropVariants, dialogVariants } from '../../lib/motion';
 import { useDismissOnEscape, useFocusTrap, useScrollLock } from '../../lib/overlay';
@@ -282,6 +283,19 @@ export const AuthModal: React.FC = () => {
           >
             <X className="w-4 h-4" />
           </button>
+
+          {/* One character per auth screen, in the dialog's top corner and
+              never beside a field: signing in is a moment to be met, not a
+              form to be pushed through. It mirrors the close button so the
+              two never collide, and the pose follows the mode — a welcome
+              back, a start, or a reset that needs thinking about. */}
+          <span
+            data-mascot="auth"
+            data-mascot-pose={AUTH_POSES[mode]}
+            className="absolute top-4 start-4 inline-flex items-center justify-center rounded-lg bg-[var(--color-accent-surface)] p-0.5 sm:top-5 sm:start-5"
+          >
+            <Mascot pose={AUTH_POSES[mode]} size={26} />
+          </span>
 
           {/* Centered header */}
           <div className="flex flex-col items-center text-center gap-3 border-b border-[var(--border-subtle)] pb-4 pt-1">
