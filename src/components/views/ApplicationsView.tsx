@@ -25,6 +25,9 @@ import {
 import { ApplicationStage, JobApplication } from '../../types/career';
 import { Reveal, Stagger, StaggerItem } from '../motion/Motion';
 import { EmptyState } from '../ui/EmptyState';
+import { SkeletonList } from '../ui/Skeleton';
+import { ErrorState } from '../ui/ErrorState';
+import { usePanelState } from '../../hooks/usePanelState';
 import { useToast } from '../toast/ToastProvider';
 
 export const ApplicationsView: React.FC = () => {
@@ -38,8 +41,14 @@ export const ApplicationsView: React.FC = () => {
     coverLetters,
     saveCoverLetter,
     t,
+    isHydrated,
+    hydrationError,
   } = useCareer();
   const { showToast } = useToast();
+
+  // The panel has four states — loading, error, empty and populated — and
+  // only the last two belong to the content below.
+  const panel = usePanelState(isHydrated, hydrationError);
 
   const [viewMode, setViewMode] = useRouteParam<'kanban' | 'list'>('view', APPLICATION_VIEW_MODES, 'kanban');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -379,6 +388,29 @@ export const ApplicationsView: React.FC = () => {
       setSavingDetails(false);
     }
   };
+
+  if (panel.isLoading) {
+    return (
+      <Reveal className="space-y-8">
+        <SkeletonList count={4} label={t('Loading your applications…')} />
+      </Reveal>
+    );
+  }
+
+  if (panel.hasError) {
+    return (
+      <Reveal className="space-y-8">
+        <ErrorState
+          title={t('Your applications could not be loaded')}
+          description={t(
+            'The records could not be read from the database. Nothing has been lost — reload the page to try again.',
+          )}
+          retryLabel={t('Reload')}
+          onRetry={() => window.location.reload()}
+        />
+      </Reveal>
+    );
+  }
 
   return (
     <Reveal className="space-y-8">

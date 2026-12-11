@@ -57,23 +57,31 @@
   :root {
     color-scheme: light;
 
-    /* ---- Palette 2 semantic tokens (light) ---- */
+    /* ---- Palette 2 semantic tokens (light) ----
+     *
+     * Every text colour below clears WCAG AA (4.5:1) against EVERY surface it
+     * can land on, not only against the page background. The audit found the
+     * secondary text at 4.50:1 on the secondary surface — a ratio that rounds
+     * to "passing" but is below the threshold — so the values are set with a
+     * margin and the darkest surface of the theme is the one they are checked
+     * against.
+     */
     --color-background: #F5F0E8;
     --color-surface: #FFFFFF;
     --color-surface-secondary: #F2EEE7;
     --color-surface-elevated: #FFFFFF;
     --color-surface-elevated-alt: #FAF7F1;
 
-    --color-primary: #B94736;
+    --color-primary: #B03E2D;
     --color-primary-hover: #A33D2E;
-    --color-primary-text: #B94736;
+    --color-primary-text: #B03E2D;
 
     --color-text: #282B29;
-    --color-text-secondary: #686D76;
-    --color-text-muted: #656A71;
+    --color-text-secondary: #60656E;
+    --color-text-muted: #60656C;
 
     --color-accent: #D9A49A;
-    --color-accent-strong: #95594E;
+    --color-accent-strong: #905449;
     --color-accent-surface: #FBEFEC;
 
     /* ------------------------------------------------------------------
@@ -210,13 +218,13 @@
     --color-surface-elevated: #303531;
     --color-surface-elevated-alt: #303531;
 
-    --color-primary: #D66A58;
+    --color-primary: #DE8C7D;
     --color-primary-hover: #E07C6A;
     --color-primary-text: #E58A7A;
 
     --color-text: #F5F0E8;
     --color-text-secondary: #B8BDB9;
-    --color-text-muted: #8E948F;
+    --color-text-muted: #999F9A;
 
     --color-accent: #D9A49A;
     --color-accent-strong: #E3B4AA;
@@ -289,6 +297,19 @@
 
   [dir="rtl"] body, [dir="rtl"] {
     font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  /* Touch target sizing (WCAG 2.2 AA)
+   * Interactive elements must be at least 24x24 CSS pixels, with 40-44px
+   * preferred for primary touch interactions. This utility enforces a
+   * minimum hit area on small icon buttons and inline links. */
+  .touch-target {
+    min-width: 24px;
+    min-height: 24px;
+  }
+  .touch-target-primary {
+    min-width: 40px;
+    min-height: 40px;
   }
 
   /* Custom scrollbar styling */

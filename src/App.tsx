@@ -60,6 +60,7 @@ const ProfileView = lazy(() => import('./components/views/ProfileView').then((m)
 const DocumentsView = lazy(() => import('./components/views/DocumentsView').then((m) => ({ default: m.DocumentsView })));
 const ActivityView = lazy(() => import('./components/views/ActivityView').then((m) => ({ default: m.ActivityView })));
 const AdminCenterView = lazy(() => import('./components/views/AdminCenterView').then((m) => ({ default: m.AdminCenterView })));
+const NotFoundView = lazy(() => import('./components/views/NotFoundView').then((m) => ({ default: m.NotFoundView })));
 
 /**
  * Extracts the username from `#/profile/<username>`. A plain `#/profile` is
@@ -94,6 +95,7 @@ function ViewFallback() {
 function AppRoutes() {
   const {
     profile,
+    settings,
     setActiveView,
     currentUser,
     isAuthReady,
@@ -114,6 +116,11 @@ function AppRoutes() {
     if (alias) return alias.route;
     const resolved = resolveRouteId(window.location.hash, '');
     if (resolved) return resolved;
+    // An empty hash falls back to the dashboard or landing as before. A hash
+    // that names no recognised route is genuinely unknown: show a not-found
+    // state instead of silently landing on the dashboard.
+    const route = parseRouteHash(window.location.hash).route;
+    if (route) return 'not-found';
     return profile.onboardingCompleted ? 'dashboard' : 'landing';
   });
   const [publicUsername, setPublicUsername] = useState<string | null>(
@@ -161,16 +168,18 @@ function AppRoutes() {
         return;
       }
 
-      // A hash the application does not recognise falls back to the
-      // dashboard, and the URL is corrected so it says what is on screen.
-      if (!isKnownRoute(parsed.route)) {
-        if (parsed.route) {
-          window.history.replaceState(null, '', buildRouteHash('dashboard'));
-        }
-        if (currentView !== 'dashboard') {
-          setCurrentView('dashboard');
-          setActiveView('dashboard');
-        }
+      // A hash the application does not recognise shows a not-found state,
+      // not a silent fallback to the dashboard.
+      if (parsed.route && !isKnownRoute(parsed.route)) {
+        setCurrentView('not-found');
+        setActiveView('not-found');
+        return;
+      }
+
+      // An empty hash falls back to the dashboard as before.
+      if (!parsed.route && currentView !== 'dashboard') {
+        setCurrentView('dashboard');
+        setActiveView('dashboard');
         return;
       }
 
@@ -214,10 +223,13 @@ function AppRoutes() {
   // profile's username never reaches the analytics property.
   useEffect(() => {
     const isPublicProfile = Boolean(publicUsername);
-    const meta = routeMetaFor(currentView, { isPublicProfile });
+    const meta = routeMetaFor(currentView, {
+      isPublicProfile,
+      lang: settings.language,
+    });
     applyRouteMeta(meta);
     trackPageView(analyticsPathForRoute(currentView, publicUsername), meta.title);
-  }, [currentView, publicUsername]);
+  }, [currentView, publicUsername, settings.language]);
 
   // Once a session exists, `landing` is no longer a valid in-app view. Leaving
   // it in place made the shell breadcrumb read "Landing" over the dashboard and
@@ -444,7 +456,11 @@ function AppRoutes() {
           </AdminRouteGuard>
         );
       default:
-        return <DashboardView onNavigate={navigateTo} onOpenCopilot={() => setCopilotOpen(true)} />;
+        // An unknown hash route must not silently fall back to the dashboard.
+        // It names a page that does not exist, so show a not-found state
+        // instead of hiding the problem behind a screen the visitor did not
+        // ask for.
+        return <NotFoundView />;
     }
   };
 

@@ -40,7 +40,7 @@ export const dashboardAr: Record<string, string> = {
   'e.g. Technical round scheduled for Oct 22': 'مثال: جولة تقنية مجدولة في 22 أكتوبر',
   'Private Notes': 'ملاحظات خاصة',
   'Details, recruiter name, compensation discussed...':
-    'التفاصيل، اسم مسؤول التوظيف، compensation المتفق عليها...',
+    'التفاصيل، اسم مسؤول التوظيف، المبلغ المتفق عليه...',
   'Save to Pipeline': 'حفظ في المسار',
   'Switch Target Role': 'تبديل الدور المستهدف',
   'Consult Copilot': 'استشر المساعد',
@@ -196,7 +196,7 @@ export const dashboardAr: Record<string, string> = {
   'Journey progress by stage': 'تقدم الرحلة حسب المرحلة',
   'How much of each of the five stages is done, from your own records.': 'كم أُنجز من كل مرحلة من المراحل الخمس، من سجلاتك أنت.',
   'No stage has progress yet. Fill in your profile and the first bar appears here.': 'لا توجد مرحلة فيها تقدم بعد. أكمل ملفك الشخصي وسيظهر أول عمود هنا.',
-  'Each bar is one stage of the career journey, out of 100%.': 'كل عمود يمثّل مرحلة من مراحل الرحلة المهنية من ١٠٠٪.',
+  'Each bar is one stage of the career journey, out of 100%.': 'كل عمود يمثل مرحلة من مراحل الرحلة المهنية من 100%.',
   'Your skills at a glance': 'مهاراتك في لمحة',
   'Where the target role’s skills actually stand.': 'أين تقف مهارات الوظيفة المستهدفة فعلاً.',
   'Choose a target role and the skills it needs appear here, split by how well each one is proven.': 'اختر وظيفة مستهدفة لتظهر هنا المهارات التي تحتاجها، موزّعة حسب قوة إثبات كل مهارة.',

@@ -128,7 +128,8 @@ export function scoreRole(role: TargetRole, rawQuery: string): CareerSearchMatch
     (DOMAIN_ALIASES[role.domainId] ?? []).concat(CAREER_DOMAINS.find((d) => d.slug === role.domainId)?.keywords ?? []).join(' '),
   );
   const aliases = role.aliases.map(normalizeSearchText);
-  const skills = role.requiredSkills.map((skill) => normalizeSearchText(skill.name));
+  const skills = [...role.requiredSkills, ...role.preferredSkills].map((skill) => normalizeSearchText(skill.name));
+  const tools = role.tools.map(normalizeSearchText);
   const overview = normalizeSearchText(role.overview);
 
   // 1. Exact and near-exact title matches.
@@ -151,7 +152,8 @@ export function scoreRole(role: TargetRole, rawQuery: string): CareerSearchMatch
   const haystacks = [title, domainLabel, domainKeywords, overview, ...aliases];
   const allTokensMatch = tokens.every((token) =>
     haystacks.some((field) => field.includes(token)) ||
-    skills.some((skill) => skill.includes(token)),
+    skills.some((skill) => skill.includes(token)) ||
+    tools.some((tool) => tool.includes(token)),
   );
   if (allTokensMatch && tokens.length > 0) {
     const inTitle = tokens.filter((token) => title.includes(token)).length;
@@ -177,6 +179,11 @@ export function scoreRole(role: TargetRole, rawQuery: string): CareerSearchMatch
     for (const skill of skills) {
       if (skill.includes(tokens[0]) || tokens[0].includes(skill)) {
         return { role, score: 420, matchedOn: 'skill' };
+      }
+    }
+    for (const tool of tools) {
+      if (tool.includes(tokens[0]) || tokens[0].includes(tool)) {
+        return { role, score: 400, matchedOn: 'skill' };
       }
     }
   }

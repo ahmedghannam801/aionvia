@@ -706,7 +706,7 @@ app.use('/api', (req: Request, _res: Response, next: () => void) => {
   const now = Date.now();
   if (now - lastSchedulerTick > 60_000) {
     lastSchedulerTick = now;
-    void processDueAnnouncements().catch((error) => {
+    void processDueAnnouncements().catch((error: unknown) => {
       console.error('Scheduled-announcement tick failed:', error);
     });
   }
@@ -8069,7 +8069,7 @@ app.post(
       await logAdminAction(req.admin!, {
         action: 'announcement.scheduler_run',
         entityType: 'announcement',
-        metadata: processed,
+        metadata: processed as unknown as Record<string, unknown>,
       });
       return res.json({ success: true, ...processed });
     } catch (error) {
@@ -8667,7 +8667,7 @@ const publicPageHandler = async (req: Request, res: Response) => {
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       return res.status(404).type('html').send(renderNotFoundPage());
     }
-    res.setHeader('Content-Security-Policy', PUBLIC_PAGE_CSP);
+    res.setHeader('Content-Security-Policy', page.csp);
     res.setHeader(
       'Cache-Control',
       page.status === 503 ? 'no-store' : 'public, max-age=0, must-revalidate'
@@ -8687,7 +8687,12 @@ app.get('/about', publicPageHandler);
 app.get('/answers', publicPageHandler);
 app.get('/answers/ar', publicPageHandler);
 app.get('/terms', publicPageHandler);
+// The Arabic legal documents are documents, not client-side routes: they are
+// server-rendered at their own addresses so a crawler and a reader get the
+// Arabic text rather than the application shell.
+app.get('/terms/ar', publicPageHandler);
 app.get('/privacy', publicPageHandler);
+app.get('/privacy/ar', publicPageHandler);
 app.get('/contact', publicPageHandler);
 app.get('/contact/ar', publicPageHandler);
 app.get('/business-information', publicPageHandler);

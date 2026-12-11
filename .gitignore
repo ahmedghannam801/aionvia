@@ -71,3 +71,12 @@ supabase/.temp/
 
 # An XPay key dropped here for scripts/connect-xpay.ts. Deleted by the script.
 .xpay-key
+
+# A Cloudflare Pages upload JWT written by a deployment run. It authorises
+# asset uploads against the project, so it is a live credential and must never
+# be committed, never staged and never printed. The pattern covers the file
+# under any name so a renamed copy cannot slip in either.
+upload-jwt.txt
+*-jwt.txt
+*.jwt.txt
+*upload-token*.txt

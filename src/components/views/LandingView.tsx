@@ -302,8 +302,9 @@ const navLinks = [
                 {t('Career decisions are fragmented.')}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                Everything that shapes your career lives somewhere different, so no single
-                view ever tells you whether you are actually getting closer.
+                {t(
+                  'Everything that shapes your career lives somewhere different, so no single view ever tells you whether you are actually getting closer.',
+                )}
               </p>
             </div>
           </Reveal>
@@ -506,9 +507,9 @@ const navLinks = [
                   {t('Guidance grounded in your career, not generic advice.')}
                 </h2>
                 <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
-                  Aionvia recommends based on the goals you set, the skills you have,
-                  the progress you have made and the courses you have taken — and it shows
-                  its reasoning, so you can judge the advice for yourself.
+                  {t(
+                    'Aionvia recommends based on the goals you set, the skills you have, the progress you have made and the courses you have taken — and it shows its reasoning, so you can judge the advice for yourself.',
+                  )}
                 </p>
               </Reveal>
             </div>
@@ -540,8 +541,7 @@ const navLinks = [
                 {t('Tailored for every career stage')}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                Aionvia adapts its priorities, recommendations and roadmaps to where
-                you are starting from.
+                {t('Aionvia adapts its priorities, recommendations and roadmaps to where you are starting from.')}
               </p>
             </div>
           </Reveal>
@@ -629,15 +629,14 @@ const navLinks = [
                   {t('Structured role profiles')}
                 </h2>
                 <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                  Explore comprehensive skill profiles, salary benchmarks, and interview
-                  topics.
+                  {t('Explore comprehensive skill profiles, salary benchmarks, and interview topics.')}
                 </p>
               </div>
               <button
                 onClick={onExploreRoles}
                 className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--color-primary-text)] transition-colors hover:underline"
               >
-                <span>View All {TARGET_ROLES.length} Roles</span>
+                <span>{t('View All Roles')} ({TARGET_ROLES.length})</span>
                 <ArrowUpRight className="h-3.5 w-3.5 rtl:-rotate-90" />
               </button>
             </div>
@@ -658,7 +657,7 @@ const navLinks = [
                     <div>
                       <h3 className="text-base font-bold text-[var(--text-primary)]">{role.title}</h3>
                       <div className="text-xs text-[var(--text-muted)]">
-                        {role.category} · {role.level}
+                        {t(role.category)} · {t(role.level)}
                       </div>
                     </div>
                     <span className="shrink-0 rounded bg-[var(--color-success-surface)] px-2 py-0.5 font-mono text-xs font-medium text-[var(--color-success-strong)]">
@@ -667,7 +666,7 @@ const navLinks = [
                   </div>
 
                   <p className="mt-4 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {role.overview}
+                    {t(role.overview)}
                   </p>
 
                   <div className="mt-auto space-y-2 border-t border-[var(--color-border)] pt-4">
@@ -680,7 +679,7 @@ const navLinks = [
                           key={idx}
                           className="rounded bg-[var(--color-surface-secondary)] px-2 py-0.5 text-xs text-[var(--text-secondary)]"
                         >
-                          {skill.name} (Lvl {skill.minLevel})
+                          {t(skill.name)} ({t('Level')} {skill.minLevel})
                         </span>
                       ))}
                     </div>
@@ -871,8 +870,9 @@ const navLinks = [
               {t('Your next career move starts here.')}
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
-              One workspace that carries you from ambition to a direction, a roadmap, real
-              evidence, a sharper CV and the opportunities that follow.
+              {t(
+                'One workspace that carries you from ambition to a direction, a roadmap, real evidence, a sharper CV and the opportunities that follow.',
+              )}
             </p>
             <div className="mt-8">
               <button
@@ -893,10 +893,10 @@ const navLinks = [
           <Logo variant="full" className="w-28 h-auto self-start sm:w-32" />
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
             <div>
-              <span>© 2026 Aionvia. Personal Career Operating System.</span>
+              <span>© 2026 Aionvia. {t('Personal Career Operating System')}.</span>
               <span className="mx-2 text-[var(--border-subtle)]">·</span>
               <span>
-                Developed by{' '}
+                {t('Developed by')}{' '}
                 <a
                   href={OPERATOR_LINKEDIN_URL}
                   target="_blank"

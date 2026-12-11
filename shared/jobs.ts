@@ -527,7 +527,6 @@ export function matchJobToSkills(
   const candidateLookup = createSkillLookup(candidateSkills);
 
   let required = job.requiredSkills;
-  let source: JobSkillSource = job.skillSource;
 
   if (required.length === 0) {
     // The publisher listed no skills. Look in the posting itself, but only for
@@ -548,7 +547,6 @@ export function matchJobToSkills(
       }
       if (found.length) {
         required = found;
-        source = 'description';
       }
     }
   }
@@ -566,9 +564,8 @@ export function matchJobToSkills(
   }
 
   const score = Math.round((matched.length / required.length) * 100);
-  // Keep the provenance honest even when the caller only changed the list.
-  if (source !== job.skillSource) job.skillSource = source;
-
+  // Do not mutate the job object: different views (search vs recommendation)
+  // must never disagree about which source produced the score.
   return { matched, missing, score };
 }
 

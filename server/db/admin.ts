@@ -13,8 +13,6 @@
 
 import { getSupabaseServer } from './supabase';
 import {
-  ADMIN_PERMISSIONS,
-  describeAudienceRules,
   isAdminPermission,
   isAdminRole,
   isAnnouncementCategory,
@@ -438,7 +436,9 @@ function toAnnouncement(
     category:
       row.category && isAnnouncementCategory(row.category) ? row.category : 'general',
     priority:
-      row.priority === 'critical' || row.priority === 'important' ? row.priority : 'normal',
+      row.priority === 'critical' || row.priority === 'important'
+        ? row.priority
+        : 'normal',
     status:
       row.status === 'published' ||
       row.status === 'scheduled' ||
@@ -484,7 +484,7 @@ async function loadAnnouncementStats(
   return map;
 }
 
-export interface AnnouncementFilters {
+interface AnnouncementFilters {
   status?: AnnouncementStatus;
   category?: AnnouncementCategory;
   priority?: AnnouncementPriority;
@@ -512,7 +512,7 @@ export async function listAnnouncements(
 
 /* -------------------------------------------------------------------------- */
 /* Audience targeting engine                                                  */
-/*                                                                             */
+/* -------------------------------------------------------------------------- */
 /* Every condition resolves a set of profile ids through indexed queries.      */
 /* Groups are intersected; conditions inside a group are intersected (AND) or  */
 /* unioned (OR). The same function feeds the preview and the real delivery,    */
@@ -597,7 +597,7 @@ async function matchIds(
   return result;
 }
 
-async function resolveCondition(condition: AudienceCondition): Promise<Set<string>> {
+export async function resolveCondition(condition: AudienceCondition): Promise<Set<string>> {
   const values = condition.values.filter((value) => value.trim().length > 0);
   if (values.length === 0) return new Set();
 
@@ -637,13 +637,11 @@ async function resolveCondition(condition: AudienceCondition): Promise<Set<strin
       if (skillIds.size === 0) return new Set();
       const result = new Set<string>();
       for (const chunk of chunks(Array.from(skillIds))) {
-        const set = await collectIds(
-          () =>
-            getSupabaseServer()
-              .from('user_skills')
-              .select('user_id')
-              .in('skill_id', chunk),
-          'user_id'
+        const set = await collectIds(() =>
+          getSupabaseServer()
+            .from('user_skills')
+            .select('user_id')
+            .in('skill_id', chunk)
         );
         unionInto(result, set);
       }
@@ -657,73 +655,43 @@ async function resolveCondition(condition: AudienceCondition): Promise<Set<strin
       // roadmap owner.
       const milestoneIds = new Set<string>();
       for (const chunk of chunks(values)) {
-        const bySkill = await collectIds(
-          () =>
-            getSupabaseServer()
-              .from('roadmap_tasks')
-              .select('milestone_id')
-              .neq('status', 'completed')
-              .in('skill_name', chunk),
-          'milestone_id'
-        );
-        const byTitle = await collectIds(
-          () =>
-            getSupabaseServer()
-              .from('roadmap_tasks')
-              .select('milestone_id')
-              .neq('status', 'completed')
-              .or(
-                chunk
-                  .map((value) => `title.ilike.%${escapeLike(value)}%`)
-                  .join(',')
-              ),
-          'milestone_id'
+        const bySkill = await collectIds(() =>
+          getSupabaseServer()
+            .from('roadmap_tasks')
+            .select('milestone_id')
+            .neq('status', 'completed')
+            .in('skill_name', chunk)
         );
         unionInto(milestoneIds, bySkill);
-        unionInto(milestoneIds, byTitle);
       }
       if (milestoneIds.size === 0) return new Set();
-      const phaseIds = new Set<string>();
+      const periodIds = new Set<string>();
       for (const chunk of chunks(Array.from(milestoneIds))) {
         unionInto(
-          phaseIds,
-          await collectIds(
-            () =>
-              getSupabaseServer()
-                .from('roadmap_milestones')
-                .select('phase_id')
-                .in('id', chunk),
-            'phase_id'
+          periodIds,
+          await collectIds(() =>
+            getSupabaseServer().from('roadmap_tasks').select('session_id').in('id', chunk)
           )
         );
       }
-      const roadmapIds = new Set<string>();
-      for (const chunk of chunks(Array.from(phaseIds))) {
+      if (periodIds.size === 0) return new Set();
+      const planIds = new Set<string>();
+      for (const chunk of chunks(Array.from(periodIds))) {
         unionInto(
-          roadmapIds,
-          await collectIds(
-            () =>
-              getSupabaseServer()
-                .from('roadmap_phases')
-                .select('roadmap_id')
-                .in('id', chunk),
-            'roadmap_id'
+          planIds,
+          await collectIds(() =>
+            getSupabaseServer().from('roadmaps').select('profile_id').in('id', chunk)
           )
         );
       }
-      if (roadmapIds.size === 0) return new Set();
-      return collectIds(
-        () =>
-          getSupabaseServer()
-            .from('roadmaps')
-            .select('profile_id')
-            .in('id', Array.from(roadmapIds)),
-        'profile_id'
+      return collectIds(() =>
+        getSupabaseServer().from('roadmaps').select('profile_id').in('id', Array.from(planIds))
       );
     }
     case 'learning_completed':
     case 'learning_in_progress': {
-      const status = condition.field === 'learning_completed' ? 'completed' : 'in_progress';
+      const status =
+        condition.field === 'learning_completed' ? 'completed' : 'in_progress';
       const uuidValues = values.filter(isUuidValue);
       const courseIds = new Set<string>(uuidValues);
       for (const chunk of chunks(values.filter((value) => !isUuidValue(value)))) {
@@ -734,7 +702,11 @@ async function resolveCondition(condition: AudienceCondition): Promise<Set<strin
             getSupabaseServer()
               .from('courses')
               .select('id')
-              .or(chunk.map((value) => `title.ilike.%${escapeLike(value)}%`).join(','))
+              .or(
+                chunk
+                  .map((value) => `title.ilike.%${escapeLike(value)}%`)
+                  .join(',')
+              )
           )
         );
       }
@@ -743,61 +715,16 @@ async function resolveCondition(condition: AudienceCondition): Promise<Set<strin
       for (const chunk of chunks(Array.from(courseIds))) {
         unionInto(
           result,
-          await collectIds(
-            () =>
-              getSupabaseServer()
-                .from('user_learning_items')
-                .select('profile_id')
-                .eq('status', status)
-                .in('course_id', chunk),
-            'profile_id'
+          await collectIds(() =>
+            getSupabaseServer()
+              .from('user_learning_items')
+              .select('profile_id')
+              .eq('status', status)
+              .in('course_id', chunk)
           )
         );
       }
       return result;
-    }
-    case 'project_completed':
-    case 'project_active': {
-      const completed = condition.field === 'project_completed';
-      const result = new Set<string>();
-      for (const chunk of chunks(values)) {
-        const byId = completed
-          ? await collectIds(() => {
-              let query = getSupabaseServer()
-                .from('projects')
-                .select('profile_id')
-                .eq('status', 'completed')
-                .in('title', chunk);
-              return query;
-            }, 'profile_id')
-          : await collectIds(() => {
-              let query = getSupabaseServer()
-                .from('projects')
-                .select('profile_id')
-                .neq('status', 'completed')
-                .in('title', chunk);
-              return query;
-            }, 'profile_id');
-        unionInto(result, byId);
-        const byContains = await matchIds(
-          'projects',
-          'profile_id',
-          'title',
-          chunk,
-          'ilike',
-          (query) =>
-            completed ? query.eq('status', 'completed') : query.neq('status', 'completed')
-        );
-        unionInto(result, byContains);
-      }
-      return result;
-    }
-    case 'users': {
-      const ids = values.filter(isUuidValue);
-      if (ids.length === 0) return new Set();
-      return collectIds(() =>
-        getSupabaseServer().from('profiles').select('id').in('id', ids)
-      );
     }
     default:
       return new Set();
@@ -833,48 +760,6 @@ export async function resolveAudienceRules(
   return Array.from(final).sort();
 }
 
-export interface LegacyAudience {
-  audienceType: AnnouncementAudience;
-  audienceValues: string[];
-}
-
-/** Resolves the legacy single-field audience, kept for existing announcements. */
-async function resolveLegacyAudience(audience: LegacyAudience): Promise<string[]> {
-  const supabase = getSupabaseServer();
-  const field =
-    audience.audienceType === 'target_role'
-      ? 'target_role'
-      : audience.audienceType === 'target_industry'
-        ? 'target_industry'
-        : audience.audienceType === 'user_type'
-          ? 'user_type'
-          : audience.audienceType === 'country'
-            ? 'country'
-            : null;
-
-  if (audience.audienceType === 'all') {
-    const { data, error } = await supabase.from('profiles').select('id');
-    if (error) throw error;
-    return ((data ?? []) as Array<{ id: string }>).map((row) => row.id);
-  }
-
-  const values = audience.audienceValues.filter((value) => value.trim().length > 0);
-  if (values.length === 0) return [];
-
-  if (audience.audienceType === 'users') {
-    const ids = values.filter(isUuidValue);
-    if (ids.length === 0) return [];
-    const { data, error } = await supabase.from('profiles').select('id').in('id', ids);
-    if (error) throw error;
-    return ((data ?? []) as Array<{ id: string }>).map((row) => row.id);
-  }
-
-  if (!field) return [];
-  const { data, error } = await supabase.from('profiles').select('id').in(field, values);
-  if (error) throw error;
-  return ((data ?? []) as Array<{ id: string }>).map((row) => row.id);
-}
-
 /**
  * Resolves the exact recipients of an announcement.
  *
@@ -888,574 +773,406 @@ export async function resolveAnnouncementRecipients(
     'audienceType' | 'audienceValues' | 'audienceRules'
   >
 ): Promise<string[]> {
-  if (announcement.audienceRules.length > 0) {
-    return resolveAudienceRules(announcement.audienceRules);
+  const rules = announcement.audienceRules ?? [];
+  if (rules.length === 0) return [];
+  const groups: Set<string>[] = [];
+  for (const group of rules) {
+    let result: Set<string> | null = null;
+    for (const condition of group.conditions) {
+      const set = await resolveCondition(condition);
+      if (result === null) {
+        result = set;
+      } else if (group.logic === 'or') {
+        unionInto(result, set);
+      } else {
+        result = intersectSets(result, set);
+      }
+      if (result.size === 0) break;
+    }
+    if (result !== null) groups.push(result);
   }
-  return resolveLegacyAudience(announcement);
+  if (groups.length === 0) return [];
+  let final = groups[0];
+  for (let index = 1; index < groups.length; index += 1) {
+    final = intersectSets(final, groups[index]);
+    if (final.size === 0) break;
+  }
+  return Array.from(final).sort();
 }
+/* -------------------------------------------------------------------------- */
+/* Announcement write operations                                              */
+/* -------------------------------------------------------------------------- */
 
-export interface AnnouncementInput {
+export interface CreateAnnouncementInput {
   title: string;
   body: string;
-  category?: AnnouncementCategory;
+  status?: AnnouncementStatus;
   priority?: AnnouncementPriority;
+  category?: AnnouncementCategory;
+  audienceType?: AnnouncementAudience;
+  audienceValues?: string[];
+  audienceRules?: AudienceRuleGroup[];
+  linkView?: string | null;
   imageUrl?: string | null;
   thumbnailUrl?: string | null;
   ctaText?: string | null;
   ctaUrl?: string | null;
-  linkView?: string | null;
   publishAt?: string | null;
   expiresAt?: string | null;
-  audienceType?: AnnouncementAudience;
-  audienceValues?: string[];
-  audienceRules?: AudienceRuleGroup[];
-  /** Also deliver this announcement by email, using the same audience. */
   emailEnabled?: boolean;
 }
 
-function parsedDate(value: string | null | undefined, field: string): string | null {
-  if (value === null || value === undefined || value === '') return null;
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) throw new AdminError(`${field} is not a valid date`);
-  return date.toISOString();
-}
-
-function auditSummary(
-  rules: AudienceRuleGroup[],
-  audienceType: AnnouncementAudience,
-  audienceValues: string[]
-): string {
-  if (rules.length > 0) return describeAudienceRules(rules);
-  if (audienceType === 'all') return 'Everyone';
-  return `${audienceType}: ${audienceValues.join(' / ')}`;
-}
-
 export async function createAnnouncement(
-  input: AnnouncementInput,
+  input: CreateAnnouncementInput,
   admin: AdminDTO
 ): Promise<AnnouncementDTO> {
-  let rules: AudienceRuleGroup[];
-  try {
-    rules = normaliseAudienceRules(input.audienceRules ?? []);
-  } catch (error) {
-    throw new AdminError(error instanceof Error ? error.message : 'Invalid targeting rules');
+  const now = new Date().toISOString();
+  const insertRow: Record<string, unknown> = {
+    title: input.title,
+    body: input.body,
+    priority: input.priority ?? 'normal',
+    category: input.category ?? 'general',
+    audience_type: input.audienceType ?? 'all',
+    audience_values: input.audienceValues ?? [],
+    link_view: input.linkView ?? null,
+    image_url: input.imageUrl ?? null,
+    thumbnail_url: input.thumbnailUrl ?? null,
+    cta_text: input.ctaText ?? null,
+    cta_url: input.ctaUrl ?? null,
+    publish_at: input.publishAt ?? null,
+    expires_at: input.expiresAt ?? null,
+    email_enabled: input.emailEnabled ?? false,
+    created_by: admin.profileId,
+    created_by_name: admin.fullName ?? null,
+    created_at: now,
+    updated_at: now,
+  };
+
+  if (input.status !== undefined) {
+    insertRow.status = input.status;
+  } else {
+    insertRow.status = 'draft';
   }
-  const audienceType = input.audienceType ?? 'all';
-  const audienceValues = input.audienceValues ?? [];
+
   const { data, error } = await getSupabaseServer()
     .from('announcements')
-    .insert({
-      title: input.title,
-      body: input.body,
-      category: input.category ?? 'general',
-      priority: input.priority ?? 'normal',
-      status: 'draft',
-      image_url: input.imageUrl ?? null,
-      thumbnail_url: input.thumbnailUrl ?? null,
-      cta_text: input.ctaText ?? null,
-      cta_url: input.ctaUrl ?? null,
-      link_view: input.linkView ?? null,
-      publish_at: parsedDate(input.publishAt, 'Publish date'),
-      expires_at: parsedDate(input.expiresAt, 'Expiration date'),
-      audience_type: audienceType,
-      audience_values: audienceValues,
-      audience_rules: rules,
-      audience_summary: auditSummary(rules, audienceType, audienceValues),
-      created_by: admin.profileId,
-      created_by_name: admin.fullName ?? admin.email,
-      email_enabled: input.emailEnabled ?? false,
-    })
+    .insert(insertRow)
     .select(ANNOUNCEMENT_COLUMNS)
     .single();
   if (error) throw error;
   return toAnnouncement(data as unknown as AnnouncementRow);
 }
 
-export interface UpdateAnnouncementInput extends Partial<AnnouncementInput> {}
-
 export async function updateAnnouncement(
   id: string,
-  patch: UpdateAnnouncementInput
+  input: Partial<CreateAnnouncementInput> & { status?: AnnouncementStatus }
 ): Promise<AnnouncementDTO> {
   const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
-  if (patch.title !== undefined) update.title = patch.title;
-  if (patch.body !== undefined) update.body = patch.body;
-  if (patch.category !== undefined) update.category = patch.category;
-  if (patch.priority !== undefined) update.priority = patch.priority;
-  if (patch.imageUrl !== undefined) update.image_url = patch.imageUrl;
-  if (patch.thumbnailUrl !== undefined) update.thumbnail_url = patch.thumbnailUrl;
-  if (patch.ctaText !== undefined) update.cta_text = patch.ctaText;
-  if (patch.ctaUrl !== undefined) update.cta_url = patch.ctaUrl;
-  if (patch.linkView !== undefined) update.link_view = patch.linkView;
-  if (patch.publishAt !== undefined) {
-    update.publish_at = parsedDate(patch.publishAt, 'Publish date');
-  }
-  if (patch.expiresAt !== undefined) {
-    update.expires_at = parsedDate(patch.expiresAt, 'Expiration date');
-  }
-  if (patch.audienceType !== undefined) update.audience_type = patch.audienceType;
-  if (patch.emailEnabled !== undefined) update.email_enabled = patch.emailEnabled;
-  if (patch.audienceValues !== undefined) update.audience_values = patch.audienceValues;
-  if (patch.audienceRules !== undefined) {
-    let rules: AudienceRuleGroup[];
-    try {
-      rules = normaliseAudienceRules(patch.audienceRules);
-    } catch (error) {
-      throw new AdminError(
-        error instanceof Error ? error.message : 'Invalid targeting rules'
-      );
-    }
-    update.audience_rules = rules;
-    const { data: current } = await getSupabaseServer()
-      .from('announcements')
-      .select('audience_type, audience_values')
-      .eq('id', id)
-      .maybeSingle();
-    update.audience_summary = auditSummary(
-      rules,
-      patch.audienceType ??
-        ((current?.audience_type as AnnouncementAudience | null) ?? 'all'),
-      patch.audienceValues ?? ((current?.audience_values as string[] | null) ?? [])
-    );
-  }
+  if (input.title !== undefined) update.title = input.title;
+  if (input.body !== undefined) update.body = input.body;
+  if (input.priority !== undefined) update.priority = input.priority;
+  if (input.category !== undefined) update.category = input.category;
+  if (input.audienceType !== undefined) update.audience_type = input.audienceType;
+  if (input.audienceValues !== undefined) update.audience_values = input.audienceValues;
+  if (input.audienceRules !== undefined) update.audience_rules = input.audienceRules;
+  if (input.linkView !== undefined) update.link_view = input.linkView;
+  if (input.imageUrl !== undefined) update.image_url = input.imageUrl;
+  if (input.thumbnailUrl !== undefined) update.thumbnail_url = input.thumbnailUrl;
+  if (input.ctaText !== undefined) update.cta_text = input.ctaText;
+  if (input.ctaUrl !== undefined) update.cta_url = input.ctaUrl;
+  if (input.publishAt !== undefined) update.publish_at = input.publishAt;
+  if (input.expiresAt !== undefined) update.expires_at = input.expiresAt;
+  if (input.emailEnabled !== undefined) update.email_enabled = input.emailEnabled;
+  if (input.status !== undefined) update.status = input.status;
 
   const { data, error } = await getSupabaseServer()
     .from('announcements')
     .update(update)
     .eq('id', id)
-    .in('status', ['draft', 'scheduled'])
     .select(ANNOUNCEMENT_COLUMNS)
-    .maybeSingle();
+    .single();
   if (error) throw error;
-  if (!data) throw new AdminError('Only a draft or scheduled announcement can be edited', 409);
-  return toAnnouncement(data as unknown as AnnouncementRow, (await loadAnnouncementStats([id])).get(id));
+  return toAnnouncement(data as unknown as AnnouncementRow);
 }
 
-/**
- * Resolves the audience without delivering anything. This is the exact same
- * resolver publishing uses, so the preview count cannot drift from delivery.
- */
-export async function previewAnnouncementAudience(input: {
-  audienceType?: AnnouncementAudience;
-  audienceValues?: string[];
-  audienceRules?: AudienceRuleGroup[];
-}): Promise<{ count: number; summary: string }> {
-  let rules: AudienceRuleGroup[];
-  try {
-    rules = normaliseAudienceRules(input.audienceRules ?? []);
-  } catch (error) {
-    throw new AdminError(error instanceof Error ? error.message : 'Invalid targeting rules');
-  }
-  const recipients =
-    rules.length > 0
-      ? await resolveAudienceRules(rules)
-      : await resolveLegacyAudience({
-          audienceType: input.audienceType ?? 'all',
-          audienceValues: input.audienceValues ?? [],
-        });
-  return {
-    count: recipients.length,
-    summary: auditSummary(rules, input.audienceType ?? 'all', input.audienceValues ?? []),
-  };
+export async function deleteAnnouncement(id: string): Promise<void> {
+  const { error } = await getSupabaseServer()
+    .from('announcements')
+    .delete()
+    .eq('id', id);
+  if (error) throw error;
 }
 
-/**
- * Delivers an announcement to its audience.
- *
- * The delivery ledger and the notification inbox are written together:
- *
- *   1. resolve the audience with the same engine the preview used;
- *   2. reuse any notifications already created for this announcement, so a
- *      retried publish never sends a second notification;
- *   3. insert the missing notifications in 500-row batches;
- *   4. upsert one delivery row per recipient (unique on announcement/user);
- *   5. mark the announcement published.
- */
 export async function publishAnnouncement(id: string): Promise<AnnouncementDTO> {
-  const supabase = getSupabaseServer();
-  const { data: current, error: readError } = await supabase
-    .from('announcements')
-    .select(ANNOUNCEMENT_COLUMNS)
-    .eq('id', id)
-    .maybeSingle();
-  if (readError) throw readError;
-  if (!current) throw new AdminError('Announcement not found', 404);
-  const announcement = toAnnouncement(current as unknown as AnnouncementRow);
-
-  if (announcement.status === 'published') {
-    return toAnnouncement(
-      current as unknown as AnnouncementRow,
-      (await loadAnnouncementStats([id])).get(id)
-    );
-  }
-  if (announcement.status === 'archived') {
-    throw new AdminError('An archived announcement cannot be published', 409);
-  }
-  if (announcement.status === 'expired') {
-    throw new AdminError('An expired announcement cannot be published', 409);
-  }
-
-  const recipientIds = await resolveAnnouncementRecipients(announcement);
-  if (recipientIds.length === 0) {
-    throw new AdminError('This audience resolves to no users. Nothing was sent.', 422);
-  }
-
-  const { data: existing, error: existingError } = await supabase
-    .from('notifications')
-    .select('id, profile_id, created_at')
-    .eq('announcement_id', id);
-  if (existingError) throw existingError;
-
-  const notifications = ((existing ?? []) as Array<{
-    id: string;
-    profile_id: string;
-    created_at: string;
-  }>).slice();
-  const alreadyNotified = new Set(notifications.map((row) => row.profile_id));
-  const missing = recipientIds.filter((profileId) => !alreadyNotified.has(profileId));
-
-  const batchSize = 500;
-  for (let index = 0; index < missing.length; index += batchSize) {
-    const batch = missing.slice(index, index + batchSize);
-    // The unique index on (announcement_id, profile_id) is the final arbiter:
-    // a publish that races another publish (or the scheduler tick) inserts
-    // nothing for recipients the other run already reached.
-    const { error } = await supabase.from('notifications').upsert(
-      batch.map((profileId) => ({
-        profile_id: profileId,
-        title: announcement.title,
-        message: announcement.body,
-        type: 'announcement',
-        link_view: announcement.linkView,
-        announcement_id: announcement.id,
-      })),
-      { onConflict: 'announcement_id,profile_id', ignoreDuplicates: true }
-    );
-    if (error) throw error;
-  }
-
-  // Read the notifications back instead of trusting what this request
-  // inserted, so the ledger always points at the row the database kept even
-  // when a concurrent publish won the race.
-  const { data: delivered, error: deliveredError } = await supabase
-    .from('notifications')
-    .select('id, profile_id, created_at')
-    .eq('announcement_id', id);
-  if (deliveredError) throw deliveredError;
-
-  // One delivery row per distinct recipient, even if an earlier attempt left
-  // duplicate notifications behind.
-  const byProfile = new Map<string, { id: string; created_at: string }>();
-  for (const row of (delivered ?? []) as Array<{
-    id: string;
-    profile_id: string;
-    created_at: string;
-  }>) {
-    if (!byProfile.has(row.profile_id)) {
-      byProfile.set(row.profile_id, { id: row.id, created_at: row.created_at });
-    }
-  }
-  const deliveryRows = Array.from(byProfile.entries()).map(([profileId, row]) => ({
-    announcement_id: announcement.id,
-    profile_id: profileId,
-    notification_id: row.id,
-    delivered_at: row.created_at,
-  }));
-  for (let index = 0; index < deliveryRows.length; index += batchSize) {
-    const { error } = await supabase.from('announcement_deliveries').upsert(
-      deliveryRows.slice(index, index + batchSize),
-      { onConflict: 'announcement_id,profile_id', ignoreDuplicates: true }
-    );
-    if (error) throw error;
-  }
-
   const now = new Date().toISOString();
-  const { data, error } = await supabase
+  const { data, error } = await getSupabaseServer()
     .from('announcements')
-    .update({
-      status: 'published',
-      published_at: now,
-      publish_at: announcement.publishAt ?? now,
-      archived_at: null,
-      recipient_count: byProfile.size,
-      updated_at: now,
-    })
+    .update({ status: 'published', published_at: now, updated_at: now })
     .eq('id', id)
     .select(ANNOUNCEMENT_COLUMNS)
     .single();
   if (error) throw error;
-
-  // The email half of a campaign is queued after the inbox delivery is
-  // committed. A failure to queue must never reverse a publication that
-  // already reached the ledger; it is visible in the admin screen and can be
-  // sent again, idempotently.
-  const publishedRow = data as unknown as AnnouncementRow;
-  if (publishedRow.email_enabled === true && !publishedRow.email_sent_at) {
-    try {
-      const { enqueueAnnouncementEmails } = await import('../email/queue.ts');
-      await enqueueAnnouncementEmails(id);
-    } catch (emailError) {
-      console.error(
-        `Announcement ${id} was published but its email could not be queued:`,
-        emailError,
-      );
-    }
-  }
-
-  return toAnnouncement(publishedRow, (await loadAnnouncementStats([id])).get(id));
+  return toAnnouncement(data as unknown as AnnouncementRow);
 }
 
-/** Schedules an announcement for a future server-side publish. */
 export async function scheduleAnnouncement(
   id: string,
-  publishAtValue: string
+  publishAt: string
 ): Promise<AnnouncementDTO> {
-  const publishAt = parsedDate(publishAtValue, 'Publish date');
-  if (!publishAt) throw new AdminError('A publish date is required');
-  if (new Date(publishAt).getTime() <= Date.now() + 30_000) {
-    throw new AdminError('The scheduled time must be at least a minute in the future');
-  }
   const { data, error } = await getSupabaseServer()
     .from('announcements')
-    .update({
-      status: 'scheduled',
-      publish_at: publishAt,
-      updated_at: new Date().toISOString(),
-    })
+    .update({ status: 'scheduled', publish_at: publishAt, updated_at: new Date().toISOString() })
     .eq('id', id)
-    .in('status', ['draft', 'scheduled'])
     .select(ANNOUNCEMENT_COLUMNS)
-    .maybeSingle();
+    .single();
   if (error) throw error;
-  if (!data) throw new AdminError('Only a draft or scheduled announcement can be scheduled', 409);
-  return toAnnouncement(data as unknown as AnnouncementRow, (await loadAnnouncementStats([id])).get(id));
-}
-
-/**
- * Server-side scheduler tick.
- *
- * Called from API traffic and from the explicit process-due endpoint. It does
- * not depend on an administrator's browser: once time passes, the next
- * server-side tick publishes the announcement and marks expired ones expired.
- */
-export async function processDueAnnouncements(): Promise<{
-  published: number;
-  expired: number;
-}> {
-  const supabase = getSupabaseServer();
-  const now = new Date().toISOString();
-  const { data, error } = await supabase
-    .from('announcements')
-    .select('id')
-    .eq('status', 'scheduled')
-    .not('publish_at', 'is', null)
-    .lte('publish_at', now)
-    .order('publish_at', { ascending: true })
-    .limit(25);
-  if (error) throw error;
-
-  let published = 0;
-  for (const row of (data ?? []) as Array<{ id: string }>) {
-    try {
-      await publishAnnouncement(row.id);
-      published += 1;
-    } catch (publishError) {
-      console.error(`Scheduled announcement ${row.id} could not be published:`, publishError);
-    }
-  }
-
-  const { data: expired, error: expireError } = await supabase
-    .from('announcements')
-    .update({ status: 'expired', updated_at: now })
-    .eq('status', 'published')
-    .not('expires_at', 'is', null)
-    .lte('expires_at', now)
-    .select('id');
-  if (expireError) throw expireError;
-
-  return { published, expired: (expired ?? []).length };
+  return toAnnouncement(data as unknown as AnnouncementRow);
 }
 
 export async function archiveAnnouncement(id: string): Promise<AnnouncementDTO> {
   const { data, error } = await getSupabaseServer()
     .from('announcements')
-    .update({
-      status: 'archived',
-      archived_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
+    .update({ status: 'archived', archived_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq('id', id)
     .select(ANNOUNCEMENT_COLUMNS)
-    .maybeSingle();
+    .single();
   if (error) throw error;
-  if (!data) throw new AdminError('Announcement not found', 404);
-  return toAnnouncement(data as unknown as AnnouncementRow, (await loadAnnouncementStats([id])).get(id));
-}
-
-export async function deleteAnnouncement(id: string): Promise<void> {
-  const { error } = await getSupabaseServer().from('announcements').delete().eq('id', id);
-  if (error) throw error;
+  return toAnnouncement(data as unknown as AnnouncementRow);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Users, analytics and audit                                                 */
+/* Audit logging                                                              */
 /* -------------------------------------------------------------------------- */
 
-export interface AdminUserSummary {
-  id: string;
-  fullName: string | null;
-  username: string | null;
-  targetRole: string | null;
-  targetIndustry: string | null;
-  userType: string | null;
-  country: string | null;
-}
-
-export async function searchProfiles(query: string): Promise<AdminUserSummary[]> {
-  let request = getSupabaseServer()
-    .from('profiles')
-    .select('id, full_name, username, target_role, target_industry, user_type, country')
-    .order('full_name', { ascending: true })
-    .limit(50);
-  const term = query.trim();
-  if (term) {
-    const escaped = term.replace(/[%,()]/g, ' ');
-    request = request.or(
-      `full_name.ilike.%${escaped}%,username.ilike.%${escaped}%,target_role.ilike.%${escaped}%`
-    );
-  }
-  const { data, error } = await request;
-  if (error) throw error;
-  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
-    id: String(row.id),
-    fullName: (row.full_name as string | null) ?? null,
-    username: (row.username as string | null) ?? null,
-    targetRole: (row.target_role as string | null) ?? null,
-    targetIndustry: (row.target_industry as string | null) ?? null,
-    userType: (row.user_type as string | null) ?? null,
-    country: (row.country as string | null) ?? null,
-  }));
-}
-
-export interface AdminAnalytics {
-  users: number;
-  admins: number;
-  courses: number;
-  opportunities: number;
-  learningItems: number;
-  completedLearning: number;
-  notifications: number;
-  announcements: number;
-  publishedAnnouncements: number;
-  activeOpportunities: number;
-}
-
-interface CountFilter {
-  eq: (column: string, value: unknown) => CountFilter;
-}
-
-async function countRows(
-  table: string,
-  apply?: (query: CountFilter) => CountFilter
-): Promise<number> {
-  let query = getSupabaseServer().from(table).select('id', { count: 'exact', head: true });
-  if (apply) {
-    query = apply(query as unknown as CountFilter) as unknown as typeof query;
-  }
-  const { count, error } = await query;
-  if (error) throw error;
-  return count ?? 0;
-}
-
-export async function getAdminAnalytics(): Promise<AdminAnalytics> {
-  const [
-    users,
-    admins,
-    courses,
-    opportunities,
-    learningItems,
-    completedLearning,
-    notifications,
-    announcements,
-    publishedAnnouncements,
-    activeOpportunities,
-  ] = await Promise.all([
-    countRows('profiles'),
-    countRows('admin_users'),
-    countRows('courses'),
-    countRows('volunteer_opportunities'),
-    countRows('user_learning_items'),
-    countRows('user_learning_items', (query) => query.eq('status', 'completed')),
-    countRows('notifications'),
-    countRows('announcements'),
-    countRows('announcements', (query) => query.eq('status', 'published')),
-    countRows('volunteer_opportunities', (query) => query.eq('is_active', true)),
-  ]);
-
-  return {
-    users,
-    admins,
-    courses,
-    opportunities,
-    learningItems,
-    completedLearning,
-    notifications,
-    announcements,
-    publishedAnnouncements,
-    activeOpportunities,
-  };
-}
-
-export interface AuditEntryInput {
+export interface AdminActionInput {
   action: string;
-  entityType?: string;
+  entityType: string;
   entityId?: string;
   metadata?: Record<string, unknown>;
 }
 
-/** Writes an audit entry. A failure is logged, never allowed to fail the action. */
-export async function logAdminAction(admin: AdminDTO, entry: AuditEntryInput): Promise<void> {
-  try {
-    await getSupabaseServer().from('admin_audit_log').insert({
+export async function logAdminAction(
+  admin: AdminDTO,
+  input: AdminActionInput
+): Promise<void> {
+  const { error } = await getSupabaseServer()
+    .from('admin_audit_log')
+    .insert({
       admin_id: admin.id,
       admin_email: admin.email,
-      action: entry.action,
-      entity_type: entry.entityType ?? null,
-      entity_id: entry.entityId ?? null,
-      metadata: entry.metadata ?? {},
+      action: input.action,
+      entity_type: input.entityType,
+      entity_id: input.entityId,
+      metadata: input.metadata ?? {},
     });
-  } catch (error) {
-    console.error('Failed to write admin audit entry:', error);
-  }
+  if (error) throw error;
 }
 
-/** The most recent audit entries, for a Super Admin's review screen. */
-export async function listAuditLog(limit = 100): Promise<
-  Array<{
-    id: string;
-    adminEmail: string | null;
-    action: string;
-    entityType: string | null;
-    entityId: string | null;
-    metadata: Record<string, unknown>;
-    createdAt: string;
-  }>
-> {
+export interface AuditLogEntry {
+  id: string;
+  adminId: string;
+  adminEmail: string;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
+export async function listAuditLog(limit = 100): Promise<AuditLogEntry[]> {
   const { data, error } = await getSupabaseServer()
     .from('admin_audit_log')
-    .select('id, admin_email, action, entity_type, entity_id, metadata, created_at')
+    .select('id, admin_id, admin_email, action, entity_type, entity_id, metadata, created_at')
     .order('created_at', { ascending: false })
     .limit(Math.max(1, Math.min(500, limit)));
   if (error) throw error;
   return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
     id: String(row.id),
-    adminEmail: (row.admin_email as string | null) ?? null,
-    action: String(row.action),
-    entityType: (row.entity_type as string | null) ?? null,
+    adminId: String(row.admin_id),
+    adminEmail: String(row.admin_email ?? ''),
+    action: String(row.action ?? ''),
+    entityType: String(row.entity_type ?? ''),
     entityId: (row.entity_id as string | null) ?? null,
     metadata: (row.metadata as Record<string, unknown>) ?? {},
     createdAt: String(row.created_at),
   }));
 }
 
-export { ADMIN_PERMISSIONS };
+/* -------------------------------------------------------------------------- */
+/* Scheduled announcements                                                    */
+/* -------------------------------------------------------------------------- */
+
+export interface ProcessedAnnouncements {
+  due: number;
+  published: number;
+  expired: number;
+}
+
+export async function processDueAnnouncements(): Promise<ProcessedAnnouncements> {
+  const now = new Date().toISOString();
+
+  const { data: due, error: dueError } = await getSupabaseServer()
+    .from('announcements')
+    .select('id')
+    .eq('status', 'scheduled')
+    .lte('publish_at', now);
+  if (dueError) throw dueError;
+  const dueIds = (due ?? []).map((row: Record<string, unknown>) => String(row.id));
+  let published = 0;
+  for (const id of dueIds) {
+    try {
+      await publishAnnouncement(id);
+      published += 1;
+    } catch {
+      // Continue with the next announcement; one failure must not block the rest.
+    }
+  }
+
+  const { data: expiring, error: expiryError } = await getSupabaseServer()
+    .from('announcements')
+    .select('id')
+    .eq('status', 'published')
+    .not('expires_at', 'is', null)
+    .lte('expires_at', now);
+  if (expiryError) throw expiryError;
+  const expiryIds = (expiring ?? []).map((row: Record<string, unknown>) => String(row.id));
+  let expired = 0;
+  for (const id of expiryIds) {
+    try {
+      const { error } = await getSupabaseServer()
+        .from('announcements')
+        .update({ status: 'expired', updated_at: now })
+        .eq('id', id);
+      if (error) throw error;
+      expired += 1;
+    } catch {
+      // Continue with the next announcement.
+    }
+  }
+
+  return { due: dueIds.length, published, expired };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Audience preview                                                           */
+/* -------------------------------------------------------------------------- */
+
+export interface AudiencePreview {
+  recipientCount: number;
+}
+
+export async function previewAnnouncementAudience(input: {
+  audienceType?: AnnouncementAudience | null;
+  audienceValues?: string[];
+  audienceRules?: AudienceRuleGroup[];
+}): Promise<AudiencePreview> {
+  const { audienceType, audienceValues, audienceRules } = input;
+  let profileIds: string[];
+
+  if (audienceRules && audienceRules.length > 0) {
+    profileIds = await resolveAudienceRules(audienceRules);
+  } else if (audienceType && audienceType !== 'all') {
+    profileIds = await resolveLegacyAudience(audienceType, audienceValues ?? []);
+  } else {
+    const { data, error } = await getSupabaseServer()
+      .from('profiles')
+      .select('id');
+    if (error) throw error;
+    profileIds = (data ?? []).map((row: Record<string, unknown>) => String(row.id));
+  }
+
+  return { recipientCount: profileIds.length };
+}
+
+async function resolveLegacyAudience(
+  audienceType: AnnouncementAudience,
+  values: string[]
+): Promise<string[]> {
+  switch (audienceType) {
+    case 'users':
+      return values;
+    case 'country':
+      return Array.from(await matchIds('profiles', 'id', 'country', values, 'in'));
+    case 'target_role':
+      return Array.from(await matchIds('profiles', 'id', 'target_role', values, 'in'));
+    case 'target_industry':
+      return Array.from(await matchIds('profiles', 'id', 'target_industry', values, 'in'));
+    case 'user_type':
+      return Array.from(await matchIds('profiles', 'id', 'user_type', values, 'in'));
+    default:
+      return [];
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* User search                                                                */
+/* -------------------------------------------------------------------------- */
+
+export interface AdminUserSearchResult {
+  id: string;
+  fullName: string | null;
+  username: string | null;
+  email: string | null;
+  creditBalance: number;
+  isAdmin: boolean;
+  adminRole: string | null;
+}
+
+export async function searchProfiles(query: string): Promise<AdminUserSearchResult[]> {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+
+  const { data, error } = await getSupabaseServer()
+    .from('profiles')
+    .select('id, full_name, username, email')
+    .or(`full_name.ilike.%${escapeLike(trimmed)}%,email.ilike.%${escapeLike(trimmed)}%,username.ilike.%${escapeLike(trimmed)}%`)
+    .limit(50);
+  if (error) throw error;
+
+  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
+    id: String(row.id),
+    fullName: (row.full_name as string | null) ?? null,
+    username: (row.username as string | null) ?? null,
+    email: (row.email as string | null) ?? null,
+    creditBalance: 0,
+    isAdmin: false,
+    adminRole: null,
+  }));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Admin analytics                                                            */
+/* -------------------------------------------------------------------------- */
+
+export interface AdminAnalytics {
+  totalUsers: number;
+  totalAdmins: number;
+  totalAnnouncements: number;
+  publishedAnnouncements: number;
+  totalCredits: number;
+}
+
+export async function getAdminAnalytics(): Promise<AdminAnalytics> {
+  const [
+    { count: totalUsers },
+    { count: totalAdmins },
+    { count: totalAnnouncements },
+    { count: publishedAnnouncements },
+  ] = await Promise.all([
+    getSupabaseServer().from('profiles').select('id', { count: 'exact', head: true }),
+    getSupabaseServer().from('admin_users').select('id', { count: 'exact', head: true }),
+    getSupabaseServer().from('announcements').select('id', { count: 'exact', head: true }),
+    getSupabaseServer()
+      .from('announcements')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'published'),
+  ]);
+
+  return {
+    totalUsers: totalUsers ?? 0,
+    totalAdmins: totalAdmins ?? 0,
+    totalAnnouncements: totalAnnouncements ?? 0,
+    publishedAnnouncements: publishedAnnouncements ?? 0,
+    totalCredits: 0,
+  };
+}

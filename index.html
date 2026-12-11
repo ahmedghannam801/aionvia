@@ -4,9 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Aionvia — Turn Your Ambition Into a Career Plan</title>
+    <!--
+      The title and every description below are the values in
+      `shared/siteMeta.ts`, written out so a crawler that does not run
+      JavaScript still sees them. `tests/site-meta.test.ts` fails when any of
+      them drifts from that file, which is what keeps the document, the
+      client's runtime metadata and the structured data saying one thing.
+    -->
     <meta
       name="description"
-      content="Aionvia is an AI-powered career development platform for students and young professionals: goals, skills, roadmaps, CVs, job applications and interview practice in one workspace."
+      content="Aionvia is an AI-powered career operating system for students and young professionals: goals, skills, roadmaps, CVs, job applications and interview practice in one bilingual workspace."
     />
     <meta name="author" content="Ahmed Ebrahim" />
     <!-- The landing page is public and may be indexed. The client sets this
@@ -17,7 +24,7 @@
     <meta property="og:title" content="Aionvia — Turn Your Ambition Into a Career Plan" />
     <meta
       property="og:description"
-      content="An AI-powered career development platform for students and young professionals: goals, skills, roadmaps, CVs, job applications and interview practice in one workspace."
+      content="Aionvia is an AI-powered career operating system for students and young professionals: goals, skills, roadmaps, CVs, job applications and interview practice in one bilingual workspace."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://aionvia.site/" />
@@ -32,7 +39,7 @@
     <meta name="twitter:title" content="Aionvia — Turn Your Ambition Into a Career Plan" />
     <meta
       name="twitter:description"
-      content="An AI-powered career development platform for students and young professionals."
+      content="Aionvia is an AI-powered career operating system for students and young professionals: goals, skills, roadmaps, CVs, job applications and interview practice in one bilingual workspace."
     />
     <meta name="twitter:image" content="https://aionvia.site/brand/og-image-1200x630.png" />
 
@@ -61,7 +68,7 @@
           "url": "https://aionvia.site/brand/icon-512.png"
         },
         "image": "https://aionvia.site/brand/og-image-1200x630.png",
-        "description": "Aionvia is an AI-powered career development platform for students and young professionals: goals, skills, roadmaps, CVs, job applications and interview practice in one workspace.",
+        "description": "Aionvia is an AI-powered career operating system for students and young professionals: goals, skills, roadmaps, CVs, job applications and interview practice in one bilingual workspace.",
         "sameAs": [
           "https://www.linkedin.com/company/aionvia",
           "https://www.facebook.com/aionvia",
@@ -91,7 +98,7 @@
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "Aionvia — Turn Your Ambition Into a Career Plan",
-        "description": "Aionvia is an AI-powered career operating system for students and young professionals: goals, skills, roadmaps, CVs, job applications, interview practice and volunteering opportunities in one bilingual workspace.",
+        "description": "Aionvia is an AI-powered career operating system for students and young professionals: goals, skills, roadmaps, CVs, job applications and interview practice in one bilingual workspace.",
         "url": "https://aionvia.site/",
         "isPartOf": {
           "@type": "WebSite",
@@ -111,11 +118,26 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon-180.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <script src="/theme-init.js"></script>
-    <!-- Google tag (gtag.js). The measurement id is public by design: it
-         identifies the property, not an account. The queue that feeds it is
-         set up by `src/lib/analytics.ts`, which also reports the page views
-         as the route changes. -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KVH4XKTE23"></script>
+    <!--
+      The Google tag is NOT requested from this document.
+
+      `src/lib/analytics.ts` owns it: it creates the data layer queue, then
+      requests `gtag.js` for the measurement id the build was configured with
+      (`VITE_GA_MEASUREMENT_ID`, else `G-KVH4XKTE23`). One owner means one
+      measurement id and one configuration.
+
+      It used to be requested here as well, with the id written out by hand.
+      A deployment then configured a *different* id inline, in a `<script>`
+      without `src`, and the strict CSP (`script-src 'self' blob:
+      https://www.googletagmanager.com`, no `unsafe-inline`) blocked it. The
+      tag never configured, so every visitor was measured against nothing.
+
+      Two rules follow from that, and `scripts/verify-document-csp.mjs`
+      enforces both on the built document: no inline script may appear in the
+      document (the CSP would block it), and the measurement id may not be
+      written into the HTML at all.
+    -->
+    <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- The application reads the candidate's own records from Supabase as
@@ -123,7 +145,20 @@
          bundle is still parsing rather than after it. -->
     <link rel="preconnect" href="https://ciihprsfdojzvjnqgbxl.supabase.co" crossorigin>
     <link rel="dns-prefetch" href="https://ciihprsfdojzvjnqgbxl.supabase.co">
-    <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!--
+      Only the weights the interface actually renders are requested.
+
+      `font-light` (300) is not used anywhere, `font-serif` is not used, and the
+      italic face is used by nine elements; requesting the full family fetched
+      seven Plus Jakarta Sans files, five of which no rule could ever match.
+      The Cyrillic, Greek and Vietnamese subsets are not requested either: the
+      product ships English and Arabic. `display=swap` keeps text visible while
+      the faces load, so the request cannot block first paint.
+
+      Gelasio and Roboto Mono are kept because they are genuinely rendered: the
+      CV templates use Gelasio, the admin tables use the mono face.
+    -->
+    <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
   </head>
   <body class="antialiased">
     <div id="root"></div>

@@ -32,6 +32,7 @@ import {
   Star,
   Trash2,
   TrendingUp,
+  User,
   Users,
   CreditCard,
   DollarSign,
@@ -52,6 +53,10 @@ import { AdminSubscriptionsPanel } from '../admin/AdminSubscriptionsPanel';
 import { AdminRevenuePanel } from '../admin/AdminRevenuePanel';
 import { CvTemplatesPanel } from '../admin/CvTemplatesPanel';
 import { CreditMonitorPanel } from '../admin/CreditMonitorPanel';
+import { UserDirectoryPanel } from '../admin/UserDirectoryPanel';
+import { CreditGrantPanel } from '../admin/CreditGrantPanel';
+import { AdminManagementPanel } from '../admin/AdminManagementPanel';
+
 import { EvidenceReviewPanel } from '../admin/EvidenceReviewPanel';
 import { EmailManagementPanel } from '../admin/EmailManagementPanel';
 import {
@@ -97,7 +102,10 @@ type AdminTab =
   | 'subscriptions'
   | 'revenue'
   | 'cv-templates'
-  | 'credits';
+  | 'credits'
+  | 'user-directory'
+  | 'credit-grant'
+  | 'admin-management';
 
 const ROLE_OPTIONS: AdminRole[] = [
   'super_admin',
@@ -1282,6 +1290,15 @@ export const AdminCenterView: React.FC = () => {
     if (permissions.has('credits.read')) {
       entries.push({ id: 'credits', label: t('Tokens & CV Activity'), icon: Coins });
     }
+    if (permissions.has('users.read')) {
+      entries.push({ id: 'user-directory', label: t('User Directory'), icon: User });
+    }
+    if (permissions.has('credits.grant')) {
+      entries.push({ id: 'credit-grant', label: t('Grant Credits'), icon: Coins });
+    }
+    if (permissions.has('admin.manage')) {
+      entries.push({ id: 'admin-management', label: t('Admin Management'), icon: Shield });
+    }
     return entries;
   }, [permissions, t]);
 
@@ -1488,6 +1505,9 @@ export const AdminCenterView: React.FC = () => {
         <CvTemplatesPanel canWrite={permissions.has('plans.manage')} />
       )}
       {tab === 'credits' && <CreditMonitorPanel />}
+      {tab === 'user-directory' && <UserDirectoryPanel />}
+      {tab === 'credit-grant' && <CreditGrantPanel />}
+      {tab === 'admin-management' && <AdminManagementPanel />}
 
       {tabs.length === 1 && (
         <div className={`${CARD} p-6 text-center text-xs text-[var(--text-secondary)]`}>

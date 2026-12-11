@@ -165,7 +165,7 @@ describe('the contact page', () => {
     assert.match(page.html, /<h1>Business Information<\/h1>/);
     assert.match(page.html, /Business details/);
     assert.match(page.html, /Tanta, Egypt/);
-    assert.match(page.html, /aionvia09@gmail\.com/);
+    assert.match(page.html, /aionvia@aionvia\.site/);
     assert.match(page.html, /href="\/refund-policy"/);
     assert.match(page.html, /href="\/terms"/);
     assert.match(page.html, /href="\/privacy"/);
@@ -177,7 +177,7 @@ describe('the contact page', () => {
     assert.equal(page.status, 200);
     assert.match(page.contentType, /text\/html/);
     assert.match(page.html, /<h1>Refund Policy<\/h1>/);
-    assert.match(page.html, /aionvia09@gmail\.com/);
+    assert.match(page.html, /aionvia@aionvia\.site/);
   });
 
   it('is linked from the footer of every public page', async () => {
@@ -330,8 +330,8 @@ describe('the sitemap', () => {
       { path: '/' },
       { path: '/about' },
     ]);
-    assert.match(xml, /<loc>https:\/\/aionvia\.pages\.dev\/<\/loc>/);
-    assert.match(xml, /<loc>https:\/\/aionvia\.pages\.dev\/about<\/loc>/);
+    assert.match(xml, /<loc>https:\/\/aionvia\.site\/<\/loc>/);
+    assert.match(xml, /<loc>https:\/\/aionvia\.site\/about<\/loc>/);
     // The sitemap must carry the current origin only: neither the predecessor
     // origin nor the older legacy origin may appear in it.
     assert.equal(xml.includes('careerdev4ai'), false);
@@ -384,7 +384,7 @@ describe('robots.txt', () => {
   });
 
   it('points at the sitemap', () => {
-    assert.match(buildRobotsTxt(), /^Sitemap: https:\/\/aionvia\.pages\.dev\/sitemap\.xml$/m);
+    assert.match(buildRobotsTxt(), /^Sitemap: https:\/\/aionvia\.site\/sitemap\.xml$/m);
   });
 
   it('matches the copy that is deployed as a static file', () => {
@@ -432,7 +432,7 @@ describe('the document metadata of the application', () => {
     assert.equal(websiteSchema().name, website.name);
     assert.equal(websiteSchema().url, website.url);
     assert.equal((websiteSchema().alternateName as string[])[0], website.alternateName[0]);
-    assert.match(html, /<link rel="canonical" href="https:\/\/aionvia\.pages\.dev\/"\s*\/>/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/aionvia\.site\/"\s*\/>/);
     assert.match(html, /<meta property="og:site_name" content="Aionvia"\s*\/>/);
     assert.match(html, /<title>Aionvia — Turn Your Ambition Into a Career Plan<\/title>/);
   });

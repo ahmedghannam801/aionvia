@@ -24,6 +24,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
   // where a candidate without a role picks their first one.
   const [selectedRole, setSelectedRole] = useState<TargetRole>(targetRole ?? TARGET_ROLES[0]);
   const [compareRole, setCompareRole] = useState<TargetRole | null>(null);
+  const levelFilter: 'all' | TargetRole['level'] = 'all';
 
   const isSaved = (roleId: string) => savedRoles.some(r => r.id === roleId);
 
@@ -116,7 +117,9 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
               </div>
 
               <div className="space-y-1.5 text-xs text-[var(--text-secondary)]">
-                <div><strong>{t('Salary:')}</strong> <span className="font-mono text-[var(--color-success-strong)]">{selectedRole.salaryRange}</span></div>
+                <div>
+                  <strong>{t('Salary:')}</strong> <span className="font-mono text-[var(--color-success-strong)]">{selectedRole.salaryRange}</span> <span className="text-[var(--text-muted)]">(USD — international market data)</span>
+                </div>
                 <div><strong>{t('Experience:')}</strong> {selectedRole.experienceExpectation}</div>
               </div>
 
@@ -169,7 +172,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
               </div>
 
               <div className="space-y-1.5 text-xs text-[var(--text-secondary)]">
-                <div><strong>{t('Salary:')}</strong> <span className="font-mono text-[var(--color-success-strong)]">{compareRole.salaryRange}</span></div>
+                <div><strong>{t('Salary:')}</strong> <span className="font-mono text-[var(--color-success-strong)]">{compareRole.salaryRange}</span> <span className="text-[var(--text-muted)]">(USD — international market data)</span></div>
                 <div><strong>{t('Experience:')}</strong> {compareRole.experienceExpectation}</div>
               </div>
 
@@ -209,6 +212,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
             <TargetRolePicker
               selectedRoleId={selectedRole.id}
               onSelect={setSelectedRole}
+              levelFilter={levelFilter}
               renderSpecialisation={(role) => {
                 const isCurrentTarget = targetRole?.id === role.id;
                 const isSelected = selectedRole.id === role.id;
@@ -260,7 +264,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
                     </p>
 
                     <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)]/70 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-                      <span className="font-mono text-[var(--color-success-strong)]">{role.salaryRange.split(' ')[0]}</span>
+                      <span className="font-mono text-[var(--color-success-strong)]">{role.salaryRange}</span> <span className="text-[var(--text-muted)]">(USD)</span>
                       <span className="hover:text-[var(--color-primary-text)] font-medium">{t('Inspect Specification →')}</span>
                     </div>
                   </StaggerItem>
@@ -304,7 +308,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
               <div className="flex flex-wrap gap-4 pt-2 text-xs text-[var(--text-secondary)]">
                 <div>
                   <span className="font-semibold text-[var(--text-primary)]">{t('Salary Expectation:')}</span>{' '}
-                  <span className="font-mono text-[var(--color-success-strong)]">{selectedRole.salaryRange}</span>
+                  <span className="font-mono text-[var(--color-success-strong)]">{selectedRole.salaryRange}</span> <span className="text-[var(--text-muted)]">(USD — international market data)</span>
                 </div>
                 <div>
                   <span className="font-semibold text-[var(--text-primary)]">{t('Experience Expected:')}</span> {selectedRole.experienceExpectation}

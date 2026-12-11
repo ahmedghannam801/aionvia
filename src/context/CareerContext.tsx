@@ -3208,6 +3208,23 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     root.setAttribute('lang', settings.language);
   }, [settings.theme, settings.language]);
 
+  // The interface language and the theme are written to the cache whatever the
+  // session state is.
+  //
+  // A visitor who is not signed in has no account to carry them, and the cache
+  // refresh further down only runs for a hydrated session — so without this
+  // the language a visitor picked was lost on reload and the page came back
+  // in English. That is exactly what the audit saw. For a signed-in user the
+  // same write is harmless: the account stays the source of truth and this is
+  // only its local mirror.
+  useEffect(() => {
+    try {
+      localStorage.setItem('careerpilot_settings', JSON.stringify(settings));
+    } catch {
+      /* A browser with storage disabled still gets the change for this session. */
+    }
+  }, [settings]);
+
   // Persistence to server & localStorage
   //
   // B.3.9 (finding C-1): the aggregate POST /api/state is NO LONGER called

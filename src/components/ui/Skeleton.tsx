@@ -57,4 +57,26 @@ export const SkeletonCard: React.FC<{ className?: string }> = ({ className = '' 
   </div>
 );
 
+/**
+ * A list of reserved cards, for a panel whose rows are still arriving.
+ *
+ * The list is a live region with a label, so a screen reader announces that
+ * content is loading instead of the empty state the panel would otherwise
+ * show. The empty state and the loading state mean different things — "you
+ * have nothing" and "it has not arrived yet" — and a panel that renders the
+ * first while the second is true tells the reader a lie.
+ */
+export const SkeletonList: React.FC<{ count?: number; className?: string; label?: string }> = ({
+  count = 3,
+  className = '',
+  label,
+}) => (
+  <div className={`space-y-3 ${className}`} role="status" aria-live="polite">
+    {label ? <span className="sr-only">{label}</span> : null}
+    {Array.from({ length: count }).map((_, index) => (
+      <SkeletonCard key={index} />
+    ))}
+  </div>
+);
+
 export default Skeleton;

@@ -19,6 +19,9 @@ import { useAIProcessing } from '../../lib/useAIProcessing';
 import { aiButtonLabel } from '../../lib/aiTokenCosts';
 import { Reveal, Stagger, StaggerItem } from '../motion/Motion';
 import { EmptyState } from '../ui/EmptyState';
+import { SkeletonList } from '../ui/Skeleton';
+import { ErrorState } from '../ui/ErrorState';
+import { usePanelState } from '../../hooks/usePanelState';
 import { TabButtons, tabButtonClassName } from '../ui/TabButtons';
 
 export const DocumentsView: React.FC<{ onNavigate: (view: string) => void }> = ({ onNavigate }) => {
@@ -34,7 +37,14 @@ export const DocumentsView: React.FC<{ onNavigate: (view: string) => void }> = (
     generateAiCoverLetter, 
     applications,
     aiPreferences,
-    privacyPreferences, t} = useCareer();
+    privacyPreferences,
+    isHydrated,
+    hydrationError,
+    t} = useCareer();
+
+  // The panel has four states — loading, error, empty and populated — and
+  // only the last two belong to the content below.
+  const panel = usePanelState(isHydrated, hydrationError);
 
   // AI requests are opt-in for writing and for sharing the career graph with
   // the provider. Both Settings controls must be on before the button runs.
@@ -131,6 +141,29 @@ export const DocumentsView: React.FC<{ onNavigate: (view: string) => void }> = (
     }
   };
 
+  if (panel.isLoading) {
+    return (
+      <Reveal className="space-y-6">
+        <SkeletonList count={4} label={t('Loading your documents…')} />
+      </Reveal>
+    );
+  }
+
+  if (panel.hasError) {
+    return (
+      <Reveal className="space-y-6">
+        <ErrorState
+          title={t('Your documents could not be loaded')}
+          description={t(
+            'The records could not be read from the database. Nothing has been lost — reload the page to try again.',
+          )}
+          retryLabel={t('Reload')}
+          onRetry={() => window.location.reload()}
+        />
+      </Reveal>
+    );
+  }
+
   return (
     <Reveal className="space-y-6">
       {/* Top Header */}
@@ -144,7 +177,9 @@ export const DocumentsView: React.FC<{ onNavigate: (view: string) => void }> = (
             {t('My Documents & Workspaces')}
           </h1>
           <p className="text-xs text-[var(--text-secondary)] mt-1">
-            Centralized management for your CV versions, tailored cover letters, certifications, and portfolio assets.
+            {t(
+              'Centralized management for your CV versions, tailored cover letters, certifications, and portfolio assets.',
+            )}
           </p>
         </div>
 

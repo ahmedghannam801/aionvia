@@ -30,6 +30,7 @@ import {
   BRAND_URL,
   BRAND_LEGACY_ORIGINS,
 } from '../../shared/brand';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../shared/siteMeta';
 
 /** The canonical origin. It is overridable for a preview deployment. */
 const SITE_ORIGIN =
@@ -88,6 +89,8 @@ export interface RouteMeta {
   robots: string;
   /** The JSON-LD blocks to publish. */
   jsonLd?: unknown[];
+  /** The language of this page for the html lang attribute. */
+  lang?: string;
 }
 
 /**
@@ -98,9 +101,12 @@ export interface RouteMeta {
  */
 const VIEW_META: Record<string, { title: string; description: string }> = {
   landing: {
-    title: `Aionvia — Turn Your Ambition Into a Career Plan`,
-    description:
-      'Aionvia is an AI-powered career operating system for students and young professionals: goals, skills, roadmaps, CVs, job applications, interview practice and volunteering opportunities in one bilingual workspace.',
+    // The home page's title and description are the site's, and they are
+    // written once, in `shared/siteMeta.ts`. The static document carries the
+    // same two values, so the description a crawler indexes is the one the
+    // browser shows after the application has hydrated.
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
   onboarding: {
     title: `Set up your career plan | ${SITE_NAME}`,
@@ -142,6 +148,11 @@ const VIEW_META: Record<string, { title: string; description: string }> = {
     description:
       'Track your skills, see the level you have reached in each of them, and find the gap between that and the role you are targeting.',
   },
+  assessment: {
+    title: `Skills assessment | ${SITE_NAME}`,
+    description:
+      'Assess your current skill level against your target role, record the result, and see how it closes a gap in your record.',
+  },
   learning: {
     title: `Learning hub | ${SITE_NAME}`,
     description:
@@ -162,6 +173,11 @@ const VIEW_META: Record<string, { title: string; description: string }> = {
     description:
       'Collect the evidence that proves your capability: repositories, demos, certificates, projects and assessments.',
   },
+  experiences: {
+    title: `Experience Hub | ${SITE_NAME}`,
+    description:
+      'Experiences, projects and achievements you have completed, ranked against the skill gaps in your record.',
+  },
   'cv-studio': {
     title: `CV studio | ${SITE_NAME}`,
     description:
@@ -176,6 +192,11 @@ const VIEW_META: Record<string, { title: string; description: string }> = {
     title: `Jobs and training | ${SITE_NAME}`,
     description:
       'Track the roles you are aiming at and the training that prepares you for them.',
+  },
+  'job-discovery': {
+    title: `Job Discovery | ${SITE_NAME}`,
+    description:
+      'See what the job market looks like from where you stand: openings you match, skills employers want, and how you compare.',
   },
   applications: {
     title: `Applications | ${SITE_NAME}`,
@@ -234,9 +255,10 @@ const PUBLIC_PROFILE_META = {
  */
 export function routeMetaFor(
   view: string,
-  options: { isPublicProfile?: boolean } = {}
+  options: { isPublicProfile?: boolean; lang?: 'en' | 'ar' } = {}
 ): RouteMeta {
   const isPublicProfile = options.isPublicProfile === true;
+  const lang = options.lang ?? 'en';
   const entry = isPublicProfile ? PUBLIC_PROFILE_META : VIEW_META[view];
 
   const title = entry?.title ?? `${SITE_NAME}`;
@@ -248,12 +270,20 @@ export function routeMetaFor(
   // else is behind authentication.
   const isPublic = view === 'landing' || isPublicProfile;
 
+  // No reciprocal hreflang is emitted for SPA views. The application is a
+  // single hash-routed document served from one URL, so every language
+  // variant would resolve to the same address — declaring alternates would
+  // mislead crawlers into thinking distinct language URLs exist. Genuine,
+  // reciprocal hreflang (en <-> ar <-> x-default at distinct URLs) is
+  // published only by the server-rendered public pages in server/seo/.
+
   return {
     title,
     description,
     canonical: SITE_URL,
     robots: isPublic ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
     jsonLd: isPublic ? buildPublicJsonLd(view, title, description) : undefined,
+    lang,
   };
 }
 

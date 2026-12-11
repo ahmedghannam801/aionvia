@@ -136,14 +136,10 @@ export function registerSubscriptionRoutes(app: Express): void {
   // a retried request or two tabs open at once pay out exactly once. The
   // answer says how much was actually granted, so a press that changed nothing
   // is reported as having changed nothing.
+  //
+  // IMPORTANT: Free daily credits work BOTH during and after the grace period.
+  // This route is NOT gated by the grace period.
   app.post('/api/credits/daily/claim', requireAuth, async (req: AuthedRequest, res: Response) => {
-    if (!isMonetizationEnabled()) {
-      return res.status(410).json({
-        success: false,
-        code: 'PLATFORM_IS_FREE',
-        error: FREE_ACCESS_MESSAGE,
-      });
-    }
     try {
       const result = await claimDailyTokenReward(req.authUser!.id);
 
@@ -450,9 +446,9 @@ export function registerSubscriptionRoutes(app: Express): void {
   // Admin: Manual AI Credit Grants
   //
   // A grant is the platform's own money operation: it is how a candidate is
-  // given tokens. While the platform is free there is no token economy — no
+  // given tokens. During the grace period there is no token economy — no
   // balance is read and no balance gates anything — so the operation is
-  // withdrawn rather than left half-working. The ledger's history is untouched
+  // rejected rather than left half-working. The ledger's history is untouched
   // and stays readable in the credit monitor.
   app.post(
     '/api/admin/credits/grant',
@@ -518,5 +514,6 @@ export function registerSubscriptionRoutes(app: Express): void {
       }
     }
   );
+
 }
 

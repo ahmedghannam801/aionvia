@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useId } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X, Lock, Mail, User, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { Browser } from '@capacitor/browser';
@@ -45,6 +45,9 @@ export const AuthModal: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const nameId = useId();
+  const emailId = useId();
+  const passwordId = useId();
   // The acceptance of the Terms & Conditions and the Privacy Policy.
   //
   // It is a separate piece of state, not a derived value, because it has to
@@ -271,7 +274,7 @@ export const AuthModal: React.FC = () => {
           <button
             onClick={close}
             aria-label={t('Close modal')}
-            className="absolute top-4 end-4 sm:top-5 sm:end-5 p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--surface-secondary)] transition-colors"
+            className="absolute top-4 end-4 sm:top-5 sm:end-5 p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--surface-secondary)] transition-colors touch-target"
           >
             <X className="w-4 h-4" />
           </button>
@@ -284,21 +287,25 @@ export const AuthModal: React.FC = () => {
             <Logo variant="full" className="w-24 sm:w-28 h-auto" />
             <div>
               <h3 className="font-bold text-base text-[var(--text-primary)]">
-                {mode === 'login' ? 'Sign in to Aionvia' : mode === 'register' ? 'Create Your Account' : 'Reset Password'}
+                {mode === 'login'
+                  ? t('Sign in to Aionvia')
+                  : mode === 'register'
+                    ? t('Create Your Account')
+                    : t('Reset Password')}
               </h3>
               <p className="text-xs text-[var(--text-secondary)] mt-0.5">{t('Secure career state sync')}</p>
             </div>
           </div>
 
           {displayedError && (
-            <div className="p-3 rounded-lg bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/20 text-xs text-[var(--color-danger)] flex items-center gap-2">
+            <div role="status" aria-live="polite" className="p-3 rounded-lg bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/20 text-xs text-[var(--color-danger)] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{displayedError}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="p-3 rounded-lg bg-[var(--color-success-surface)] border border-[var(--color-success-strong)]/20 text-xs text-[var(--color-success-strong)] flex items-center gap-2">
+            <div role="status" aria-live="polite" className="p-3 rounded-lg bg-[var(--color-success-surface)] border border-[var(--color-success-strong)]/20 text-xs text-[var(--color-success-strong)] flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>{successMsg}</span>
             </div>
@@ -313,7 +320,7 @@ export const AuthModal: React.FC = () => {
                 className="w-full py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-secondary)] hover:bg-[var(--surface-main)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
               >
                 <GoogleIcon />
-                <span>{oauthProvider === 'google' ? 'Redirecting…' : 'Continue with Google'}</span>
+                <span>{oauthProvider === 'google' ? t('Redirecting…') : t('Continue with Google')}</span>
               </button>
               <button
                 type="button"
@@ -322,7 +329,7 @@ export const AuthModal: React.FC = () => {
                 className="w-full py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-secondary)] hover:bg-[var(--surface-main)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
               >
                 <LinkedInIcon />
-                <span>{oauthProvider === 'linkedin_oidc' ? 'Redirecting…' : 'Continue with LinkedIn'}</span>
+                <span>{oauthProvider === 'linkedin_oidc' ? t('Redirecting…') : t('Continue with LinkedIn')}</span>
               </button>
               <button
                 type="button"
@@ -331,11 +338,11 @@ export const AuthModal: React.FC = () => {
                 className="w-full py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-secondary)] hover:bg-[var(--surface-main)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
               >
                 <GitHubIcon />
-                <span>{oauthProvider === 'github' ? 'Redirecting…' : 'Continue with GitHub'}</span>
+                <span>{oauthProvider === 'github' ? t('Redirecting…') : t('Continue with GitHub')}</span>
               </button>
               <div className="flex items-center gap-2 pt-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                 <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-                <span>or continue with email</span>
+                <span>{t('or continue with email')}</span>
                 <span className="h-px flex-1 bg-[var(--border-subtle)]" />
               </div>
             </div>
@@ -344,12 +351,15 @@ export const AuthModal: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             {mode === 'register' && (
               <div>
-                <label className="block font-semibold text-[var(--text-secondary)] mb-1">{t('Full Name')}</label>
+                <label htmlFor={nameId} className="block font-semibold text-[var(--text-secondary)] mb-1">{t('Full Name')}</label>
                 <div className="relative">
                   <User className="w-4 h-4 text-[var(--text-muted)] absolute start-3 top-2.5" />
                   <input
+                    id={nameId}
                     type="text"
                     required
+                    autoComplete="name"
+                    aria-invalid={error && mode === 'register' ? true : undefined}
                     value={name}
                     onChange={e => setName(e.target.value)}
                     placeholder={t('e.g. Your full name')}
@@ -360,15 +370,18 @@ export const AuthModal: React.FC = () => {
             )}
 
             <div>
-              <label className="block font-semibold text-[var(--text-secondary)] mb-1">{t('Email Address')}</label>
+              <label htmlFor={emailId} className="block font-semibold text-[var(--text-secondary)] mb-1">{t('Email Address')}</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-[var(--text-muted)] absolute start-3 top-2.5" />
                 <input
+                  id={emailId}
                   type="email"
                   required
+                  autoComplete="email"
+                  aria-invalid={Boolean(displayedError || error) ? true : undefined}
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  placeholder="name@company.com"
+                  placeholder={t('name@company.com')}
                   className="w-full ps-9 pe-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
                 />
               </div>
@@ -377,7 +390,7 @@ export const AuthModal: React.FC = () => {
             {mode !== 'forgot' && (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="font-semibold text-[var(--text-secondary)]">{t('Password')}</label>
+                  <label htmlFor={passwordId} className="font-semibold text-[var(--text-secondary)]">{t('Password')}</label>
                   {mode === 'login' && (
                     <button
                       type="button"
@@ -391,8 +404,11 @@ export const AuthModal: React.FC = () => {
                 <div className="relative">
                   <Lock className="w-4 h-4 text-[var(--text-muted)] absolute start-3 top-2.5" />
                   <input
+                    id={passwordId}
                     type="password"
                     required
+                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                    aria-invalid={Boolean(displayedError || error) ? true : undefined}
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••"
@@ -449,7 +465,7 @@ export const AuthModal: React.FC = () => {
               disabled={loading || (mode === 'register' && (!termsAvailable || !consentAccepted))}
               className="w-full py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-secondary)] text-[var(--color-on-primary)] font-semibold flex items-center justify-center gap-2 transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <span>{loading ? 'Processing...' : mode === 'login' ? 'Sign In' : mode === 'register' ? 'Create Account' : 'Send Reset Link'}</span>
+              <span>{loading ? t('Processing…') : mode === 'login' ? t('Sign In') : mode === 'register' ? t('Create Account') : t('Send Reset Link')}</span>
               <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </button>
           </form>
@@ -457,7 +473,7 @@ export const AuthModal: React.FC = () => {
           <div className="pt-2 border-t border-[var(--border-subtle)] text-center text-xs text-[var(--text-secondary)]">
             {mode === 'login' ? (
               <p>
-                Don't have an account yet?{' '}
+                {t("Don't have an account yet?")}{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('register')}
@@ -468,7 +484,7 @@ export const AuthModal: React.FC = () => {
               </p>
             ) : (
               <p>
-                Already registered?{' '}
+                {t('Already registered?')}{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('login')}

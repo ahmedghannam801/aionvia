@@ -33,9 +33,9 @@ test('the business information page publishes the business, its location and its
   // The location a reviewer checks first.
   assert.match(html, /Tanta, Egypt/);
   // The mailbox the business answers on.
-  assert.match(html, /aionvia09@gmail\.com/);
+  assert.match(html, /aionvia@aionvia\.site/);
   // The website the service is bought from.
-  assert.match(html, /https:\/\/aionvia\.pages\.dev/);
+  assert.match(html, /https:\/\/aionvia\.site/);
   // What the product actually is.
   assert.match(html, /online career development SaaS platform/);
   // The legal documents.
@@ -72,10 +72,10 @@ test('the business information page publishes the location without inventing an 
 
 test('the business contact email is published once and read from one place', () => {
   assert.equal(BUSINESS_CONTACT.email, BUSINESS_EMAIL);
-  assert.equal(BUSINESS_EMAIL, 'aionvia09@gmail.com');
+  assert.equal(BUSINESS_EMAIL, 'aionvia@aionvia.site');
 
   const html = renderPublicPage(buildBusinessInformationPage('en'));
-  assert.match(html, /mailto:aionvia09@gmail\.com/);
+  assert.match(html, /mailto:aionvia@aionvia\.site/);
 });
 
 test('the Arabic business information page is a real RTL document with the same facts', () => {
@@ -85,7 +85,7 @@ test('the Arabic business information page is a real RTL document with the same 
   assert.match(html, /المعلومات التجارية/);
   assert.match(html, /Aionvia/);
   assert.match(html, /Tanta, Egypt/);
-  assert.match(html, /aionvia09@gmail\.com/);
+  assert.match(html, /aionvia@aionvia\.site/);
   assert.match(html, /href="\/refund-policy\/ar"/);
   assert.match(html, /href="\/terms"/);
 });
@@ -95,7 +95,7 @@ test('the contact page is public, carries the location and links to the business
 
   assert.match(html, /<h1>Contact Us<\/h1>/);
   assert.match(html, /Tanta, Egypt/);
-  assert.match(html, /aionvia09@gmail\.com/);
+  assert.match(html, /aionvia@aionvia\.site/);
   assert.match(html, /href="\/business-information"/);
   assert.match(html, /href="\/refund-policy"/);
   assert.match(html, /<html lang="en" dir="ltr">/);
@@ -113,7 +113,7 @@ test('the refund policy page is public and explains how a refund is asked for', 
   assert.match(html, /Your right to request a refund/);
   assert.match(html, /Billing disputes and payment issues/);
   // The address the request is sent to.
-  assert.match(html, /aionvia09@gmail\.com/);
+  assert.match(html, /aionvia@aionvia\.site/);
   // The digital-service conditions.
   assert.match(html, /digital/);
   assert.match(html, /href="\/business-information"/);
@@ -128,7 +128,7 @@ test('the Arabic refund policy is RTL and publishes the Arabic sections', () => 
   assert.match(html, /سياسة الاسترداد/);
   assert.match(html, /إلغاء الاشتراك/);
   assert.match(html, /حقك في طلب الاسترداد/);
-  assert.match(html, /aionvia09@gmail\.com/);
+  assert.match(html, /aionvia@aionvia\.site/);
   assert.match(html, /href="\/contact\/ar"/);
 });
 

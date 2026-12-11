@@ -182,8 +182,8 @@ export const ProductPreview: React.FC = () => {
                       {phaseIndex + 1}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[var(--text-primary)]">{phase.title}</div>
-                      <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)]">{phase.goal}</p>
+                      <div className="text-xs font-bold text-[var(--text-primary)]">{t(phase.title)}</div>
+                      <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)]">{t(phase.goal)}</p>
                     </div>
                   </div>
                   <ul className="mt-2.5 space-y-1 ps-8">
@@ -191,7 +191,7 @@ export const ProductPreview: React.FC = () => {
                       milestone.tasks.slice(0, 2).map((task) => (
                         <li key={task.title} className="flex items-start gap-1.5 text-[11px] leading-snug text-[var(--text-secondary)]">
                           <Circle className="mt-1 h-1.5 w-1.5 shrink-0 fill-[var(--text-muted)] text-[var(--text-muted)]" />
-                          <span className="min-w-0 flex-1">{task.title}</span>
+                          <span className="min-w-0 flex-1">{t(task.title)}</span>
                           <span className="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">{task.estimatedHours}h</span>
                         </li>
                       ))
@@ -217,7 +217,7 @@ export const ProductPreview: React.FC = () => {
               {gaps.slice(0, 6).map((gap) => (
                 <li key={gap.name} className="flex items-center gap-2.5">
                   <span className="w-28 shrink-0 truncate text-[11px] font-semibold text-[var(--text-primary)]">
-                    {gap.name}
+                    {t(gap.name)}
                   </span>
                   <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-secondary)]">
                     <span
@@ -248,8 +248,8 @@ export const ProductPreview: React.FC = () => {
                   <Sparkles className="h-3 w-3" />
                   <span>{t('Next best action')}</span>
                 </div>
-                <div className="mt-2 text-sm font-bold text-[var(--text-primary)]">{firstTask.title}</div>
-                <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">{firstTask.rationale}</p>
+                <div className="mt-2 text-sm font-bold text-[var(--text-primary)]">{t(firstTask.title)}</div>
+                <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">{t(firstTask.rationale)}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-[var(--text-muted)]">
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" />
@@ -257,12 +257,12 @@ export const ProductPreview: React.FC = () => {
                   </span>
                   <span className="inline-flex items-center gap-1 capitalize">
                     <CheckCircle2 className="h-3 w-3" />
-                    {firstTask.difficulty}
+                    {t(firstTask.difficulty)}
                   </span>
                   {firstTask.primarySkillName && (
                     <span className="inline-flex items-center gap-1">
                       <Target className="h-3 w-3" />
-                      {firstTask.primarySkillName}
+                      {t(firstTask.primarySkillName)}
                     </span>
                   )}
                 </div>

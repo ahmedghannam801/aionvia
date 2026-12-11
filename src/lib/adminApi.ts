@@ -622,6 +622,8 @@ export async function fetchAdminSubscriptions(): Promise<AdminSubscriptionRow[]>
 }
 
 
+
+
 export async function fetchAdminRevenue(filter?: {
   from?: string;
   to?: string;
@@ -893,6 +895,198 @@ export async function sendAdminEmailCampaign(id: string): Promise<number> {
     { method: 'POST', body: JSON.stringify({}) },
   );
   return response.queued;
+}
+
+/* -------------------------------------------------------------------------- */
+/* User Directory & Management                                                */
+/* -------------------------------------------------------------------------- */
+
+export interface AdminUserDetail {
+  id: string;
+  fullName: string | null;
+  username: string | null;
+  email: string | null;
+  userType: string | null;
+  targetRole: string | null;
+  targetIndustry: string | null;
+  country: string | null;
+  city: string | null;
+  onboardingCompleted: boolean | null;
+  isPublic: boolean | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  creditBalance: number;
+  creditLedgerCount: number;
+  isAdmin: boolean;
+  adminRole: string | null;
+  adminStatus: string | null;
+  adminPermissions: string[];
+}
+
+export interface AdminUserDirectoryFilters {
+  query?: string;
+  userType?: string;
+  targetRole?: string;
+  country?: string;
+  onboardingCompleted?: boolean;
+  sortBy?: 'newest' | 'oldest' | 'activity' | 'name';
+  page?: number;
+  pageSize?: number;
+}
+
+export interface AdminUserDirectoryResult {
+  users: AdminUserDetail[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export async function searchAdminUsersExtended(
+  filters: AdminUserDirectoryFilters
+): Promise<AdminUserDirectoryResult> {
+  const params = new URLSearchParams();
+  if (filters.query) params.set('query', filters.query);
+  if (filters.userType) params.set('user_type', filters.userType);
+  if (filters.targetRole) params.set('target_role', filters.targetRole);
+  if (filters.country) params.set('country', filters.country);
+  if (filters.onboardingCompleted !== undefined) {
+    params.set('onboarding_completed', String(filters.onboardingCompleted));
+  }
+  if (filters.sortBy) params.set('sort_by', filters.sortBy);
+  if (filters.page) params.set('page', String(filters.page));
+  if (filters.pageSize) params.set('page_size', String(filters.pageSize));
+
+  const query = params.toString() ? `?${params.toString()}` : '';
+  return request<AdminUserDirectoryResult>(`/api/admin/users/search${query}`);
+}
+
+export async function fetchUserDetail(profileId: string): Promise<AdminUserDetail> {
+  const data = await request<{ user: AdminUserDetail }>(
+    `/api/admin/users/${encodeURIComponent(profileId)}`
+  );
+  return data.user;
+}
+
+export interface AdminCreditLedgerEntry {
+  id: string;
+  profileId: string;
+  amount: number;
+  runningBalance: number;
+  operation: string;
+  sourceType: string;
+  sourceId: string | null;
+  aiActionType: string | null;
+  idempotencyKey: string;
+  description: string | null;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
+export async function fetchUserCreditHistory(
+  profileId: string,
+  page?: number,
+  pageSize?: number,
+  operation?: string
+): Promise<{
+  entries: AdminCreditLedgerEntry[];
+  total: number;
+  page: number;
+  pageSize: number;
+}> {
+  const params = new URLSearchParams();
+  if (page) params.set('page', String(page));
+  if (pageSize) params.set('page_size', String(pageSize));
+  if (operation) params.set('operation', operation);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const data = await request<{
+    entries: AdminCreditLedgerEntry[];
+    total: number;
+    page: number;
+    pageSize: number;
+  }>(`/api/admin/users/${encodeURIComponent(profileId)}/credits/history${query}`);
+  return data;
+}
+
+export async function grantUserCredits(
+  profileId: string,
+  amount: number,
+  reason: string
+): Promise<{
+  success: boolean;
+  grantedAmount: number;
+  newBalance: number;
+  idempotencyKey: string;
+}> {
+  return request<{
+    success: boolean;
+    grantedAmount: number;
+    newBalance: number;
+    idempotencyKey: string;
+  }>('/api/admin/credits/grant', {
+    method: 'POST',
+    body: JSON.stringify({ profileId, amount, reason }),
+  });
+}
+
+export interface CreditHistoryFilters {
+  profileId?: string;
+  operation?: string;
+  adminId?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export async function fetchCreditHistoryExtended(
+  filters: CreditHistoryFilters
+): Promise<{
+  entries: AdminCreditLedgerEntry[];
+  total: number;
+  page: number;
+  pageSize: number;
+}> {
+  const params = new URLSearchParams();
+  if (filters.profileId) params.set('profile_id', filters.profileId);
+  if (filters.operation) params.set('operation', filters.operation);
+  if (filters.adminId) params.set('admin_id', filters.adminId);
+  if (filters.page) params.set('page', String(filters.page));
+  if (filters.pageSize) params.set('page_size', String(filters.pageSize));
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const data = await request<{
+    entries: AdminCreditLedgerEntry[];
+    total: number;
+    page: number;
+    pageSize: number;
+  }>(`/api/admin/credits/history${query}`);
+  return data;
+}
+
+export async function makeUserAdmin(
+  profileId: string,
+  role: string,
+  permissions?: string[],
+  fullName?: string | null
+): Promise<{ success: boolean; admin: AdminDTO }> {
+  return request<{ success: boolean; admin: AdminDTO }>(
+    `/api/admin/users/${encodeURIComponent(profileId)}/make-admin`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ role, permissions, full_name: fullName }),
+    }
+  );
+}
+
+export async function changeUserStatus(
+  profileId: string,
+  status: 'active' | 'disabled'
+): Promise<{ success: boolean; admin: AdminDTO }> {
+  return request<{ success: boolean; admin: AdminDTO }>(
+    `/api/admin/users/${encodeURIComponent(profileId)}/status`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }
+  );
 }
 
 

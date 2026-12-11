@@ -9,6 +9,11 @@
  * row for the verified Supabase user and checks the role's permission set.
  */
 
+import {
+  type AICreditAction,
+  type CreditOperation,
+} from './credits.ts';
+
 export const ADMIN_ROLES = [
   'super_admin',
   'content_admin',
@@ -40,6 +45,7 @@ export const ADMIN_PERMISSIONS = [
   'learning.write',
   'analytics.read',
   'users.read',
+  'users.manage',
   'moderation.read',
   'moderation.write',
   'audit.read',
@@ -101,8 +107,6 @@ export function permissionsFor(
   const base = ROLE_PERMISSIONS[role] ?? [];
   if (!override || override.length === 0) return [...base];
   const valid = new Set<string>(ADMIN_PERMISSIONS);
-  // An explicit override can only narrow or extend within the known
-  // vocabulary. A Super Admin always keeps every permission.
   if (role === 'super_admin') return [...ADMIN_PERMISSIONS];
   const selected = override.filter((permission): permission is AdminPermission =>
     valid.has(permission)
@@ -271,6 +275,13 @@ export const AUDIENCE_SUGGESTION_FIELDS = [
   'roadmap',
 ] as const;
 
+export const AUDIENCE_LIMITS = {
+  groups: 6,
+  conditionsPerGroup: 12,
+  valuesPerCondition: 100,
+  valueLength: 120,
+} as const;
+
 export interface AudienceCondition {
   field: AudienceField;
   values: string[];
@@ -280,13 +291,6 @@ export interface AudienceRuleGroup {
   logic: 'and' | 'or';
   conditions: AudienceCondition[];
 }
-
-export const AUDIENCE_LIMITS = {
-  groups: 6,
-  conditionsPerGroup: 12,
-  valuesPerCondition: 100,
-  valueLength: 120,
-} as const;
 
 export function isAudienceField(value: string): value is AudienceField {
   return (AUDIENCE_FIELDS as readonly string[]).includes(value);
@@ -384,4 +388,80 @@ export function describeAudienceRules(rules: AudienceRuleGroup[]): string {
           .join(group.logic === 'or' ? ' OR ' : ' AND ')})`
     )
     .join(' AND ');
+}
+
+/* -------------------------------------------------------------------------- */
+/* User Directory & Management Types                                          */
+/* -------------------------------------------------------------------------- */
+
+export interface AdminUserDetail {
+  id: string;
+  fullName: string | null;
+  username: string | null;
+  email: string | null;
+  userType: string | null;
+  targetRole: string | null;
+  targetIndustry: string | null;
+  country: string | null;
+  city: string | null;
+  onboardingCompleted: boolean | null;
+  isPublic: boolean | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  creditBalance: number;
+  creditLedgerCount: number;
+  isAdmin: boolean;
+  adminRole: string | null;
+  adminStatus: string | null;
+  adminPermissions: string[];
+}
+
+export interface AdminUserDirectoryFilters {
+  query?: string;
+  userType?: string;
+  targetRole?: string;
+  country?: string;
+  onboardingCompleted?: boolean;
+  sortBy?: 'newest' | 'oldest' | 'activity' | 'name';
+  page?: number;
+  pageSize?: number;
+}
+
+export interface AdminUserDirectoryResult {
+  users: AdminUserDetail[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface CreditHistoryFilters {
+  profileId?: string;
+  operation?: string;
+  adminId?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface CreditHistoryResult {
+  entries: CreditLedgerDTO[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface CreditLedgerDTO {
+  id: string;
+  profileId: string;
+  amount: number;
+  runningBalance: number;
+  operation: CreditOperation;
+  sourceType: string;
+  sourceId: string | null;
+  aiActionType: AICreditAction | null;
+  idempotencyKey: string;
+  description: string | null;
+  metadata: Record<string, unknown>;
+  createdAt: string;
 }

@@ -20,6 +20,9 @@ import {
 } from 'lucide-react';
 import { useCareer } from '../../context/CareerContext';
 import { Reveal, Stagger, StaggerItem } from '../motion/Motion';
+import { SkeletonList } from '../ui/Skeleton';
+import { ErrorState } from '../ui/ErrorState';
+import { usePanelState } from '../../hooks/usePanelState';
 import { AnimatedProgress } from '../motion/AnimatedProgress';
 import {
   BarChart,
@@ -181,7 +184,13 @@ export const ProgressView: React.FC = () => {
     milestones,
     activities,
     t,
+    isHydrated,
+    hydrationError,
   } = useCareer();
+
+  // The panel has four states — loading, error, empty and populated — and
+  // only the last two belong to the content below.
+  const panel = usePanelState(isHydrated, hydrationError);
 
   const safeSkills = Array.isArray(skills) ? skills : [];
   const safeRoadmapPhases = Array.isArray(roadmapPhases) ? roadmapPhases : [];
@@ -414,6 +423,29 @@ export const ProgressView: React.FC = () => {
       color: week.isCurrent ? 'var(--color-primary)' : 'var(--accent-primary)',
     };
   });
+
+  if (panel.isLoading) {
+    return (
+      <Reveal className="space-y-8">
+        <SkeletonList count={4} label={t('Loading your progress…')} />
+      </Reveal>
+    );
+  }
+
+  if (panel.hasError) {
+    return (
+      <Reveal className="space-y-8">
+        <ErrorState
+          title={t('Your progress could not be loaded')}
+          description={t(
+            'The records could not be read from the database. Nothing has been lost — reload the page to try again.',
+          )}
+          retryLabel={t('Reload')}
+          onRetry={() => window.location.reload()}
+        />
+      </Reveal>
+    );
+  }
 
   return (
     <Reveal className="space-y-8">

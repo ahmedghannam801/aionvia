@@ -84,6 +84,19 @@ export interface PublicPage {
   headerLinks?: PublicLink[];
   /** The document language. English is the default. */
   language?: 'en' | 'ar';
+  /** hreflang alternate links: language code -> absolute URL. */
+  hreflang?: Record<string, string>;
+  /** The html lang attribute for this page. */
+  lang?: 'en' | 'ar';
+  /**
+   * Same-origin scripts this page loads.
+   *
+   * The pages are static HTML by default, so the list is empty and the
+   * content-security policy can forbid scripts outright. A page that needs
+   * behaviour — the searchable catalogues — declares the script it loads here,
+   * and the policy is relaxed to `script-src 'self'` for that page alone.
+   */
+  scripts?: string[];
 }
 
 /** The stylesheet shared by every public page. */
@@ -92,11 +105,11 @@ const PAGE_STYLES = `
   --bg: #F5F0E8;
   --surface: #FFFFFF;
   --surface-2: #F2EEE7;
-  --primary: #B94736;
+  --primary: #B03E2D;
   --primary-hover: #A33D2E;
   --text: #282B29;
-  --text-2: #686D76;
-  --accent: #95594E;
+  --text-2: #60656E;
+  --accent: #905449;
   --border: #E1DDD5;
   --border-strong: #CBC5B9;
 }
@@ -222,6 +235,66 @@ ul.clean li:last-child { border-bottom: 0; }
 .detail-list li:last-child { border-bottom: 0; }
 .detail-list strong { font-weight: 600; color: var(--text); }
 .detail-list span { color: var(--text-2); }
+
+/* The catalogue controls.
+   The controls are real form controls, so they are styled as such: every one
+   has a visible label, a large enough hit area on a phone, and a focus ring
+   that is visible against the surface. The result counter is a live region,
+   so it sits where the eye already is — directly under the controls it
+   reports on. */
+[hidden] { display: none !important; }
+.catalogue-controls {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 18px 20px; margin: 28px 0 18px;
+}
+.catalogue-control { display: flex; flex-direction: column; gap: 6px; min-width: 160px; }
+.catalogue-control-search { flex: 1 1 260px; min-width: 220px; }
+.catalogue-control label {
+  font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent); font-weight: 700;
+}
+.catalogue-control input[type="search"],
+.catalogue-control select {
+  font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--border-strong); border-radius: 10px;
+  padding: 10px 12px; min-height: 44px; width: 100%;
+}
+.catalogue-control input[type="search"]::placeholder { color: var(--text-2); opacity: 1; }
+.catalogue-control input[type="search"]:focus-visible,
+.catalogue-control select:focus-visible,
+.catalogue-clear:focus-visible {
+  outline: 3px solid var(--primary); outline-offset: 2px;
+}
+.catalogue-clear {
+  font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border-strong); border-radius: 10px;
+  padding: 10px 16px; min-height: 44px;
+}
+.catalogue-clear:hover { background: var(--surface-2); }
+.catalogue-count {
+  margin: 0 0 0 auto; color: var(--text-2); font-size: 0.9rem; font-weight: 600;
+}
+.catalogue-empty {
+  background: var(--surface-2); border: 1px dashed var(--border-strong);
+  border-radius: 12px; padding: 18px 20px; color: var(--text-2);
+}
+.catalogue-item-description { margin: 6px 0 0; color: var(--text-2); font-size: 0.92rem; }
+@media (max-width: 640px) {
+  .catalogue-controls { padding: 14px 16px; gap: 12px; }
+  .catalogue-control, .catalogue-control-search { flex: 1 1 100%; min-width: 0; }
+  .catalogue-count { margin-left: 0; }
+}
+/* A reader who has asked the system for less motion gets none of it. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 @media (max-width: 640px) {
   .contact-value { font-size: 0.97rem; }
   /* On a phone the label and its explanation read better one above the other
@@ -278,6 +351,20 @@ function renderHead(page: PublicPage): string {
     )
     .join('\n');
 
+  // The language alternates of this page.
+  //
+  // A language variant only tells a search engine the truth when the link
+  // points at a document that really exists in that language, so the links
+  // are rendered from the page's own `hreflang` map rather than guessed from
+  // the path. `x-default` is the fallback for a reader whose language matches
+  // none of the variants.
+  const alternates = Object.entries(page.hreflang ?? {})
+    .map(
+      ([language, href]) =>
+        `    <link rel="alternate" hreflang="${escapeHtml(language)}" href="${escapeHtml(href)}" />`
+    )
+    .join('\n');
+
   return `  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -286,6 +373,7 @@ function renderHead(page: PublicPage): string {
     <meta name="author" content="Ahmed Ebrahim" />
     <meta name="robots" content="${robots}" />
     <link rel="canonical" href="${escapeHtml(canonical)}" />
+${alternates}
     <meta property="og:site_name" content="${SITE_NAME}" />
     <meta property="og:title" content="${escapeHtml(page.title)}" />
     <meta property="og:description" content="${escapeHtml(page.description)}" />
@@ -340,6 +428,14 @@ export function renderPublicPage(page: PublicPage): string {
   const direction = language === 'ar' ? 'rtl' : 'ltr';
   const headerLinks = page.headerLinks ?? HEADER_LINKS;
 
+  // The page's own scripts. They are same-origin files loaded with `defer`,
+  // so the document is still parsed and rendered before they run, and they
+  // never execute code that came from the page's data.
+  const scripts = (page.scripts ?? [])
+    .map((src) => `    <script src="${escapeHtml(src)}" defer></script>`)
+    .join('\n');
+  const scriptTags = scripts ? `\n${scripts}\n` : '';
+
   return `<!doctype html>
 <html lang="${language}" dir="${direction}">
 ${renderHead(page)}
@@ -371,8 +467,7 @@ ${page.body}
 ${links}
         </nav>
       </div>
-    </footer>
-  </body>
+    </footer>${scriptTags}  </body>
 </html>
 `;
 }
@@ -390,3 +485,29 @@ export const PUBLIC_PAGE_CSP =
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
   "font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; " +
   "manifest-src 'self'; upgrade-insecure-requests";
+
+/**
+ * The content-security policy for a public page that loads its own scripts.
+ *
+ * The relaxation is deliberate and narrow: `script-src 'self'` allows the
+ * page's own same-origin file — the catalogue script — and nothing else. No
+ * inline script is allowed, so the page's data can never become code, and the
+ * page still cannot reach the network.
+ */
+export const PUBLIC_PAGE_CSP_WITH_SCRIPTS =
+  "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; " +
+  "form-action 'self'; script-src 'self'; connect-src 'none'; " +
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+  "font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; " +
+  "manifest-src 'self'; upgrade-insecure-requests";
+
+/**
+ * The policy that applies to one page.
+ *
+ * A page that loads a script needs `script-src 'self'`; every other page
+ * keeps the stricter policy, so the relaxation never leaks to the pages that
+ * do not need it.
+ */
+export function publicPageCsp(page: PublicPage): string {
+  return (page.scripts ?? []).length > 0 ? PUBLIC_PAGE_CSP_WITH_SCRIPTS : PUBLIC_PAGE_CSP;
+}

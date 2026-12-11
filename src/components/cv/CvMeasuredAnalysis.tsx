@@ -103,6 +103,7 @@ export const CvMeasurementRadar: React.FC<{
   const centre = size / 2;
   const radius = 92;
   const count = dimensions.length;
+  const { t } = useCareer();
 
   const pointAt = (index: number, value: number) => {
     // The first axis points up, and the rest follow clockwise.
@@ -130,7 +131,7 @@ export const CvMeasurementRadar: React.FC<{
         height={size}
         viewBox={`0 0 ${size} ${size}`}
         role="img"
-        aria-label="CV measurement radar"
+        aria-label={t('CV measurement radar')}
         className="overflow-visible max-w-full h-auto"
       >
         {gridLevels.map((level) => (

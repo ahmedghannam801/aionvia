@@ -72,7 +72,17 @@ export const SESSION_ROUTES = ['landing', 'onboarding'] as const;
  *   `isKnownRoute('cv-analyzer')` is true — the platform still recognises the
  *   legacy address and redirects it to where the work lives now.
  */
-export const LEGACY_ALIASED_ROUTES = ['cv-analyzer', 'pricing'] as const;
+export const LEGACY_ALIASED_ROUTES = [
+  'cv-analyzer',
+  'pricing',
+  // The skill assessment was linked from the dashboard as `#/assessments` for
+  // a while. The view is `assessment`; the plural form is still in shared
+  // links and in support messages.
+  'assessments',
+  // The Career Experience Hub was linked as `#/experience-hub` before the
+  // route was shortened to `experiences`.
+  'experience-hub',
+] as const;
 
 /**
  * Addresses that are not views of their own but are still linked to directly.
@@ -130,6 +140,12 @@ export const ROUTE_ALIASES: Readonly<
   // to it exists in the wild — in shared profiles, in support messages and in
   // the browser history — and it must not dead-end.
   pricing: { route: 'dashboard' },
+  // The audit found two links that named a view with a different spelling
+  // from the one the router knows. They are aliases, not new views: the
+  // sidebar and the dashboard both mean the existing skill assessment and
+  // Career Experience Hub screens.
+  assessments: { route: 'assessment' },
+  'experience-hub': { route: 'experiences' },
   // Referrals are no longer a page of their own. The old address still works
   // and lands on the referrals section inside the profile, which is where the
   // referral link, its counters and the history now live.

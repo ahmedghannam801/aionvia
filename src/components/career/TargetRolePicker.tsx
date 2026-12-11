@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   Briefcase,
@@ -81,6 +81,10 @@ export interface TargetRolePickerProps {
   searchPlaceholder?: string;
   /** Optional id so a surrounding <label htmlFor> can name the search box. */
   searchInputId?: string;
+  /** Filter specialisations by experience level. */
+  levelFilter?: 'all' | TargetRole['level'];
+  /** Reports the number of roles matching the current filters/search. */
+  onCountChange?: (count: number) => void;
   className?: string;
 }
 
@@ -93,6 +97,8 @@ export const TargetRolePicker: React.FC<TargetRolePickerProps> = ({
   renderDomain,
   searchPlaceholder = 'Search a role — e.g. "financial analyst"',
   searchInputId,
+  levelFilter = 'all',
+  onCountChange,
   className = '',
 }) => {
   const { t } = useCareer();
@@ -103,6 +109,8 @@ export const TargetRolePicker: React.FC<TargetRolePickerProps> = ({
     return null;
   });
   const [query, setQuery] = useState('');
+  const [level, setLevel] = useState<typeof levelFilter>(levelFilter);
+  const [sortOrder, setSortOrder] = useState<'relevance' | 'alphabetical'>('relevance');
 
   // The domain that owns the current selection, resolved through the
   // catalogue rather than tracked separately.
@@ -125,8 +133,11 @@ export const TargetRolePicker: React.FC<TargetRolePickerProps> = ({
   }, []);
 
   const specialisations = useMemo(
-    () => (activeDomainId ? getCareerSpecializations(activeDomainId) : []),
-    [activeDomainId]
+    () =>
+      (activeDomainId ? getCareerSpecializations(activeDomainId) : []).filter(
+        (role) => level === 'all' || role.level === level,
+      ),
+    [activeDomainId, level],
   );
 
   // A search looks across every domain; picking a result also moves the
@@ -134,8 +145,21 @@ export const TargetRolePicker: React.FC<TargetRolePickerProps> = ({
   const searchResults = useMemo(() => {
     const trimmed = query.trim();
     if (!trimmed) return null;
-    return searchCareerCatalog(trimmed, { limit: 60 }).roles.map((match) => match.role);
-  }, [query]);
+    const results = searchCareerCatalog(trimmed, { limit: 60 }).roles
+      .map((match) => match.role)
+      .filter((role) => level === 'all' || role.level === level);
+    if (sortOrder === 'alphabetical') {
+      results.sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return results;
+  }, [query, level, sortOrder]);
+
+  // Report how many roles match the current filters so the parent surface can
+  // show a result count and an empty state.
+  const matchingCount = searchResults ? searchResults.length : specialisations.length;
+  useEffect(() => {
+    onCountChange?.(matchingCount);
+  }, [matchingCount, onCountChange]);
 
   const chooseDomain = (next: CareerDomainId | null) => {
     setDomainId(next);
@@ -236,6 +260,37 @@ export const TargetRolePicker: React.FC<TargetRolePickerProps> = ({
           placeholder={t(searchPlaceholder)}
           className="w-full ps-9 pe-3.5 py-2.5 rounded-xl bg-[var(--surface-main)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)]"
         />
+      </div>
+
+      {/* Level filter and sort order */ }
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          {t('Level')}:
+        </div>
+        {[ 'all', 'Entry', 'Entry-Mid', 'Mid', 'Senior', 'Lead' ].map((l) => (
+          <button
+            key={l}
+            type="button"
+            onClick={() => setLevel(l as typeof levelFilter)}
+            className={`px-2 py-1 rounded text-[10px] font-medium transition-colors ${
+              level === l
+                ? 'bg-[var(--accent-primary)] text-[var(--color-on-primary)]'
+                : 'bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-[var(--text-secondary)]'
+            }`}
+          >
+            {t(l === 'all' ? 'All levels' : l)}
+          </button>
+        ))}
+        {query.trim() && (
+          <button
+            type="button"
+            onClick={() => setSortOrder(sortOrder === 'relevance' ? 'alphabetical' : 'relevance')}
+            className="px-2 py-1 rounded border border-[var(--border-subtle)] text-[10px] font-medium transition-colors hover:bg-[var(--surface-secondary)]"
+            title={t('Sort by relevance')}
+          >
+            {sortOrder === 'relevance' ? t('Relevance') : t('Alphabetical')}
+          </button>
+        )}
       </div>
 
       {searchResults ? (

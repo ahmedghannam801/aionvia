@@ -13,7 +13,7 @@
  */
 
 import { CAREER_ROLES } from '../../shared/careerRoles.ts';
-import { hasApprovedTerms } from '../../shared/legal.ts';
+import { hasApprovedTerms, hasApprovedTermsAr } from '../../shared/legal.ts';
 import { absoluteUrl } from './config.ts';
 import { escapeHtml } from './html.ts';
 import {
@@ -35,6 +35,14 @@ export interface SitemapEntry {
   priority?: number;
   /** How often the page is expected to change, relative to the others. */
   changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
+  /**
+   * The language variants of this page.
+   *
+   * They are published as `xhtml:link` alternates, which is what tells a
+   * search engine that the English and the Arabic document are translations of
+   * one another rather than two unrelated pages.
+   */
+  alternates?: Array<{ lang: string; href: string }>;
 }
 
 /**
@@ -68,12 +76,38 @@ export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
     { path: '/refund-policy', priority: 0.4, changefreq: 'yearly' },
     { path: '/refund-policy/ar', priority: 0.3, changefreq: 'yearly' },
     { path: '/privacy', priority: 0.3, changefreq: 'yearly' },
+    { path: '/privacy/ar', priority: 0.3, changefreq: 'yearly' },
     // The Terms are listed only once they are published. An unpublished legal
     // document must never be offered to a crawler.
     ...(hasApprovedTerms()
       ? [{ path: '/terms', priority: 0.3, changefreq: 'yearly' as const }]
       : []),
+    ...(hasApprovedTermsAr()
+      ? [{ path: '/terms/ar', priority: 0.3, changefreq: 'yearly' as const }]
+      : []),
   ];
+
+  // The language alternates of the documents that have one. They are declared
+  // once, here, and attached to both sides of the pair, so the English and the
+  // Arabic document point at each other and at the default.
+  const legalAlternates = {
+    privacy: [
+      { lang: 'en', href: absoluteUrl('/privacy') },
+      { lang: 'ar', href: absoluteUrl('/privacy/ar') },
+    ],
+    terms: [
+      { lang: 'en', href: absoluteUrl('/terms') },
+      { lang: 'ar', href: absoluteUrl('/terms/ar') },
+    ],
+  };
+
+  for (const entry of entries) {
+    if (entry.path === '/privacy' || entry.path === '/privacy/ar') {
+      entry.alternates = legalAlternates.privacy;
+    } else if (entry.path === '/terms' || entry.path === '/terms/ar') {
+      entry.alternates = legalAlternates.terms;
+    }
+  }
 
   for (const role of CAREER_ROLES) {
     entries.push({ path: rolePath(role), priority: 0.8, changefreq: 'monthly' });
@@ -140,12 +174,18 @@ export function buildSitemapXml(entries: SitemapEntry[]): string {
       if (typeof entry.priority === 'number') {
         parts.push(`    <priority>${entry.priority.toFixed(1)}</priority>`);
       }
+      // The language alternates of this page, when it has any.
+      for (const alternate of entry.alternates ?? []) {
+        parts.push(
+          `    <xhtml:link rel="alternate" hreflang="${escapeHtml(alternate.lang)}" href="${escapeHtml(alternate.href)}" />`
+        );
+      }
       return `  <url>\n${parts.join('\n')}\n  </url>`;
     })
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
 </urlset>
 `;

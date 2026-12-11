@@ -27,6 +27,7 @@ import { careerAr } from './parts/career.ts';
 import { careerIdentityAr } from './parts/careerIdentity.ts';
 import { careerTargetAr } from './parts/careerTarget.ts';
 import { careerRolesAr } from './parts/careerRoles.ts';
+import { careerCatalogAr } from './parts/careerCatalogAr.ts';
 import { cvAr } from './parts/cv.ts';
 import { cvTemplatesAr } from './parts/cvTemplates.ts';
 import { cvExtractionAr } from './parts/cvExtraction.ts';
@@ -71,6 +72,7 @@ export const AR_STRINGS: Record<string, string> = {
   ...careerIdentityAr,
   ...careerTargetAr,
   ...careerRolesAr,
+  ...careerCatalogAr,
   ...roadmapAr,
   ...roadmapJourneyAr,
   ...skillsAr,

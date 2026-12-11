@@ -23,6 +23,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCareer } from '../../../context/CareerContext';
 import type { CvTemplateDefinition, CvTemplateStructure } from '../../../../shared/cvTemplates';
 import type { ResumeLanguage } from '../../../../shared/resumeLanguage';
 import { cvTemplateSample } from '../../../../shared/cvTemplateSample';
@@ -377,6 +378,7 @@ function FullPreview({
   onPageCount?: (pages: number) => void;
   lockedLabel?: string;
 }) {
+  const { t } = useCareer();
   const { ref: frameRef, size: frameSize } = useMeasuredSize<HTMLDivElement>();
   const { ref: pageRef, size: pageSize } = useMeasuredSize<HTMLDivElement>();
   const [currentPage, setCurrentPage] = useState(1);
@@ -445,12 +447,12 @@ function FullPreview({
           ) : null}
         </p>
 
-        <div className="flex items-center gap-1" role="group" aria-label="Zoom">
+        <div className="flex items-center gap-1" role="group" aria-label={t('Zoom')}>
           <button
             type="button"
             onClick={() => step(-1)}
             className="h-7 w-7 rounded-lg border border-[var(--border-subtle)] text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-            aria-label="Zoom out"
+            aria-label={t('Zoom out')}
           >
             −
           </button>
@@ -461,7 +463,7 @@ function FullPreview({
             type="button"
             onClick={() => step(1)}
             className="h-7 w-7 rounded-lg border border-[var(--border-subtle)] text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-            aria-label="Zoom in"
+            aria-label={t('Zoom in')}
           >
             +
           </button>

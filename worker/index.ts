@@ -33,6 +33,7 @@
 import { handleAsNodeRequest } from 'cloudflare:node';
 import { app } from '../app.ts';
 import { indexNowKey, indexNowKeyPath } from '../server/seo/indexnow.ts';
+import { renderNotFoundPage } from '../server/seo/publicPages.ts';
 import { VERIFICATION_PATH } from '../server/seo/verification.ts';
 import { CloudflareQueueProducer, setJobQueueProducer } from '../server/jobs/queue.ts';
 import { withRuntimeEnv } from '../server/runtimeEnv.ts';
@@ -90,6 +91,11 @@ function isSeoPath(pathname: string): boolean {
   // a request that falls through to the asset binding would answer with the
   // SPA shell instead of the document.
   if (pathname === '/about' || pathname === '/privacy' || pathname === '/terms') return true;
+  // The Arabic legal documents are documents too. They have their own
+  // addresses, they are server-rendered, and the language alternates on the
+  // English pages point at them — so they must resolve to the document and
+  // not to the application shell.
+  if (pathname === '/privacy/ar' || pathname === '/terms/ar') return true;
   // The answers page is server-rendered for the same reason: its text is what
   // a crawler or an assistant reads, so it must not be the application shell.
   if (pathname === '/answers' || pathname === '/answers/ar') return true;
@@ -180,6 +186,8 @@ export default {
 
     const response = await env.ASSETS.fetch(request);
 
+    // Genuine static assets that are missing must 404, never fall back to the
+    // SPA shell.
     if (
       isAssetShapedPath(url.pathname) &&
       !isNavigationRequest(request, url.pathname) &&
@@ -191,17 +199,49 @@ export default {
       });
     }
 
-    if (response.status !== 404 || !isNavigationRequest(request, url.pathname)) {
+    // Pages answers an unknown navigation path with the SPA shell and a 200,
+    // because the application itself is a hash-routed single-page application
+    // and the shell is its index. That is right for the home page and wrong
+    // for everything else: a soft 404 tells a crawler that a URL exists and
+    // puts it into the index. Any navigation request that comes back as HTML
+    // and is not the home page or the OAuth callback is therefore converted
+    // into a real 404.
+    if (
+      isHtmlResponse(response) &&
+      isNavigationRequest(request, url.pathname) &&
+      url.pathname !== '/' &&
+      url.pathname !== '/auth/callback'
+    ) {
+      return new Response(renderNotFoundPage(), {
+        status: 404,
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      });
+    }
+
+    // The SPA shell is served only for the home page and the GitHub OAuth
+    // callback path. Everything else that is not an API route, not a
+    // server-rendered public page, and not a real asset is a genuine unknown
+    // public route and must return HTTP 404 — never the SPA shell.
+    if (response.status === 404 && isNavigationRequest(request, url.pathname)) {
+      if (url.pathname === '/' || url.pathname === '/auth/callback') {
+        const shellUrl = new URL('/index.html', url);
+        const shellRequest = new Request(shellUrl.toString(), {
+          method: request.method,
+          headers: request.headers,
+        });
+        return env.ASSETS.fetch(shellRequest);
+      }
+      return new Response(renderNotFoundPage(), {
+        status: 404,
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      });
+    }
+
+    if (response.status !== 404) {
       return response;
     }
 
-    // Serve the SPA shell for unknown client-side routes, preserving the
-    // original response status semantics (200 for the shell itself).
-    const shellUrl = new URL('/index.html', url);
-    const shellRequest = new Request(shellUrl.toString(), {
-      method: request.method,
-      headers: request.headers,
-    });
-    return env.ASSETS.fetch(shellRequest);
+    // Assets that are missing and not navigation requests get their 404 as-is.
+    return response;
   },
 };

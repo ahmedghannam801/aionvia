@@ -347,6 +347,20 @@ export const landingAr: Record<string, string> = {
     'قياس هذه الوثيقة. يعرض المحرّر الملاحظات التي يحملها بجانب القسم الذي تتعلق به كل ملاحظة، فلا ينفصل الاثنان: يأتيان من التقرير نفسه.',
   'Live vacancies from the boards the platform reads, with internships included, filtered by the kind of opening you are aiming at.':
     'وظائف حقيقية من اللوحات التي تقرأها المنصة، وتشمل التدريبات، مصفّاة حسب نوع الوظيفة التي تستهدفه.',
+  // ---- The sections that had no Arabic at all ----------------------------
+  'Everything that shapes your career lives somewhere different, so no single view ever tells you whether you are actually getting closer.':
+    'كل ما يشكّل مسارك المهني موجود في مكان مختلف، فلا توجد رؤية واحدة تخبرك ما إذا كنت تتقدّم فعلاً.',
+  'Aionvia recommends based on the goals you set, the skills you have, the progress you have made and the courses you have taken — and it shows its reasoning, so you can judge the advice for yourself.':
+    'يوصي Aionvia بناءً على الأهداف التي حدّدتها والمهارات التي تملكها والتقدّم الذي حقّقته والدورات التي التحقت بها — ويعرض سبب توصيته، لتقرّر بنفسك مدى ملاءمتها.',
+  'Aionvia adapts its priorities, recommendations and roadmaps to where you are starting from.':
+    'يكيّف Aionvia أولوياته وتوصياته وخرائط طريقه حسب نقطة انطلاقك.',
+  'Explore comprehensive skill profiles, salary benchmarks, and interview topics.':
+    'استعرض ملفات مهارات شاملة، ونطاقات رواتب مرجعية، ومواضيع مقابلات.',
+  'View All Roles': 'عرض كل الأدوار',
+  Level: 'المستوى',
+  'One workspace that carries you from ambition to a direction, a roadmap, real evidence, a sharper CV and the opportunities that follow.':
+    'مساحة عمل واحدة تنقلك من الطموح إلى اتجاه واضح وخارطة طريق وإثباتات حقيقية وسيرة ذاتية أقوى والفرص التي تليها.',
+  'Personal Career Operating System': 'نظام تشغيل المسار المهني الذكي',
   'The preview starts with no recorded skills, so this is where every journey begins.':
     'تبدأ المعاينة دون أي مهارة مسجّلة، فهنا تبدأ كل رحلة.',
 };

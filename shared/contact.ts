@@ -26,7 +26,7 @@ export const SUPPORT_EMAIL = 'ahmedghannam801@gmail.com';
  * The Refund Policy and the Terms point at this address rather than writing it
  * out, so there is exactly one place to change it.
  */
-export const BUSINESS_EMAIL = 'aionvia09@gmail.com';
+export const BUSINESS_EMAIL = 'aionvia@aionvia.site';
 
 /**
  * The support phone number, in international format.

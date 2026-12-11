@@ -90,8 +90,11 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.resolve(__dirname, 'dist')));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
+    // Unknown public routes must return a genuine HTTP 404 — never the SPA
+    // shell. The SPA uses hash routing, so every path other than '/' that is
+    // not a static asset or an API route is genuinely unknown.
+    app.use((_req, res) => {
+      res.status(404).type('text/plain').send('Not found');
     });
   }
 

@@ -1041,7 +1041,7 @@ const ProfessionalLinkRow: React.FC<{
           onChange={(event) => setDraft((current) => ({ ...current, url: event.target.value }))}
           onBlur={() => void save()}
           onKeyDown={handleKeyDown}
-          placeholder="https://"
+          placeholder={t('https://')}
           aria-label={t('Link URL')}
           className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-subtle)] focus:border-[var(--border-subtle)]"
         />
@@ -1313,7 +1313,7 @@ const ProfessionalLinksEditor: React.FC<{
               type="url"
               value={newUrl}
               onChange={(event) => setNewUrl(event.target.value)}
-              placeholder="https://"
+              placeholder={t('https://')}
               aria-label={t('Link URL')}
               className="min-w-0 flex-1 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-secondary)] px-2 py-1 text-[11px] text-[var(--text-primary)]"
             />

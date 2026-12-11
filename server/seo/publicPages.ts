@@ -28,18 +28,30 @@ import {
   BUSINESS_EMAIL,
   businessLocation,
 } from '../../shared/contact.ts';
-import { hasApprovedTerms, TERMS_DOCUMENT } from '../../shared/legal.ts';
+import {
+  hasApprovedTerms,
+  hasApprovedTermsAr,
+  TERMS_DOCUMENT,
+  TERMS_DOCUMENT_AR,
+} from '../../shared/legal.ts';
 import { CAREER_ROLES } from '../../shared/careerRoles.ts';
 import type { TargetRole } from '../../shared/careerTypes.ts';
 import { getSupabaseServer } from '../db/supabase.ts';
-import { SITE_NAME, clampDescription, slugify } from './config.ts';
+import { SITE_NAME, clampDescription, slugify, siteOrigin } from './config.ts';
 import {
   buildBusinessInformationPage,
   buildContactPage as buildContactDocument,
   buildRefundPolicyPage,
 } from './businessInfo.ts';
 import { buildAnswersPage } from './answers.ts';
-import { escapeHtml, renderPublicPage, type PublicPage } from './html.ts';
+import {
+  facetOptions,
+  renderCatalogueControls,
+  renderCatalogueEmptyState,
+  renderCatalogueItem,
+  type CatalogueSpec,
+} from './catalogue.ts';
+import { escapeHtml, publicPageCsp, renderPublicPage, type PublicPage } from './html.ts';
 import {
   breadcrumbSchema,
   courseSchema,
@@ -50,6 +62,8 @@ import {
   websiteSchema,
   type BreadcrumbEntry,
 } from './jsonld.ts';
+
+type Language = 'en' | 'ar';
 
 /* -------------------------------------------------------------------------- */
 /* Public URL vocabulary                                                       */
@@ -370,74 +384,72 @@ function buildAboutPage(): PublicPage {
 }
 
 /** The privacy page. */
-function buildPrivacyPage(): PublicPage {
-  const path = '/privacy';
-  const description =
-    'How Aionvia handles analytics: aggregated, cookie-free measurement of page views and product usage, with no CV text, no contact details and no private profile fields ever sent to Google Analytics.';
+function buildPrivacyPage(language: Language = 'en'): PublicPage {
+  const path = language === 'ar' ? '/privacy/ar' : '/privacy';
+  const ar = language === 'ar';
+  const description = ar
+    ? 'كيف تتعامل أونفيا مع التحليلات: قياس مجهول الهوية لصفحات الزيارات واستخدام المنتج، دون إرسال نص السيرة الذاتية أو تفاصيل الاتصال أو حقول الملف الشخصي الخاصة أبدًا إلى Google Analytics.'
+    : 'How Aionvia handles analytics: aggregated, cookie-free measurement of page views and product usage, with no CV text, no contact details and no private profile fields ever sent to Google Analytics.';
 
   const body = `      <section class="hero">
-        <h1>Privacy and analytics</h1>
+        <h1>${ar ? 'الخصوصية والتحليلات' : 'Privacy and Analytics'}</h1>
         <p class="lede">${escapeHtml(description)}</p>
       </section>
 
       <section>
-        <h2>What is measured</h2>
-        <p>The site uses Google Analytics 4 to understand how the product is used: which public pages are read, where visitors come from, what device they use, and which parts of the career journey people reach. All of it is aggregated.</p>
+        <h2>${ar ? 'ما يُقاس' : 'What is measured'}</h2>
+        <p>${ar
+          ? 'يستخدم الموقع Google Analytics 4 لفهم كيفية استخدام المنتج: أي الصفحات العامة تُقرأ، ومن أين يأتي الزائرون، وما الجهاز الذي يستخدمونه، وأي أجزاء من الرحلة المهنية يصل إليها الناس. كل ذلك مجهول الهوية.'
+          : 'The site uses Google Analytics 4 to understand how the product is used: which public pages are read, where visitors come from, what device they use, and which parts of the career journey people reach. All of it is aggregated.'
+        }</p>
         <ul class="clean">
-          <li>Page views, sessions and active users.</li>
-          <li>The referring source of a visit — search, social, or a direct link.</li>
-          <li>The country and device category of a visit.</li>
-          <li>Product milestones such as registering, choosing a career, enrolling in a roadmap, starting or completing a learning item, starting a project, and viewing or clicking an opportunity.</li>
+          <li>${ar ? 'مشاهدات الصفحات، والجلسات، والمستخدمين النشطين.' : 'Page views, sessions and active users.'}</li>
+          <li>${ar ? 'المصدر الذي يأتي منه الزائر — بحث، أو تواصل اجتماعي، أو رابط مباشر.' : 'The referring source of a visit — search, social, or a direct link.'}</li>
+          <li>${ar ? 'البلد وفئة الجهاز للزيارة.' : 'The country and device category of a visit.'}</li>
+          <li>${ar ? 'محطات المنتج مثل التسجيل، واختيار مهنة، والانضمام إلى خارطة طريق، والبدء أو إكمال عنصر تعليمي، وعرض فرصة أو النقر عليها.' : 'Product milestones such as registering, choosing a career, enrolling in a roadmap, starting or completing a learning item, starting a project, and viewing or clicking an opportunity.'}</li>
         </ul>
       </section>
 
       <section>
-        <h2>What is never measured</h2>
-        <p>The analytics integration is deliberately restricted. The following never leave the browser and are never sent as an analytics parameter:</p>
+        <h2>${ar ? 'ما لا يُقاس أبدًا' : 'What is never measured'}</h2>
+        <p>${ar
+          ? 'تتكامل أدوات التحليل بشكل متعمد بحيث لا يُرسل ما يلي أبدًا:\n• محتوى السيرة الذاتية بأي شكل.\n• الحقول الخاصة بملفك الشخصي.\n• المشاريع وخارطات الطريق والإشعارات الخاصة.\n• عناوين البريد الإلكتروني أو أرقام الهواتف أو أي تفاصيل تواصل أخرى.\n• رموز الجلسات أو بيانات الاعتماد.'
+          : 'The analytics integration is deliberately restricted. The following never leave the browser and are never sent as an analytics parameter:\n• The contents of a CV, in any form.\n• Private profile fields.\n• Private projects, roadmaps and notifications.\n• Email addresses, phone numbers or any other contact detail.\n• Session tokens or credentials.'
+        }</p>
+      </section>
+
+      <section>
+        <h2>${ar ? 'كيفية إبقاء القياس مجهول الهوية' : 'How the measurement is kept anonymous'}</h2>
         <ul class="clean">
-          <li>The contents of a CV, in any form.</li>
-          <li>Private profile fields.</li>
-          <li>Private projects, roadmaps and notifications.</li>
-          <li>Email addresses, phone numbers or any other contact detail.</li>
-          <li>Session tokens or credentials.</li>
-          <li>User identifiers that would let a visit be tied back to an individual.</li>
+          <li>${ar ? 'تم تفعيل إخفاء هوية عنوان IP، لذا يُحذف القطاع الأخير من عنوانك قبل التخزين.' : 'IP anonymisation is on, so the last octet of a visitor\'s address is discarded before storage.'}</li>
+          <li>${ar ? 'تم إيقاف إشارات الإعلانات وإعادة التسويق الخاصة بـ Google، لذا تُستخدم البيانات للقياس فقط.' : 'Google\'s advertising and remarketing signals are turned off, so the data is used for measurement only.'}</li>
+          <li>${ar ? 'لا نقرأ أو نخزن أي معرّفات إعلانية.' : 'No advertising identifiers are read or stored.'}</li>
+          <li>${ar ? 'تحمل الأحداث اسمًا ومجموعة صغيرة من القيم غير التعريفية — المسار، والفئة، والمستوى. لا تحمل أبدًا اسمًا أو بريدًا إلكترونيًا أو مستندًا.' : 'Events carry a name and a small, non-identifying set of values — a route, a category, a level. They never carry a name, an email or a document.'}</li>
         </ul>
       </section>
 
       <section>
-        <h2>How the measurement is kept anonymous</h2>
-        <ul class="clean">
-          <li>IP anonymisation is on, so the last octet of a visitor's address is discarded before storage.</li>
-          <li>Google's advertising and remarketing signals are turned off, so the data is used for measurement only.</li>
-          <li>No advertising identifiers are read or stored.</li>
-          <li>Events carry a name and a small, non-identifying set of values — a route, a category, a level. They never carry a name, an email or a document.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>Your own records</h2>
-        <p>Your career records, CVs, documents and notifications are private to your account and are protected by authentication. They are not part of any public page and are not included in the sitemap. An internal counter, if one is shown, counts visits only and stores no personal information.</p>
+        <h2>${ar ? 'سجلاتك الخاصة' : 'Your own records'}</h2>
+        <p>${ar
+          ? 'سجلاتك المهنية وسيرتك الذاتية ووثائقك وإشعاراتك خاصة بحسابك ومحمية بالمصادقة. إنها ليست جزءًا من أي صفحة عامة ولا تُدرج في خريطة الموقع. أي عداد داخلي يُعرض يحسب الزيارات فقط ولا يخزن أي معلومات شخصية.'
+          : 'Your career records, CVs, documents and notifications are private to your account and are protected by authentication. They are not part of any public page and are not included in the sitemap. An internal counter, if one is shown, counts visits only and stores no personal information.'
+        }</p>
       </section>`;
 
   return {
     path,
-    title: `Privacy and Analytics — ${SITE_NAME}`,
+    language,
+    title: ar
+      ? `الخصوصية والتحليلات | ${SITE_NAME}`
+      : `Privacy and Analytics — ${SITE_NAME}`,
     description,
     body,
-    jsonLd: [
-      webPageSchema({ name: 'Privacy and Analytics', description, path, hasBreadcrumb: true }),
-      breadcrumbSchema(
-        [
-          { name: 'Home', path: '/' },
-          { name: 'Privacy', path },
-        ],
-        path
-      ),
-    ],
-    breadcrumb: [
-      { name: 'Home', path: '/' },
-      { name: 'Privacy', path: path },
-    ],
+    hreflang: {
+      en: `${siteOrigin()}/privacy`,
+      ar: `${siteOrigin()}/privacy/ar`,
+      'x-default': `${siteOrigin()}/privacy`,
+    },
+    lang: language,
   };
 }
 
@@ -457,38 +469,100 @@ function buildContactPage(): PublicPage {
  * Until the operator adds and approves the actual text, the route is noindex and
  * reports 503 so signup cannot be mistaken for being legally ready.
  */
-function buildTermsPage(): PublicPage {
-  const path = '/terms';
-  const available = hasApprovedTerms();
+function buildTermsPage(language: Language = 'en'): PublicPage {
+  const path = language === 'ar' ? '/terms/ar' : '/terms';
+  const ar = language === 'ar';
+  const available = ar ? hasApprovedTermsAr() : hasApprovedTerms();
   const description = available
-    ? 'The current approved Terms & Conditions for Aionvia: account use, acceptable use, AI-generated content, your documents, liability and contact details.'
-    : 'Terms & Conditions are not published yet. Registration and protected platform use remain unavailable until approved legal content is supplied.';
-  const content = available
-    ? TERMS_DOCUMENT.sections
+    ? ar
+      ? 'الشروط والأحكام الحالية المعتمدة لـ أونفيا: استخدام الحساب، والاستخدام المقبول، والمحتوى الذي ينشئه الذكاء الاصطناعي، ومستنداتك، والمسؤولية، وتفاصيل التواصل.'
+      : 'The current approved Terms & Conditions for Aionvia: account use, acceptable use, AI-generated content, your documents, liability and contact details.'
+    : ar
+      ? 'الشروط والأحكام غير منشورة بعد. يظل التسجيل واستخدام المنصة المحمية غير متاحين حتى يوفر المشغل المحتوى القانوني واعتماده.'
+      : 'Terms & Conditions are not published yet. Registration and protected platform use remain unavailable until approved legal content is supplied.';
+  const document = available ? (ar ? TERMS_DOCUMENT_AR : TERMS_DOCUMENT) : null;
+  const content = document
+    ? document.sections
         .map((section) => `<section><h2>${escapeHtml(section.heading)}</h2><p>${escapeHtml(section.body).replace(/\r?\n/g, '<br>')}</p></section>`)
         .join('\n')
-    : `<section class="hero"><h1>Terms &amp; Conditions</h1><p class="lede">Terms &amp; Conditions have not been published. The operator must supply and approve the document before registration or protected platform use is enabled.</p><p lang="ar" dir="rtl">لم تُنشر الشروط والأحكام بعد. يجب على المشغّل توفير النص القانوني واعتماده قبل تفعيل التسجيل أو استخدام المنصة.</p></section>`;
+    : ar
+      ? `<section class="hero"><h1>الشروط والأحكام</h1><p class="lede">لم تُنشر الشروط والأحكام بعد. يجب على المشغّل توفير النص القانوني واعتماده قبل تفعيل التسجيل أو استخدام المنصة.</p></section>`
+      : `<section class="hero"><h1>Terms &amp; Conditions</h1><p class="lede">Terms &amp; Conditions have not been published. The operator must supply and approve the document before registration or protected platform use is enabled.</p><p lang="ar" dir="rtl">لم تُنشر الشروط والأحكام بعد. يجب على المشغّل توفير النص القانوني واعتماده قبل تفعيل التسجيل أو استخدام المنصة.</p></section>`;
 
   return {
     path,
-    title: `Terms & Conditions | ${SITE_NAME}`,
+    language,
+    title: ar
+      ? `الشروط والأحكام | ${SITE_NAME}`
+      : `Terms & Conditions | ${SITE_NAME}`,
     description,
     body: available
-      ? `<section class="hero"><h1>Terms &amp; Conditions</h1></section>${content}
+      ? `<section class="hero"><h1>${ar ? 'الشروط والأحكام' : 'Terms &amp; Conditions'}</h1></section>${content}
       <section>
-        <h2>Contact information</h2>
-        <p>${escapeHtml(BUSINESS_CONTACT.businessName)} is located in ${escapeHtml(
-          businessLocation()
-        )}. Questions, complaints and requests concerning these Terms are answered at ${escapeHtml(
-          BUSINESS_CONTACT.email ?? BUSINESS_EMAIL
-        )}.</p>
+        <h2>${ar ? 'معلومات التواصل' : 'Contact information'}</h2>
+        <p>${escapeHtml(
+          ar
+            ? `النشاط التجاري خلف أونفيا يقع في ${businessLocation()}. الأسئلة والشكاوى والطلبات المتعلقة بهذه الشروط تُرد عليها عبر القنوات الرسمية للاتصال المنشورة على موقعنا الإلكتروني.`
+            : `${BUSINESS_CONTACT.businessName} is located in ${escapeHtml(businessLocation())}. Questions, complaints and requests concerning these Terms are answered at ${escapeHtml(BUSINESS_CONTACT.email ?? BUSINESS_EMAIL)}.`
+        )}</p>
         <div class="cta">
-          ${appLink('/business-information', 'Business Information', true)}
-          ${appLink('/refund-policy', 'Refund Policy', true)}
+          ${appLink('/business-information' + (ar ? '/ar' : ''), ar ? 'المعلومات التجارية' : 'Business Information', true)}
+          ${appLink('/refund-policy' + (ar ? '/ar' : ''), ar ? 'سياسة الاسترداد' : 'Refund Policy', true)}
         </div>
       </section>`
       : content,
     noindex: !available,
+    hreflang: {
+      en: `${siteOrigin()}/terms`,
+      ar: `${siteOrigin()}/terms/ar`,
+      'x-default': `${siteOrigin()}/terms`,
+    },
+    lang: language,
+  };
+}
+
+/**
+ * The catalogue the careers page searches.
+ *
+ * The facet options are taken from the roles themselves, so a filter can
+ * never offer a choice that no role has.
+ */
+function careersCatalogueSpec(): CatalogueSpec {
+  const domainOf = (role: TargetRole) => getCareerDomain(role.domainId)?.label ?? role.category;
+
+  return {
+    id: 'careers',
+    searchLabel: 'Search career roles',
+    searchPlaceholder: 'Search a role, a skill or a tool',
+    filters: [
+      {
+        name: 'domain',
+        label: 'Domain',
+        options: facetOptions(
+          CAREER_ROLES.map((role) => ({ title: role.title, facets: { domain: domainOf(role) } })),
+          'domain',
+          (value) => value,
+        ),
+      },
+      {
+        name: 'level',
+        label: 'Level',
+        options: facetOptions(
+          CAREER_ROLES.map((role) => ({ title: role.title, facets: { level: role.level } })),
+          'level',
+          (value) => value,
+        ),
+      },
+    ],
+    sorts: [
+      { value: 'relevance', label: 'Relevance' },
+      { value: 'alphabetical', label: 'Alphabetical (A–Z)' },
+    ],
+    heading: 'Career roles',
+    emptyMessage: 'No career role matches your search.',
+    countTemplate: '{shown} of {total} roles',
+    clearLabel: 'Clear filters',
+    sortLabel: 'Sort by',
   };
 }
 
@@ -504,19 +578,30 @@ function buildCareersIndexPage(): PublicPage {
     byDomain.set(role.domainId, list);
   }
 
+  const spec = careersCatalogueSpec();
+
   const sections = CAREER_DOMAINS.map((domain) => {
     const roles = byDomain.get(domain.slug) ?? [];
     if (roles.length === 0) return '';
     const cards = roles
-      .map(
-        (role) => `            <div class="card"><span class="chip">${escapeHtml(
-          role.level
-        )}</span><h3><a href="${escapeHtml(rolePath(role))}">${escapeHtml(
-          role.title
-        )}</a></h3><p>${escapeHtml(clampDescription(role.overview, 120))}</p></div>`
+      .map((role) =>
+        renderCatalogueItem(spec, {
+          title: role.title,
+          description: clampDescription(role.overview, 120),
+          href: rolePath(role),
+          keywords: [
+            ...role.requiredSkills.map((skill) => skill.name),
+            ...role.preferredSkills.map((skill) => skill.name),
+            ...role.tools,
+          ],
+          facets: {
+            domain: domain.label,
+            level: role.level,
+          },
+        }),
       )
       .join('\n');
-    return `      <section>
+    return `      <section data-catalogue-section="careers">
         <h2>${escapeHtml(domain.label)}</h2>
         <p class="meta">${escapeHtml(domain.summary)}</p>
         <div class="grid">
@@ -531,6 +616,9 @@ ${cards}
         <h1>Career roles</h1>
         <p class="lede">${escapeHtml(description)}</p>
       </section>
+
+${renderCatalogueControls(spec, CAREER_ROLES.length)}
+${renderCatalogueEmptyState(spec)}
 ${sections}
       <section>
         <h2>Build your own plan</h2>
@@ -545,6 +633,7 @@ ${sections}
     title: `Career Roles — ${CAREER_ROLES.length} Paths, Skills & Roadmaps | ${SITE_NAME}`,
     description,
     body,
+    scripts: ['/catalogue.js'],
     jsonLd: [
       webPageSchema({ name: 'Career Roles', description, path, hasBreadcrumb: true }),
       breadcrumbSchema(
@@ -558,7 +647,7 @@ ${sections}
     ],
     breadcrumb: [
       { name: 'Home', path: '/' },
-      { name: 'Careers', path: path },
+      { name: 'Careers', path },
     ],
   };
 }
@@ -571,14 +660,34 @@ function buildRolePage(role: TargetRole): PublicPage {
     `${role.title} career guide: responsibilities, core skills, tools, salary range, interview topics and the projects that make a strong portfolio for this role.`
   );
 
-  const related = role.relatedRoles
-    .map((name) => {
-      const match = CAREER_ROLES.find(
-        (candidate) => candidate.title.toLowerCase() === name.toLowerCase()
-      );
+  // The related roles are stored as role ids (slugs), not as titles. Matching
+  // them by title never found anything, so the page used to print the raw slug
+  // as dead text. They are resolved by id first and by title second, and a
+  // reference that still resolves to nothing is rendered as a readable label
+  // instead of a raw slug or a link that goes nowhere.
+  const humaniseReference = (reference: string): string =>
+    reference
+      .split('-')
+      .filter(Boolean)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+
+  const related = Array.from(
+    new Set(
+      role.relatedRoles
+        .map((reference) => reference.trim())
+        .filter((reference) => reference.length > 0 && reference !== role.id),
+    ),
+  )
+    .map((reference) => {
+      const match =
+        CAREER_ROLES.find((candidate) => candidate.id === reference) ??
+        CAREER_ROLES.find(
+          (candidate) => candidate.title.toLowerCase() === reference.toLowerCase(),
+        );
       return match
         ? `<li><a href="${escapeHtml(rolePath(match))}">${escapeHtml(match.title)}</a></li>`
-        : `<li>${escapeHtml(name)}</li>`;
+        : `<li class="meta">${escapeHtml(humaniseReference(reference))}</li>`;
     })
     .join('');
 
@@ -706,6 +815,59 @@ function buildRolePage(role: TargetRole): PublicPage {
 }
 
 /** The index of the learning catalogue. */
+/**
+ * The catalogue the learning page searches.
+ *
+ * The facet options come from the catalogue itself, so a filter never offers
+ * a choice that no resource has.
+ */
+function learningCatalogueSpec(courses: PublicCourse[]): CatalogueSpec {
+  return {
+    id: 'learning',
+    searchLabel: 'Search learning resources',
+    searchPlaceholder: 'Search a course, a provider or a skill',
+    filters: [
+      {
+        name: 'category',
+        label: 'Category',
+        options: facetOptions(
+          courses.map((course) => ({ title: course.title, facets: { category: course.category } })),
+          'category',
+          (value) => value,
+        ),
+      },
+      {
+        name: 'provider',
+        label: 'Provider',
+        options: facetOptions(
+          courses.map((course) => ({ title: course.title, facets: { provider: course.provider } })),
+          'provider',
+          (value) => value,
+        ),
+      },
+      {
+        name: 'level',
+        label: 'Level',
+        options: facetOptions(
+          courses.map((course) => ({ title: course.title, facets: { level: course.level } })),
+          'level',
+          (value) => value,
+        ),
+      },
+    ],
+    sorts: [
+      { value: 'relevance', label: 'Relevance' },
+      { value: 'alphabetical', label: 'Alphabetical (A–Z)' },
+      { value: 'updated', label: 'Recently catalogued' },
+    ],
+    heading: 'Learning resources',
+    emptyMessage: 'No learning resource matches your search.',
+    countTemplate: '{shown} of {total} resources',
+    clearLabel: 'Clear filters',
+    sortLabel: 'Sort by',
+  };
+}
+
 function buildLearningIndexPage(courses: PublicCourse[]): PublicPage {
   const path = '/learning';
   const categories = new Map<string, PublicCourse[]>();
@@ -729,15 +891,35 @@ function buildLearningIndexPage(courses: PublicCourse[]): PublicPage {
     )
     .join('\n');
 
-  const featured = courses
-    .filter((course) => course.description && course.description.length > 80)
-    .slice(0, 24)
-    .map(
-      (course) => `            <div class="card"><h3><a href="${escapeHtml(
-        coursePath(course.id)
-      )}">${escapeHtml(course.title)}</a></h3><p class="meta">${escapeHtml(course.provider)} · ${escapeHtml(
-        course.level
-      )} · ${escapeHtml(course.category)}</p></div>`
+  const spec = learningCatalogueSpec(courses);
+
+  // The list holds every resource in the catalogue, ordered by the date it was
+  // catalogued. A resource without a date sorts after the ones that have one;
+  // a date is never invented.
+  const ordered = [...courses].sort((a, b) => {
+    const aDate = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+    const bDate = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+    if (aDate === 0 && bDate === 0) return 0;
+    if (aDate === 0) return 1;
+    if (bDate === 0) return -1;
+    return bDate - aDate;
+  });
+
+  const cards = ordered
+    .map((course) =>
+      renderCatalogueItem(spec, {
+        title: course.title,
+        description: course.description ? clampDescription(course.description, 150) : undefined,
+        meta: `${course.provider} · ${course.level} · ${course.category}`,
+        href: coursePath(course.id),
+        keywords: [...course.skills, course.provider, course.category, course.description ?? ''],
+        facets: {
+          category: course.category,
+          provider: course.provider,
+          level: course.level,
+        },
+        updatedAt: course.updatedAt,
+      }),
     )
     .join('\n');
 
@@ -746,17 +928,20 @@ function buildLearningIndexPage(courses: PublicCourse[]): PublicPage {
         <p class="lede">${escapeHtml(description)}</p>
       </section>
 
-      <section>
-        <h2>Browse by category</h2>
+${renderCatalogueControls(spec, courses.length)}
+${renderCatalogueEmptyState(spec)}
+
+      <section data-catalogue-section="learning">
+        <h2>${escapeHtml(spec.heading)}</h2>
         <div class="grid">
-${categoryLinks}
+${cards}
         </div>
       </section>
 
       <section>
-        <h2>Recently catalogued</h2>
+        <h2>Browse by category</h2>
         <div class="grid">
-${featured}
+${categoryLinks}
         </div>
       </section>
 
@@ -773,6 +958,7 @@ ${featured}
     title: `Free Learning Resources & Courses — ${courses.length} Curated | ${SITE_NAME}`,
     description,
     body,
+    scripts: ['/catalogue.js'],
     jsonLd: [
       webPageSchema({ name: 'Learning Resources', description, path, hasBreadcrumb: true }),
       breadcrumbSchema(
@@ -786,7 +972,7 @@ ${featured}
     ],
     breadcrumb: [
       { name: 'Home', path: '/' },
-      { name: 'Learning', path: path },
+      { name: 'Learning', path },
     ],
   };
 }
@@ -942,21 +1128,97 @@ ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</st
 }
 
 /** The index of the volunteering catalogue. */
+/**
+ * The catalogue the opportunities page searches.
+ *
+ * The facet options come from the catalogue itself, so a filter never offers
+ * a choice that no opportunity has.
+ */
+function opportunitiesCatalogueSpec(opportunities: PublicOpportunity[]): CatalogueSpec {
+  const place = (opportunity: PublicOpportunity) =>
+    opportunity.location ?? (opportunity.isRemote ? 'Remote' : 'Unspecified');
+  const mode = (opportunity: PublicOpportunity) => (opportunity.isRemote ? 'Remote' : 'On-site');
+
+  return {
+    id: 'opportunities',
+    searchLabel: 'Search opportunities',
+    searchPlaceholder: 'Search a title, an organisation or a skill',
+    filters: [
+      {
+        name: 'category',
+        label: 'Type',
+        options: facetOptions(
+          opportunities.map((o) => ({ title: o.title, facets: { category: o.category } })),
+          'category',
+          (value) => value,
+        ),
+      },
+      {
+        name: 'location',
+        label: 'Location',
+        options: facetOptions(
+          opportunities.map((o) => ({ title: o.title, facets: { location: place(o) } })),
+          'location',
+          (value) => value,
+        ),
+      },
+      {
+        name: 'mode',
+        label: 'Remote',
+        options: facetOptions(
+          opportunities.map((o) => ({ title: o.title, facets: { mode: mode(o) } })),
+          'mode',
+          (value) => value,
+        ),
+      },
+    ],
+    sorts: [
+      { value: 'relevance', label: 'Relevance' },
+      { value: 'alphabetical', label: 'Alphabetical (A–Z)' },
+      { value: 'deadline', label: 'Deadline (soonest first)' },
+      { value: 'updated', label: 'Recently updated' },
+    ],
+    heading: 'Opportunities & activities',
+    emptyMessage: 'No opportunity matches your search.',
+    countTemplate: '{shown} of {total} opportunities',
+    clearLabel: 'Clear filters',
+    sortLabel: 'Sort by',
+  };
+}
+
 function buildOpportunitiesIndexPage(opportunities: PublicOpportunity[]): PublicPage {
   const path = '/opportunities';
   const description = `${opportunities.length} volunteering opportunities, training programmes, fellowships and activities in Egypt and worldwide — filtered to the ones you can actually act on.`;
 
+  const spec = opportunitiesCatalogueSpec(opportunities);
+
+  const place = (opportunity: PublicOpportunity) =>
+    opportunity.location ?? (opportunity.isRemote ? 'Remote' : '—');
+
   const cards = opportunities
-    .map(
-      (opportunity) => `            <div class="card"><span class="chip">${escapeHtml(
-        opportunity.category || 'opportunity'
-      )}</span><h3><a href="${escapeHtml(
-        opportunityPath(opportunity.id)
-      )}">${escapeHtml(opportunity.title)}</a></h3><p class="meta">${escapeHtml(
-        opportunity.organization
-      )} · ${escapeHtml(opportunity.location ?? (opportunity.isRemote ? 'Remote' : '—'))}${
-        opportunity.commitment ? ` · ${escapeHtml(opportunity.commitment)}` : ''
-      }</p></div>`
+    .map((opportunity) =>
+      renderCatalogueItem(spec, {
+        title: opportunity.title,
+        description: opportunity.description
+          ? clampDescription(opportunity.description, 150)
+          : undefined,
+        meta: `${opportunity.organization} · ${place(opportunity)}${
+          opportunity.commitment ? ` · ${opportunity.commitment}` : ''
+        }`,
+        href: opportunityPath(opportunity.id),
+        keywords: [
+          ...opportunity.skillsGained,
+          opportunity.organization,
+          opportunity.category,
+          opportunity.description ?? '',
+        ],
+        facets: {
+          category: opportunity.category,
+          location: opportunity.location ?? (opportunity.isRemote ? 'Remote' : 'Unspecified'),
+          mode: opportunity.isRemote ? 'Remote' : 'On-site',
+        },
+        updatedAt: opportunity.updatedAt,
+      }),
     )
     .join('\n');
 
@@ -965,7 +1227,11 @@ function buildOpportunitiesIndexPage(opportunities: PublicOpportunity[]): Public
         <p class="lede">${escapeHtml(description)}</p>
       </section>
 
-      <section>
+${renderCatalogueControls(spec, opportunities.length)}
+${renderCatalogueEmptyState(spec)}
+
+      <section data-catalogue-section="opportunities">
+        <h2>${escapeHtml(spec.heading)}</h2>
         <div class="grid">
 ${cards}
         </div>
@@ -987,6 +1253,7 @@ ${cards}
     title: `Volunteer & Training Opportunities — ${opportunities.length} | ${SITE_NAME}`,
     description,
     body,
+    scripts: ['/catalogue.js'],
     jsonLd: [
       webPageSchema({ name: 'Volunteer & Training Opportunities', description, path, hasBreadcrumb: true }),
       breadcrumbSchema(
@@ -1000,11 +1267,10 @@ ${cards}
     ],
     breadcrumb: [
       { name: 'Home', path: '/' },
-      { name: 'Opportunities', path: path },
+      { name: 'Opportunities', path },
     ],
   };
 }
-
 /** The page of one volunteering opportunity. */
 function buildOpportunityPage(opportunity: PublicOpportunity): PublicPage {
   const path = opportunityPath(opportunity.id);
@@ -1105,6 +1371,8 @@ export interface PublicPageResult {
   html: string;
   status: number;
   contentType: string;
+  /** The content-security policy that applies to this page. */
+  csp: string;
 }
 
 /**
@@ -1123,8 +1391,12 @@ export async function resolvePublicPage(pathname: string): Promise<PublicPageRes
     page = buildAboutPage();
   } else if (path === '/terms') {
     page = buildTermsPage();
+  } else if (path === '/terms/ar') {
+    page = buildTermsPage('ar');
   } else if (path === '/privacy') {
     page = buildPrivacyPage();
+  } else if (path === '/privacy/ar') {
+    page = buildPrivacyPage('ar');
   } else if (path === '/contact') {
     page = buildContactPage();
   } else if (path === '/contact/ar') {
@@ -1179,10 +1451,18 @@ export async function resolvePublicPage(pathname: string): Promise<PublicPageRes
 
   if (!page) return null;
 
+  // A legal document that has not been published and approved is not served as
+  // if it existed: it answers 503 so a reader — and a crawler — can tell the
+  // difference between "not published yet" and "published".
+  const termsUnavailable =
+    (page.path === '/terms' && !hasApprovedTerms()) ||
+    (page.path === '/terms/ar' && !hasApprovedTermsAr());
+
   return {
     html: renderPublicPage(page),
-    status: page.path === '/terms' && !hasApprovedTerms() ? 503 : 200,
+    status: termsUnavailable ? 503 : 200,
     contentType: 'text/html; charset=utf-8',
+    csp: publicPageCsp(page),
   };
 }
 
