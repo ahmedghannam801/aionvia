@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X, Lock, Mail, User, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { Browser } from '@capacitor/browser';
@@ -42,6 +42,13 @@ export const AuthModal: React.FC = () => {
     login,
     register, t,} = useCareer();
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
+  // The fields are bound to their labels by an id/for pair, so a screen reader
+  // announces each one, and by `autoComplete`, so a password manager can fill
+  // them. Without the pair both inputs were announced as unlabelled
+  // (audit ISS-08).
+  const nameFieldId = useId();
+  const emailFieldId = useId();
+  const passwordFieldId = useId();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -344,11 +351,14 @@ export const AuthModal: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             {mode === 'register' && (
               <div>
-                <label className="block font-semibold text-[var(--text-secondary)] mb-1">{t('Full Name')}</label>
+                <label htmlFor={nameFieldId} className="block font-semibold text-[var(--text-secondary)] mb-1">{t('Full Name')}</label>
                 <div className="relative">
                   <User className="w-4 h-4 text-[var(--text-muted)] absolute start-3 top-2.5" />
                   <input
+                    id={nameFieldId}
+                    name="name"
                     type="text"
+                    autoComplete="name"
                     required
                     value={name}
                     onChange={e => setName(e.target.value)}
@@ -360,11 +370,14 @@ export const AuthModal: React.FC = () => {
             )}
 
             <div>
-              <label className="block font-semibold text-[var(--text-secondary)] mb-1">{t('Email Address')}</label>
+              <label htmlFor={emailFieldId} className="block font-semibold text-[var(--text-secondary)] mb-1">{t('Email Address')}</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-[var(--text-muted)] absolute start-3 top-2.5" />
                 <input
+                  id={emailFieldId}
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={e => setEmail(e.target.value)}
@@ -377,7 +390,7 @@ export const AuthModal: React.FC = () => {
             {mode !== 'forgot' && (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="font-semibold text-[var(--text-secondary)]">{t('Password')}</label>
+                  <label htmlFor={passwordFieldId} className="font-semibold text-[var(--text-secondary)]">{t('Password')}</label>
                   {mode === 'login' && (
                     <button
                       type="button"
@@ -391,7 +404,10 @@ export const AuthModal: React.FC = () => {
                 <div className="relative">
                   <Lock className="w-4 h-4 text-[var(--text-muted)] absolute start-3 top-2.5" />
                   <input
+                    id={passwordFieldId}
+                    name="password"
                     type="password"
+                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                     required
                     value={password}
                     onChange={e => setPassword(e.target.value)}
