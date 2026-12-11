@@ -437,6 +437,36 @@ describe('the document metadata of the application', () => {
     assert.match(html, /<title>Aionvia — Turn Your Ambition Into a Career Plan<\/title>/);
   });
 
+  it('says in the static head exactly what the application says', () => {
+    // The home page is served as a static document, and the client rewrites
+    // its head on load. Two sentences for one URL is how a search result ends
+    // up describing the site in words the product stopped using, so the
+    // static document has to carry the application's own sentence. This is
+    // the test that stops the two drifting apart again.
+    const html = readFileSync(join(REPO_ROOT, 'index.html'), 'utf8');
+    const landing = routeMetaFor('landing');
+
+    const metaDescription = /<meta\s+name="description"\s+content="([^"]*)"/.exec(html)?.[1];
+    assert.equal(metaDescription, landing.description);
+
+    const blocks = [
+      ...html.matchAll(
+        /<script type="application\/ld\+json" data-app-jsonld="true">([\s\S]*?)<\/script>/g
+      ),
+    ].map((match) => JSON.parse(match[1]) as Record<string, unknown>);
+
+    assert.ok(blocks.length >= 3, 'the home page carries its structured data in the static document');
+    for (const block of blocks) {
+      if (typeof block.description === 'string') {
+        assert.equal(
+          block.description,
+          landing.description,
+          `${String(block['@type'])} describes the page in its own words`
+        );
+      }
+    }
+  });
+
   it('indexes the landing page and hides the signed-in views', () => {
     assert.match(routeMetaFor('landing').robots, /^index, follow/);
     assert.equal(routeMetaFor('dashboard').robots, 'noindex, nofollow');
