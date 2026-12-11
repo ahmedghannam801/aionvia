@@ -14,6 +14,7 @@
 // frontend engineer all get an equally grounded prompt.
 
 import { getProfileDto } from '../db/profile.ts';
+import { cached } from './shortCache.ts';
 import { getUserSkills } from '../db/userSkills.ts';
 import { listExperiences } from '../db/experiences.ts';
 import { listEducations } from '../db/educations.ts';
@@ -141,6 +142,20 @@ export const ALL_CONTEXT_SECTIONS: readonly AiContextSection[] = [
  * request are simply empty — so callers never have to handle a partial shape.
  */
 export async function loadAiCareerContext(
+  userId: string,
+  options: { language?: unknown; sections?: readonly AiContextSection[] } = {}
+): Promise<AiCareerContext> {
+  // The career context is the single biggest reader in an AI request — a dozen
+  // tables — and one request asks for it more than once: the feature
+  // instruction is composed from it and the feature itself loads it again. On
+  // the deployed runtime every read is a subrequest, and the tailored-CV route
+  // ran out of them ("Too many subrequests by single Worker invocation").
+  // Reusing the answer for a few seconds turns the second read into none.
+  const cacheKey = `career-context:${userId}:${String(options.language ?? '')}:${(options.sections ?? []).join(',')}`;
+  return cached(cacheKey, () => loadAiCareerContextUncached(userId, options));
+}
+
+async function loadAiCareerContextUncached(
   userId: string,
   options: { language?: unknown; sections?: readonly AiContextSection[] } = {}
 ): Promise<AiCareerContext> {
