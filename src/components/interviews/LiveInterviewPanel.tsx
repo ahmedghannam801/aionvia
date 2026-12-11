@@ -221,6 +221,10 @@ export const LiveInterviewPanel: React.FC<LiveInterviewPanelProps> = ({
 
   const live = state === 'connecting' || state === 'listening' || state === 'speaking';
   const speaking = state === 'speaking';
+  // A session that is still opening is not connected. The panel used to say
+  // it was, which made a stalled start look like a working interview.
+  const connecting = state === 'connecting';
+  const connectedNow = state === 'listening' || state === 'speaking';
 
   return (
     <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-main)] p-5">
@@ -243,7 +247,7 @@ export const LiveInterviewPanel: React.FC<LiveInterviewPanelProps> = ({
         <div className="flex items-center gap-2 text-xs">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-semibold ${
-              live
+              connectedNow
                 ? 'border-[var(--color-success-strong)]/40 bg-[var(--color-success-surface)] text-[var(--color-success-strong)]'
                 : 'border-[var(--border-subtle)] text-[var(--text-muted)]'
             }`}
@@ -251,11 +255,15 @@ export const LiveInterviewPanel: React.FC<LiveInterviewPanelProps> = ({
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                live ? 'bg-[var(--color-success-strong)]' : 'bg-[var(--text-muted)]'
+                connectedNow ? 'bg-[var(--color-success-strong)]' : 'bg-[var(--text-muted)]'
               }`}
               aria-hidden="true"
             />
-            {live ? t('Connected') : t('Not connected')}
+            {connecting
+              ? t('Connecting')
+              : connectedNow
+                ? t('Connected')
+                : t('Not connected')}
           </span>
         </div>
       </div>

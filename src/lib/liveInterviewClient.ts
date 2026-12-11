@@ -41,6 +41,47 @@ export type LiveConnectionState =
 const INPUT_SAMPLE_RATE = 16000;
 const OUTPUT_SAMPLE_RATE = 24000;
 
+/**
+ * How long the microphone may take to answer.
+ *
+ * A browser that cannot show a permission prompt — no microphone attached, a
+ * permission already refused, an embedded view — leaves the request pending
+ * forever rather than failing it. The candidate was left looking at
+ * "Connecting to the interviewer…" with no error and no way to tell whether
+ * it was still trying. The wait is capped and the outcome is stated.
+ */
+const MICROPHONE_TIMEOUT_MS = 20_000;
+
+/** How long the interviewer may take to open the session. */
+const SESSION_TIMEOUT_MS = 20_000;
+
+/**
+ * Runs work that must not be able to hang.
+ *
+ * The promise resolves or rejects with the work itself; only a wait that
+ * passes the limit is replaced, and it is replaced with a reason the candidate
+ * can act on rather than a silent one.
+ */
+export function withTimeout<T>(work: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      const error = new Error(message);
+      error.name = 'TimeoutError';
+      reject(error);
+    }, ms);
+    work.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
+
 export interface LiveInterviewClientCallbacks {
   /** The connection changed state. */
   onState: (state: LiveConnectionState) => void;
@@ -306,16 +347,23 @@ export class LiveInterviewClient {
     }
 
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      this.stream = await withTimeout(
+        navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        }),
+        MICROPHONE_TIMEOUT_MS,
+        'The microphone did not answer. Check that this device has a microphone and that this site is allowed to use it, then start the interview again.'
+      );
     } catch (error) {
       const name = (error as { name?: string })?.name;
+      // The wait that ran out is already explained; the browser's own names
+      // are translated below.
+      if (name === 'TimeoutError') throw error;
       if (name === 'NotAllowedError' || name === 'SecurityError') {
         throw new Error(
           'The microphone permission was refused. Allow the microphone to use the live interview.'
@@ -360,7 +408,8 @@ export class LiveInterviewClient {
         httpOptions: { apiVersion: grant.apiVersion },
       });
 
-      this.session = await this.ai.live.connect({
+      this.session = await withTimeout(
+        this.ai.live.connect({
         model: grant.model,
         config: {
           responseModalities: [Modality.AUDIO],
@@ -369,6 +418,7 @@ export class LiveInterviewClient {
         },
         callbacks: {
           onopen: () => {
+            if (this.stopped) return;
             this.active = true;
             this.callbacks.onState('listening');
             this.beginInterview();
@@ -384,7 +434,10 @@ export class LiveInterviewClient {
             void this.handleConnectionLost();
           },
         },
-      });
+        }),
+        SESSION_TIMEOUT_MS,
+        'The interviewer did not answer in time. Start the interview again.'
+      );
 
       // `onopen` can fire before `connect()` resolves, while `this.session`
       // is still null. The opening turn is attempted again here; the
@@ -392,6 +445,9 @@ export class LiveInterviewClient {
       this.active = true;
       this.beginInterview();
     } catch (error) {
+      // A session that opens after the wait ran out must not drag the panel
+      // back into a conversation the candidate has already been told failed.
+      this.stopped = true;
       await this.releaseMedia();
       throw error instanceof Error ? error : new Error('The live interview could not be started.');
     }

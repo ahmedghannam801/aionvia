@@ -47,6 +47,7 @@ export const interviewsAr: Record<string, string> = {
   'Not connected': 'غير متصل',
   'Interview type': 'نوع المقابلة',
   'Start the interview': 'ابدأ المقابلة',
+  'Connecting': 'جارٍ الاتصال',
   'Connecting to the interviewer…': 'جارٍ الاتصال بالمُقابل…',
   'The interviewer is speaking': 'المُقابل يتحدث',
   'You are speaking — the interviewer is listening': 'أنت تتحدث — والمُقابل يستمع',
