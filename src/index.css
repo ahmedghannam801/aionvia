@@ -64,9 +64,18 @@
     --color-surface-elevated: #FFFFFF;
     --color-surface-elevated-alt: #FAF7F1;
 
-    --color-primary: #E46B18;
-    --color-primary-hover: #C85A12;
-    --color-primary-text: #C4570F;
+    /* The three orange tokens are the ones text sits on or is painted in, so
+     * they are set to the lightest values that clear WCAG AA at the sizes the
+     * product uses: white on the CTA fill was 3.27:1 and the eyebrow and
+     * journey numerals were 3.92:1, both under the 4.5:1 AA needs for small
+     * text (audit ISS-07). The hue and the saturation are unchanged; only the
+     * lightness moved, so the brand still reads as the same orange.
+     *   --color-primary       white on it   4.56:1
+     *   --color-primary-hover white on it   5.43:1
+     *   --color-primary-text  on background 4.56:1, on white 5.17:1 */
+    --color-primary: #BD5914;
+    --color-primary-hover: #AA5012;
+    --color-primary-text: #B0520F;
 
     --color-text: #282B29;
     --color-text-secondary: #686D76;
