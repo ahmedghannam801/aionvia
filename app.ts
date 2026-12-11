@@ -3205,6 +3205,22 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, async (re
     }
 
 
+    // Every phase of this route is counted. Workers cap subrequests per
+    // invocation, and that cap is what this route hits; the counts are reported
+    // with a failure so the cost is attributed to a phase instead of the whole
+    // route.
+    const phases: Record<string, number> = {};
+    const originalFetch = globalThis.fetch;
+    let phaseCount = 0;
+    globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+      phaseCount += 1;
+      return originalFetch(input, init);
+    }) as typeof fetch;
+    const phase = (name: string) => {
+      phases[name] = phaseCount;
+      phaseCount = 0;
+    };
+
     try {
       // One instruction for both calls: the same verified record, the same
       // platform facts, the same rules.
@@ -3216,13 +3232,16 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, async (re
         json: true,
       });
 
+      phase('instruction');
       const { analysis } = await analyzeJobDescription(read.text, {
         ai,
         model: getGeminiModel(),
         language,
         systemInstruction: instruction.systemInstruction,
       });
+      phase('analyze');
       const match = await buildJobDescriptionMatch(req.authUser!.id, analysis, { language });
+      phase('match');
 
       const outcome = await generateAtsCvContent({
         userId: req.authUser!.id,
@@ -3240,12 +3259,15 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, async (re
         // and monitoring can tell a refused model from an outage instead of
         // reading one word for every failure.
         console.error('CV generation failed:', outcome.reason, outcome.detail ?? '');
+        phase('generate');
+        globalThis.fetch = originalFetch;
         return res.status(503).json({
           error:
             'The CV for this job description could not be written. Nothing was changed; please try again shortly.',
           code: 'cv_generation_failed',
           reason: outcome.reason,
           detail: outcome.detail ?? null,
+          phases,
         });
       }
 
