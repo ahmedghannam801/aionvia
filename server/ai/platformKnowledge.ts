@@ -18,7 +18,6 @@
  */
 
 import type { AiLanguageCode } from '../../shared/aiLanguages.ts';
-import { CV_AI_EDIT_LIMIT } from '../../shared/cvAiQuota.ts';
 
 /** The areas a knowledge entry can be attached to. */
 export type KnowledgeTag =
@@ -79,25 +78,18 @@ export const PLATFORM_KNOWLEDGE: readonly KnowledgeEntry[] = [
   },
   {
     id: 'tokens',
-    title: 'Tokens (AI credits) and what they cost',
+    title: 'What the AI actions cost',
     facts: [
-      'The interface calls them tokens; the ledger calls them credits. They are the same thing.',
-      'Every feature is open to every account and nothing is charged, so no action costs money.',
-      // Both halves of the truth, in one place. The platform is free, and the
-      // AI writes in CV Studio carry a daily allowance; an answer that says
-      // only the first half contradicts the quota badge the candidate is
-      // looking at on the same screen (audit ISS-29). The allowance is read
-      // from the rule the server enforces, so the two cannot drift apart.
-      `Some AI writes are rate-limited for capacity, not for payment: CV Studio allows ${CV_AI_EDIT_LIMIT} AI writes in the twenty-four hour window that starts at the first write, and the allowance comes back on its own. Typing by hand is never limited.`,
-      'The Copilot conversation and the ATS audit are not CV Studio edits and do not use that allowance.',
-      'The ledger still holds the history of what the platform used to charge, and the administration screens report on it. It decides nothing today.',
-      'The assistant must never state that something has to be paid for, and must never quote a price or a balance that was not given to it.',
-      `Asked what a feature costs, the answer is that nothing is charged and there is no plan to buy, and that the AI writes in CV Studio have a daily allowance of ${CV_AI_EDIT_LIMIT} that comes back on its own. Never promise a price, a plan or a free tier that lasts forever.`,
+      'Every feature is open to every account and nothing is charged: there is no token, no credit, no balance and no daily allowance anywhere in the product.',
+      'An AI action is never refused for want of a balance, and no count of what the candidate has used is kept or shown.',
+      'The assistant must never state that something has to be paid for, and must never quote a price, a plan, a balance or a limit.',
+      'Asked what a feature costs, the answer is that it is free and unlimited. Never promise a price, a plan or a free tier that lasts forever.',
     ],
     tags: ['general', 'copilot', 'account'],
-    keywords: ['token', 'credit', 'cost', 'price', 'pay', 'free', 'charge', 'billing', 'subscription', 'plan'],
-    source: 'shared/platformAccess.ts (MONETIZATION_ENABLED), server/credits/middleware.ts, shared/credits.ts (CREDIT_WEIGHTS, CREDIT_PACKS — historical)',
+    keywords: ['token', 'credit', 'cost', 'price', 'pay', 'free', 'charge', 'billing', 'subscription', 'plan', 'limit', 'quota'],
+    source: 'shared/platformAccess.ts (MONETIZATION_ENABLED)',
   },
+
   {
     id: 'plans',
     title: 'Plans',

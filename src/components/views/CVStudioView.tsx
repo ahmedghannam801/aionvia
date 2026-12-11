@@ -67,7 +67,6 @@ import {
 import { takeTailoredCv } from '../../lib/tailoredCvHandoff';
 import { fetchCvTemplateCatalog } from '../../lib/cvTemplatesApi';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
-import { CvStudioAiQuotaBadge } from '../cv/CvStudioAiQuotaBadge';
 import type { CvTemplateDefinition } from '../../../shared/cvTemplates';
 import { resolveCvTemplate } from '../../../shared/cvTemplates';
 
@@ -516,7 +515,6 @@ export const CVStudioView: React.FC<{ onNavigate?: (view: string) => void }> = (
               candidate sees what is left before they reach for it rather than
               meeting a refusal afterwards. */}
           <div className="shrink-0">
-            <CvStudioAiQuotaBadge />
           </div>
         </div>
 

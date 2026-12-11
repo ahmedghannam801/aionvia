@@ -96,14 +96,10 @@ describe('a failed generation does not take an AI edit', () => {
     app.indexOf("app.post('/api/cv/job-description/generate'") + 6000
   );
 
-  test('the allowance is taken only after the CV exists', () => {
-    const generated = route.indexOf('generateAtsCvContent(');
-    const claimed = route.indexOf('claimCvAiEdit(');
-    assert.ok(generated > 0, 'the route must still generate the CV');
-    assert.ok(claimed > generated, 'the edit must be taken after the CV is written');
-  });
-
-  test('the route no longer depends on a refund to be fair', () => {
-    assert.doesNotMatch(route, /refundCvAiEdit\(/);
+  test('the route takes no edit at all', () => {
+    assert.ok(route.indexOf('generateAtsCvContent(') > 0, 'the route must still generate the CV');
+    assert.doesNotMatch(route, /claimCvAiEdit\(/, 'no edit is taken, before or after');
+    assert.doesNotMatch(route, /refundCvAiEdit\(/, 'and nothing needs to be given back');
+    assert.doesNotMatch(route, /cvAiEditLimitResponse\(/, 'and nothing can refuse the request');
   });
 });

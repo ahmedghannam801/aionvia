@@ -68,10 +68,6 @@ import { registerCvTemplateRoutes } from './server/cvTemplates/routes.ts';
 import { currentCvTemplateRecord } from './server/cvTemplates/service.ts';
 import { registerCreditMonitorRoutes } from './server/admin/creditMonitor.ts';
 import { registerReferralRoutes } from './server/referrals/routes.ts';
-import {
-  requireCredits,
-  markAiCreditCompleted,
-} from './server/credits/middleware.ts';
 import { boundedList } from './server/ai/boundedList.ts';
 import { generateCoverLetter } from './server/cv/coverLetter.ts';
 import { universalAi, isAnyAiConfigured } from './server/ai/provider.ts';
@@ -304,13 +300,6 @@ import {
   type CvAssistRequest,
 } from './server/cv/aiAssist.ts';
 import {
-  claimCvAiEdit,
-  cvAiEditLimitResponse,
-  CvAiQuotaUnavailableError,
-  getCvAiQuotaState,
-  refundCvAiEdit,
-} from './server/cv/aiEditQuota.ts';
-import {
   isCvAssistAction,
   isCvAssistField,
   isCvAssistLength,
@@ -366,12 +355,7 @@ import {
   stripUngroundedSentences,
 } from './server/ai/grounding.ts';
 import { buildGroundingProfileForUser } from './server/ai/groundingProfile.ts';
-import {
-  consumeDailyAiBudget,
-  isQuotaError,
-  quotaRetryAfterSeconds,
-  refundDailyAiBudget,
-} from './server/ai/quota.ts';
+import { isQuotaError, quotaRetryAfterSeconds } from './server/ai/quota.ts';
 import { CATALOG_SKILL_NAMES } from './shared/careerRoles.ts';
 import {
   uploadCvFile,
@@ -1538,45 +1522,6 @@ function modelUnavailable(res: Response): Response {
 }
 
 /**
- * Consumes units of the daily AI budget for this caller.
- *
- * Returns null when the request may proceed, or the 429 response to send
- * when the daily allowance is used up. The response carries a machine-readable
- * `code`, so a client can tell "your own daily allowance is spent" apart from
- * "the provider's quota is spent" — two different problems with two different
- * remedies.
- *
- * `count` is how many units the route's model calls cost. A route that makes
- * two calls spends two units, so the allowance reflects the requests that
- * actually reach the provider.
- */
-function consumeAiBudget(res: Response, userId?: string | null, count = 1): Response | null {
-  const budget = consumeDailyAiBudget(userId, { count });
-  if (budget.allowed) return null;
-  res.setHeader('Retry-After', String(budget.retryAfterSeconds));
-  return res.status(429).json({
-    error:
-      "The AI assistant has reached today's usage limit. Your message was not answered; please try again later.",
-    code: 'ai_daily_budget',
-    scope: budget.scope,
-    retryAfterSeconds: budget.retryAfterSeconds,
-  });
-}
-
-/**
- * Consumes units of the daily AI budget WITHOUT answering the request.
- *
- * Used by the routes that have a working non-AI fallback (the CV upload
- * falls back to a deterministic parser): when the allowance is spent the
- * model is skipped and the route continues, so the user still gets a result.
- *
- * `count` is how many units the route's model calls cost, so a route that
- * makes two calls spends two units.
- */
-function tryConsumeAiBudget(userId?: string | null, count = 1): boolean {
-  return consumeDailyAiBudget(userId, { count }).allowed;
-}
-/**
  * Reports an AI failure honestly.
  *
  * A provider quota error becomes a 429 with a Retry-After header, so the
@@ -1592,15 +1537,10 @@ function respondAiFailure(
   res: Response,
   error: unknown,
   message: string,
-  userId?: string | null,
-  /** False for a route that never consumed the daily budget. */
-  refundBudget = true
+  _userId?: string | null
 ): Response {
   console.error('AI request unavailable:', error);
   if (isQuotaError(error)) {
-    // Only give the unit back when the route actually took one. A route that
-    // does not use the daily allowance must not refund somebody else's call.
-    if (refundBudget) refundDailyAiBudget(userId);
     const retryAfterSeconds = quotaRetryAfterSeconds(error);
     res.setHeader('Retry-After', String(retryAfterSeconds));
     return res.status(429).json({
@@ -1810,8 +1750,7 @@ app.post('/api/resumes/upload', requireAuth, aiRateLimit, upload.single('file'),
     // an invalid payload, the upload still succeeds but NO score is invented.
     // The version is stored with atsAnalysis = null and CV Studio offers a
     // real retry through /api/optimize-cv.
-    const atsBudget = tryConsumeAiBudget(req.authUser!.id);
-    if (process.env.GEMINI_API_KEY && atsBudget) {
+    if (process.env.GEMINI_API_KEY) {
       const outcome = await runAtsAnalysis({
         parsedCv: parsedCV,
         targetRoleTitle,
@@ -1821,7 +1760,6 @@ app.post('/api/resumes/upload', requireAuth, aiRateLimit, upload.single('file'),
       atsAnalysis = outcome.analysis;
       if (!atsAnalysis) {
         console.warn('ATS analysis unavailable:', outcome.reason);
-        if (isQuotaError(outcome.error)) refundDailyAiBudget(req.authUser!.id);
       }
     }
 
@@ -2273,7 +2211,6 @@ app.post('/api/copilot', requireAuth, (req: Request, res: Response, next) => {
       }
 
       // A real answer was produced, so the credit is earned.
-      markAiCreditCompleted(req as AuthedRequest);
 
       // Only an exchanged pair is remembered: a failed call leaves no
       // half-question in the history. A storage failure is logged and does not
@@ -2353,8 +2290,7 @@ app.post('/api/copilot', requireAuth, (req: Request, res: Response, next) => {
         res,
         aiErr,
         'The AI assistant is temporarily unavailable. Your message was not answered by the model; please try again shortly.',
-        req.authUser!.id,
-        false
+        req.authUser!.id
       );
     }
   } catch (error: any) {
@@ -2454,8 +2390,6 @@ Return valid JSON schema:
       return modelUnavailable(res);
     }
 
-    const blocked = consumeAiBudget(res, req.authUser!.id);
-    if (blocked) return blocked;
 
     try {
       const result = await runAiTask({
@@ -2474,7 +2408,6 @@ Return valid JSON schema:
             'Career analysis returned an invalid response. No analysis was accepted; please try again shortly.',
         });
       }
-      markAiCreditCompleted(req as AuthedRequest);
       return res.json(payload);
     } catch (e) {
       // Never fabricate a career analysis. A made-up match percentage and
@@ -2493,7 +2426,7 @@ Return valid JSON schema:
 
 // AI CV ATS & Content Optimization Endpoint
 // The deep ATS audit is one of the four paid actions: one token.
-app.post('/api/optimize-cv', requireAuth, aiRateLimit, requireCredits('cv_ats_analysis'), async (req: Request, res: Response) => {
+app.post('/api/optimize-cv', requireAuth, aiRateLimit, async (req: Request, res: Response) => {
   try {
     const { cvText, targetRoleTitle, targetRoleSkills } = req.body;
     const language = normalizeAiLanguage(req.body?.language);
@@ -2517,8 +2450,6 @@ Return JSON schema:
       return modelUnavailable(res);
     }
 
-    const blocked = consumeAiBudget(res, req.authUser!.id);
-    if (blocked) return blocked;
 
     try {
       const result = await runAiTask({
@@ -2537,7 +2468,6 @@ Return JSON schema:
             'CV analysis returned an invalid response. No ATS analysis was accepted; please try again shortly.',
         });
       }
-      markAiCreditCompleted(req as AuthedRequest);
 
       // The model may only suggest rewrites of what the candidate already
       // has. Any suggestion that introduces a company, a metric or a link
@@ -2628,7 +2558,6 @@ Return JSON schema:
             'Interview evaluation returned an invalid response. No feedback was accepted; please try again shortly.',
         });
       }
-      markAiCreditCompleted(req as AuthedRequest);
       return res.json(payload);
     } catch (e) {
       // A fabricated score and a fabricated "model answer" would teach the
@@ -2686,8 +2615,6 @@ ${groundingRules()}
       return modelUnavailable(res);
     }
 
-    const blocked = consumeAiBudget(res, req.authUser!.id);
-    if (blocked) return blocked;
 
     try {
       const result = await runAiTask({
@@ -2706,7 +2633,6 @@ ${groundingRules()}
             'Summary generation returned an invalid response. No summary was accepted; please try again shortly.',
         });
       }
-      markAiCreditCompleted(req as AuthedRequest);
 
       // A summary is the one part of a CV a hiring manager reads first, so a
       // fabricated employer or metric here is the most damaging kind of
@@ -2752,8 +2678,6 @@ app.post('/api/generate-cover-letter', requireAuth, aiRateLimit, async (req: Req
       return modelUnavailable(res);
     }
 
-    const blocked = consumeAiBudget(res, req.authUser!.id);
-    if (blocked) return blocked;
 
     try {
       // The letter is written by the shared module, which is also what the
@@ -2800,7 +2724,6 @@ app.post('/api/generate-cover-letter', requireAuth, aiRateLimit, async (req: Req
         );
       }
 
-      markAiCreditCompleted(req as AuthedRequest);
 
       return res.json({
         coverLetter: result.coverLetter,
@@ -3003,32 +2926,6 @@ app.get('/api/cv/analyses', requireAuth, async (req: Request, res: Response) => 
 // so the allowance is metered: three AI writes in a twenty-four hour window
 // for a free account, and no limit at all for a paid plan.
 //
-// This route reports the allowance so the studio can show how many edits are
-// left before the candidate reaches for one. It is a read: it never resets
-// the counter and never starts a window.
-app.get('/api/cv/ai-quota', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const state = await getCvAiQuotaState(req.authUser!.id);
-    return res.json({
-      success: true,
-      quota: {
-        limit: state.limit,
-        used: state.used,
-        remaining: state.remaining,
-        locked: state.locked,
-        unlimited: state.unlimited,
-        resetAt: state.resetAt,
-        planCode: state.planCode,
-      },
-    });
-  } catch (error) {
-    console.error('CV AI quota read error:', error);
-    return res.status(503).json({
-      error: 'The AI edit allowance could not be read right now.',
-      code: 'quota_read_failed',
-    });
-  }
-});
 
 // AI-assisted writing for one CV field.
 //
@@ -3076,66 +2973,14 @@ app.post('/api/cv/ai-assist', requireAuth, aiRateLimit, (req: Request, res: Resp
         return res.json({ success: true, ...outcome });
       }
 
-      // Reserve a CV edit before consuming the shared daily AI budget. A
-      // locked CV quota should return local suggestions without spending a
-      // token from the unrelated daily allowance.
-      const headlineClaim = await claimCvAiEdit(req.authUser!.id);
-      if (!headlineClaim.allowed) {
-        const outcome = await generateCvHeadlineSuggestions(
-          req.authUser!.id,
-          request,
-          null,
-          null
-        );
-        return res.json({
-          success: true,
-          ...outcome,
-          fallbackReason:
-            'Your AI edit allowance for today is used up, so locally generated headline options are shown.',
-        });
-      }
-
-      // The model is optional here. When the daily allowance is spent the
-      // deterministic options are still returned. Release the CV reservation
-      // because no model-written edit will be produced on this path.
-      if (!tryConsumeAiBudget(req.authUser!.id)) {
-        if (headlineClaim.reserved) await refundCvAiEdit(req.authUser!.id);
-        const outcome = await generateCvHeadlineSuggestions(
-          req.authUser!.id,
-          request,
-          null,
-          null
-        );
-        return res.json({
-          success: true,
-          ...outcome,
-          fallbackReason:
-            "The AI assistant has reached today's usage limit, so locally generated headline options are shown.",
-        });
-      }
-
-      const outcome = await (async () => {
-        try {
-          return await generateCvHeadlineSuggestions(
-            req.authUser!.id,
-            request,
-            ai,
-            getGeminiModel()
-          );
-        } catch (error) {
-          if (headlineClaim.reserved) await refundCvAiEdit(req.authUser!.id);
-          throw error;
-        }
-      })();
-      // The headline options can be produced locally, with no model involved.
-      // Only a result the model actually wrote earns the credit — and only a
-      // result the model actually wrote is an edit, so an edit that never
-      // happened is given back.
-      if (outcome.aiUsed) {
-        markAiCreditCompleted(req as AuthedRequest);
-      } else if (headlineClaim.reserved) {
-        await refundCvAiEdit(req.authUser!.id);
-      }
+      // The model writes the options. When it cannot be reached the generator
+      // still returns the locally produced ones, so the studio keeps working.
+      const outcome = await generateCvHeadlineSuggestions(
+        req.authUser!.id,
+        request,
+        ai,
+        getGeminiModel()
+      );
       return res.json({ success: true, ...outcome });
     }
 
@@ -3162,23 +3007,6 @@ app.post('/api/cv/ai-assist', requireAuth, aiRateLimit, (req: Request, res: Resp
         : 0,
     };
 
-    // The AI edit allowance. A free account may make three AI writes in the
-    // studio in a twenty-four hour window; every paid plan is unlimited. The
-    // edit is taken out of the allowance BEFORE the model is called, so two
-    // concurrent requests cannot both take the same last edit, and it is
-    // given back if the model then fails.
-    const claim = await claimCvAiEdit(req.authUser!.id);
-    if (!claim.allowed) {
-      return cvAiEditLimitResponse(res, claim.state);
-    }
-
-    const blocked = consumeAiBudget(res, req.authUser!.id);
-    if (blocked) {
-      // The daily budget turned the request away, so no edit was spent either.
-      if (claim.reserved) await refundCvAiEdit(req.authUser!.id);
-      return blocked;
-    }
-
     try {
       // The field's instruction comes from the shared engine, built for the
       // verified user, so the writer sees the same record, platform facts and
@@ -3200,8 +3028,6 @@ app.post('/api/cv/ai-assist', requireAuth, aiRateLimit, (req: Request, res: Resp
       );
 
       if (!outcome.ok) {
-        // Nothing was written, so nothing was spent.
-        if (claim.reserved) await refundCvAiEdit(req.authUser!.id);
         if (outcome.reason === 'source_not_found') {
           return res.status(404).json({
             error:
@@ -3214,7 +3040,6 @@ app.post('/api/cv/ai-assist', requireAuth, aiRateLimit, (req: Request, res: Resp
         });
       }
 
-      markAiCreditCompleted(req as AuthedRequest);
 
       return res.json({
         success: true,
@@ -3225,9 +3050,7 @@ app.post('/api/cv/ai-assist', requireAuth, aiRateLimit, (req: Request, res: Resp
       });
     } catch (error) {
       // Never substitute invented text for a failed model call. The candidate
-      // is told that nothing was written — and the edit is given back, because
-      // a call that produced nothing was never an edit.
-      if (claim.reserved) await refundCvAiEdit(req.authUser!.id);
+      // is told that nothing was written.
       return respondAiFailure(
         res,
         error,
@@ -3237,12 +3060,6 @@ app.post('/api/cv/ai-assist', requireAuth, aiRateLimit, (req: Request, res: Resp
     }
   } catch (error) {
     console.error('CV assist error:', error);
-    if (error instanceof CvAiQuotaUnavailableError) {
-      return res.status(503).json({
-        error: 'The AI edit allowance is temporarily unavailable. Nothing was written; please try again shortly.',
-        code: 'quota_unavailable',
-      });
-    }
     return res.status(500).json({ error: 'Failed to write this CV section' });
   }
 });
@@ -3319,8 +3136,7 @@ app.post('/api/cv/job-description/analyze', requireAuth, aiRateLimit, async (req
     // The allowance is only spent when there is a real call to make, so a
     // server with no model configured never burns a candidate's daily budget.
     const hasModel = isAnyAiConfigured();
-    const aiBudget = hasModel ? tryConsumeAiBudget(req.authUser!.id) : false;
-    const client: JobDescriptionAiClient | null = hasModel && aiBudget ? ai : null;
+    const client: JobDescriptionAiClient | null = hasModel ? ai : null;
 
     // The model's instruction comes from the shared engine: the candidate's
     // verified record, the platform facts about CV Studio and the honesty
@@ -3342,17 +3158,8 @@ app.post('/api/cv/job-description/analyze', requireAuth, aiRateLimit, async (req
       systemInstruction: instruction?.systemInstruction,
     });
 
-    // A model that failed before it served the request did not spend the
-    // allowance either.
-    if (fallbackReason === 'model_error') {
-      refundDailyAiBudget(req.authUser!.id);
-    }
-
-    // The deterministic reader can answer on its own. Only a result the model
-    // actually produced earns the credit.
-    if (aiUsed) {
-      markAiCreditCompleted(req as AuthedRequest);
-    }
+    // The deterministic reader can answer on its own, and the model's answer is
+    // used when there is one.
 
     const match = await buildJobDescriptionMatch(req.authUser!.id, analysis, { language });
 
@@ -3376,7 +3183,7 @@ app.post('/api/cv/job-description/analyze', requireAuth, aiRateLimit, async (req
 // document is only touched by the client, after the content has been checked,
 // so a failure here leaves their CV exactly as it was.
 // The job-description CV rewrite is one of the four paid actions: one token.
-app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCredits('cv_tailoring'), async (req: Request, res: Response) => {
+app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, async (req: Request, res: Response) => {
   try {
     const body = req.body ?? {};
     const read = readJobDescription(body);
@@ -3397,22 +3204,6 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCr
       return modelUnavailable(res);
     }
 
-    // The tailoring writes a whole CV, so it is an AI edit like any other: a
-    // free account may make three in a twenty-four hour window.
-    //
-    // The allowance is CHECKED here and TAKEN only once there is a CV to take
-    // it for. It used to be taken before the model was called and released if
-    // the write failed, and that release did not hold in production: two
-    // failed generations each cost the candidate an edit and the third locked
-    // the studio for the day, with no CV produced (audit Section 24.1). An
-    // attempt is never charged.
-    const allowance = await getCvAiQuotaState(req.authUser!.id);
-    if (allowance.locked) {
-      return cvAiEditLimitResponse(res, allowance);
-    }
-
-    const blocked = consumeAiBudget(res, req.authUser!.id, 2);
-    if (blocked) return blocked;
 
     try {
       // One instruction for both calls: the same verified record, the same
@@ -3453,19 +3244,6 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCr
         });
       }
 
-      markAiCreditCompleted(req as AuthedRequest);
-
-      // There is a CV, so the edit is taken now. A failure to take it must not
-      // fail the request: the candidate has the result in hand, and the
-      // allowance is a capacity guard rather than a purchase.
-      try {
-        const claim = await claimCvAiEdit(req.authUser!.id);
-        if (!claim.allowed) {
-          console.warn('A tailored CV was returned without taking an AI edit from the allowance.');
-        }
-      } catch (claimError) {
-        console.error('Could not take the CV AI edit after a successful generation:', claimError);
-      }
 
       return res.json({
         success: true,
@@ -3485,12 +3263,6 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCr
     }
   } catch (error) {
     console.error('Job description CV error:', error);
-    if (error instanceof CvAiQuotaUnavailableError) {
-      return res.status(503).json({
-        error: 'The AI edit allowance is temporarily unavailable. Nothing was changed; please try again shortly.',
-        code: 'quota_unavailable',
-      });
-    }
     return res.status(500).json({ error: 'Failed to write the CV for this job description' });
   }
 });
@@ -3501,7 +3273,7 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, requireCr
 // candidate's own record and the role catalogue's curated portfolio work. The
 // model only rewrites the plans, and a plan it fails to produce keeps the
 // deterministic one.
-app.post('/api/projects/recommendations', requireAuth, aiRateLimit, requireCredits('project_analysis'), async (req: Request, res: Response) => {
+app.post('/api/projects/recommendations', requireAuth, aiRateLimit, async (req: Request, res: Response) => {
   try {
     const body = req.body ?? {};
     const language = normalizeAiLanguage(body.language);
@@ -3512,14 +3284,8 @@ app.post('/api/projects/recommendations', requireAuth, aiRateLimit, requireCredi
         ? undefined
         : Math.max(1, Math.min(6, Math.floor(limitRaw)));
 
-    // Reading an optional pasted job description costs one unit, and writing
-    // the plans costs another.
     const hasModel = isAnyAiConfigured();
-    const hasJobDescription = readJobDescription(body).ok;
-    const aiBudget = hasModel
-      ? tryConsumeAiBudget(req.authUser!.id, hasJobDescription ? 2 : 1)
-      : false;
-    const client: JobDescriptionAiClient | null = hasModel && aiBudget ? ai : null;
+    const client: JobDescriptionAiClient | null = hasModel ? ai : null;
 
     const jobDescription = await readOptionalJobDescription(body, {
       ai: client,
@@ -3539,7 +3305,6 @@ app.post('/api/projects/recommendations', requireAuth, aiRateLimit, requireCredi
     // The deterministic plans are always produced. Only the plans the model
     // actually wrote earn the credit.
     if (result.aiUsed) {
-      markAiCreditCompleted(req as AuthedRequest);
     }
 
     return res.json({
@@ -3569,14 +3334,13 @@ app.post('/api/projects/recommendations', requireAuth, aiRateLimit, requireCredi
 //
 // The problems are read out of the records. The model only improves the
 // wording of the suggestions, and it never decides that a problem exists.
-app.post('/api/projects/analyze', requireAuth, aiRateLimit, requireCredits('project_analysis'), async (req: Request, res: Response) => {
+app.post('/api/projects/analyze', requireAuth, aiRateLimit, async (req: Request, res: Response) => {
   try {
     const body = req.body ?? {};
     const language = normalizeAiLanguage(body.language);
 
     const hasModel = isAnyAiConfigured();
-    const aiBudget = hasModel ? tryConsumeAiBudget(req.authUser!.id) : false;
-    const client: JobDescriptionAiClient | null = hasModel && aiBudget ? ai : null;
+    const client: JobDescriptionAiClient | null = hasModel ? ai : null;
 
     const context = await buildProjectRecommendationContext(req.authUser!.id);
 
@@ -3602,7 +3366,6 @@ app.post('/api/projects/analyze', requireAuth, aiRateLimit, requireCredits('proj
     // The factual reports are always produced. Only the wording the model
     // actually wrote earns the credit.
     if (result.aiUsed) {
-      markAiCreditCompleted(req as AuthedRequest);
     }
 
     return res.json({
@@ -7508,9 +7271,7 @@ app.post('/api/learning/recommendations', requireAuth, aiRateLimit, async (req: 
       // The AI enrichment is optional: the deterministic ranking is always
       // returned. It still draws on the daily budget, so it cannot be used to
       // drain the project's allowance.
-      const aiBudget = tryConsumeAiBudget(req.authUser!.id);
-      const aiConfigured = isAnyAiConfigured();
-      aiAttempted = aiConfigured && aiBudget;
+      aiAttempted = isAnyAiConfigured();
       result = await enrichRecommendationsWithAi(deterministic, built.context, {
         ai: aiAttempted ? universalAi : null,
         model: getGeminiModel(),

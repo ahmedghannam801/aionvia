@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode, useMemo, useSyncExternalStore } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode, useMemo } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
   CareerState,
@@ -81,7 +81,6 @@ import { translate } from '../translations/sourceStrings';
 import { getBrowserSupabase, getAccessToken, isSupabaseConfigured } from '../lib/supabase';
 import { trackEvent } from '../lib/analytics';
 import { apiUrl } from '../lib/native';
-import { fetchCvAiQuota } from '../lib/cvQuotaApi';
 import { mergeCanonicalCvDocument } from '../../shared/cvProjection';
 import { isSkillSectionHeader, normalizeSkillKey } from '../../shared/cvDedupe';
 import {
@@ -98,7 +97,6 @@ import {
   parseAtsAnalysisFailure,
   type AtsAnalysisFailure,
 } from '../../shared/atsAnalysis';
-import type { CvAiQuotaState } from '../../shared/cvAiQuota';
 import {
   CvSaveQueue,
   CV_AUTOSAVE_DEBOUNCE_MS,
@@ -273,18 +271,7 @@ import {
   fetchCurrentSubscription,
   type CurrentSubscriptionResponse,
 } from '../lib/subscriptionApi';
-import { claimDailyTokens as claimDailyTokensRequest } from '../lib/creditsApi';
-import {
-  getCreditsSnapshot,
-  patchCreditBalance,
-  refreshCredits as refreshCreditsFromStore,
-  resetCredits as resetCreditsStore,
-  setCreditIdentity,
-  subscribeCredits,
-} from '../lib/creditsStore';
-import { emitCreditActivity } from '../lib/creditActivity';
 import { isMonetizationEnabled } from '../../shared/platformAccess';
-import type { CreditBalanceDTO } from '../../shared/credits';
 import {
   captureReferralCodeFromUrl,
   claimStoredReferral,
@@ -817,24 +804,6 @@ interface CareerContextType {
   cvAnalysisError: AtsAnalysisFailure | null;
   dismissCvAnalysisError: () => void;
   /**
-   * The CV Studio AI edit allowance.
-   *
-   * `null` means it is not known yet — the studio then leaves the AI buttons
-   * alone, because a candidate who cannot be measured must not be locked out
-   * of the studio.
-   */
-  cvAiQuota: CvAiQuotaState | null;
-  /** Re-reads the AI edit allowance. */
-  refreshCvAiQuota: () => Promise<CvAiQuotaState | null>;
-  /**
-   * True when the AI edit allowance is spent and the AI edit triggers in the
-   * studio are locked.
-   *
-   * Typing by hand and deleting items are never affected: only the AI writes
-   * are limited.
-   */
-  isCvAiEditLocked: boolean;
-  /**
    * Puts a reviewed CV into the studio.
    *
    * The document the candidate reviewed and accepted becomes the document the
@@ -894,21 +863,8 @@ interface CareerContextType {
   exportDataJson: () => void;
   resetAllData: () => void;
 
-  // Subscription & Tokens
   subscription: CurrentSubscriptionResponse | null;
-  creditBalance: CreditBalanceDTO | null;
   refreshSubscription: () => Promise<void>;
-  refreshCredits: () => Promise<void>;
-  /**
-   * Claims the daily free-token reward.
-   *
-   * Resolves to the number of tokens that were actually granted — zero when
-   * the reward had already been claimed today — or `null` when the claim
-   * could not be completed at all. The balance in context is corrected
-   * straight away, so every surface that shows the balance shows the truth
-   * without waiting for the next read.
-   */
-  claimDailyTokens: () => Promise<number | null>;
 }
 
 const CareerContext = createContext<CareerContextType | undefined>(undefined);
@@ -1508,24 +1464,6 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
   // Subscriptions & Tokens
   const [subscription, setSubscription] = useState<CurrentSubscriptionResponse | null>(null);
-  // The token balance is NOT a component state. It lives in one store
-  // (`src/lib/creditsStore.ts`) so the header, the dashboard, the studio, the
-  // learning hub and every AI surface read the same number, and so a spending
-  // operation in any of them moves all of them at once.
-  const creditsSnapshot = useSyncExternalStore(
-    subscribeCredits,
-    getCreditsSnapshot,
-    getCreditsSnapshot
-  );
-  const creditBalance = creditsSnapshot.balance;
-
-  // The token store follows the signed-in account. Signing out clears the
-  // balance and stops the background synchronisation; signing in starts it.
-  const creditIdentityId = currentUser?.id ?? null;
-  useEffect(() => {
-    setCreditIdentity(creditIdentityId);
-  }, [creditIdentityId]);
-
   const refreshSubscription = useCallback(async () => {
     // While the platform is free there is no subscription to read. The
     // endpoint still answers — the history stays readable — but the interface
@@ -1538,47 +1476,6 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       console.warn('Could not refresh subscription:', err);
     }
   }, []);
-
-  // Re-reads the authoritative balance. The store coalesces concurrent calls,
-  // so several surfaces asking at once produce one request.
-  //
-  // While the platform is free no balance gates anything, so nothing is asked
-  // for: there is no currency to keep in step.
-  const refreshCredits = useCallback(async () => {
-    if (!isMonetizationEnabled()) return;
-    await refreshCreditsFromStore('manual-refresh');
-  }, []);
-
-  // Claims the daily free-token reward.
-  //
-  // The reward is claimed, not granted: nothing else in the application hands
-  // it out, so this is the single path that creates a claim. The server
-  // treats the claim as idempotent per day, so a double press pays out once.
-  //
-  // The answer carries the new balance and the new allowance state, so the
-  // store is updated straight away and every surface moves on the same tick —
-  // the badge in the header, the dashboard widget and the token hub included.
-  const claimDailyTokens = useCallback(async (): Promise<number | null> => {
-    // While the platform is free there are no tokens to claim: the daily
-    // allowance funded a currency that no longer exists.
-    if (!isMonetizationEnabled()) return null;
-    try {
-      const result = await claimDailyTokensRequest();
-
-      patchCreditBalance({
-        balance: result.balance,
-        ...(result.daily ? { daily: result.daily } : {}),
-      });
-
-      return result.granted;
-    } catch (err) {
-      console.warn('Could not claim the daily tokens:', err);
-      // The balance may still have moved on the server, so it is read again
-      // rather than left showing a number that is known to be wrong.
-      void refreshCredits();
-      return null;
-    }
-  }, [refreshCredits]);
 
   // The identity the in-memory career state belongs to. When the Supabase
   // session changes to a different user (or disappears) without going through
@@ -2055,7 +1952,6 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         // written, and only then does the app trust the server's view.
         setIsHydrated(true);
         void refreshSubscription();
-        void refreshCredits();
       } catch (error) {
         if (!cancelled) {
           console.error('Failed to hydrate career data:', error);
@@ -2464,18 +2360,6 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   //
   // `null` means it has not been read yet, and the AI buttons are left alone
   // until it has.
-  const [cvAiQuota, setCvAiQuota] = useState<CvAiQuotaState | null>(null);
-
-  const refreshCvAiQuota = useCallback(async (): Promise<CvAiQuotaState | null> => {
-    const quota = await fetchCvAiQuota();
-    setCvAiQuota(quota);
-    return quota;
-  }, []);
-
-  // The allowance is spent only when it is known to be spent. An unknown
-  // allowance never locks the studio.
-  const isCvAiEditLocked = cvAiQuota !== null && cvAiQuota.locked;
-
   const dismissCvAnalysisError = () => setCvAnalysisError(null);
 
   // Jobs & Applications
@@ -3887,7 +3771,6 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     setConsentState(null);
     setConsentError(null);
     setSubscription(null);
-    resetCreditsStore();
     setIsHydrated(false);
     setPasswordRecovery(false);
   }
@@ -5199,15 +5082,6 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       }));
       setLearningError(null);
 
-      // The balance the server reports after the operation is the balance the
-      // ledger holds, so the badge is corrected straight away rather than on
-      // the next visit. The request reads the balance again as a safety net
-      // for a server that did not report one.
-      if (typeof result.creditBalance === 'number') {
-        patchCreditBalance({ balance: result.creditBalance });
-      } else {
-        void refreshCredits();
-      }
     } catch (error) {
       setLearningError(error instanceof Error ? error.message : 'Failed to load recommendations');
     } finally {
@@ -6127,12 +6001,6 @@ Skills: ${activeCV.skillsList.join(', ')}
         signal: options?.signal,
       });
 
-      // The audit is a token-spending route and it does not go through the
-      // shared API client, so it announces itself here. The store re-reads the
-      // authoritative balance — including the refund the server issues when
-      // this request fails.
-      emitCreditActivity({ reason: 'ai-operation', path: '/api/optimize-cv' });
-
       if (!res.ok) {
         // Never attach an invented ATS result to the user's CV version, and
         // never leave the provider's reason (quota, outage) only in the
@@ -6221,9 +6089,6 @@ Skills: ${activeCV.skillsList.join(', ')}
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return;
       console.error('Failed to optimize CV:', e);
-      // A failed request may have held a reservation until the server refunded
-      // it. Reading the balance again is the only way to know.
-      emitCreditActivity({ reason: 'ai-operation', path: '/api/optimize-cv' });
       setCvAnalysisError({
         message:
           'We could not reach the ATS audit service. Check your connection and try again.',
@@ -6904,9 +6769,6 @@ Skills: ${activeCV.skillsList.join(', ')}
         isOptimizingCV,
         cvAnalysisError,
         dismissCvAnalysisError,
-        cvAiQuota,
-        refreshCvAiQuota,
-        isCvAiEditLocked,
         applyReviewedCv,
         jobs,
         bookmarkedJobIds,
@@ -6941,10 +6803,7 @@ Skills: ${activeCV.skillsList.join(', ')}
         exportDataJson,
         resetAllData,
         subscription,
-        creditBalance,
         refreshSubscription,
-        refreshCredits,
-        claimDailyTokens,
       }}
     >
       {/* The global processing layer lives inside the career provider, so the
