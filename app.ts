@@ -3260,7 +3260,6 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, async (re
         // reading one word for every failure.
         console.error('CV generation failed:', outcome.reason, outcome.detail ?? '');
         phase('generate');
-        globalThis.fetch = originalFetch;
         return res.status(503).json({
           error:
             'The CV for this job description could not be written. Nothing was changed; please try again shortly.',
@@ -3287,6 +3286,11 @@ app.post('/api/cv/job-description/generate', requireAuth, aiRateLimit, async (re
         'The CV for this job description could not be written. Nothing was changed; please try again shortly.',
         req.authUser!.id
       );
+    } finally {
+      // The counter is a diagnostic, not a trap: the wrapper is removed on
+      // every exit path, so a successful request never leaves one behind for
+      // the next.
+      globalThis.fetch = originalFetch;
     }
   } catch (error) {
     console.error('Job description CV error:', error);
