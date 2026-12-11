@@ -92,21 +92,29 @@ export function isAnalyticsInitialized(): boolean {
 }
 
 /**
- * The tag function the snippet in `index.html` created.
+ * The tag function every event is sent through.
  *
- * This module never builds a queue of its own. It used to, and that queue is
- * why nothing was ever measured: events were pushed into a layer the official
- * tag had already read, so they were never sent, and nothing in the console
- * said so. The snippet is the only place the queue is created. If it did not
- * run, this says so out loud rather than queueing into a void.
+ * The queue is created here rather than by an inline snippet in `index.html`.
+ * The deployed Content-Security-Policy (`public/_headers`) allows scripts only
+ * from this origin, `blob:` and `https://www.googletagmanager.com`, with no
+ * `'unsafe-inline'` and no nonce, so an inline snippet is blocked before it
+ * runs and `window.gtag` never existed: the platform measured nothing.
+ *
+ * This is the same three statements the official snippet runs, and it is safe
+ * in the two ways that matter. An existing `window.gtag` — the one the
+ * official tag installs when it loads first — is used as it is, and an
+ * existing `window.dataLayer` is pushed into rather than replaced, so a queue
+ * the tag has already read is never orphaned.
  */
-function requireTagQueue(): GtagFunction | null {
+function ensureTagQueue(): GtagFunction {
   const existing = window.gtag;
   if (typeof existing === 'function') return existing;
-  console.error(
-    '[analytics] window.gtag is not a function: the Google tag snippet in index.html did not run, so no measurement can be sent. Events are not being queued.'
-  );
-  return null;
+  const dataLayer: unknown[] = (window.dataLayer = window.dataLayer || []);
+  const gtag: GtagFunction = (...args: unknown[]) => {
+    dataLayer.push(args);
+  };
+  window.gtag = gtag;
+  return gtag;
 }
 
 /**
@@ -118,8 +126,7 @@ function requireTagQueue(): GtagFunction | null {
 export function initializeAnalytics(): void {
   if (initialized || !canUseAnalytics()) return;
 
-  const gtag = requireTagQueue();
-  if (!gtag) return;
+  const gtag = ensureTagQueue();
 
   gtag('js', new Date());
   gtag('config', GA_MEASUREMENT_ID, {
