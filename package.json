@@ -9,7 +9,7 @@
     "start": "tsx server.ts",
     "ui:add": "node scripts/add-react-bits.mjs",
     "prebuild": "node scripts/generate-favicon-ico.mjs",
-    "build": "vite build && node scripts/build-worker.mjs && node scripts/verify-bundle-auth-config.mjs",
+    "build": "tsx scripts/check-arabic-keys.mjs && vite build && node scripts/build-worker.mjs && node scripts/verify-bundle-auth-config.mjs",
     "analyze:bundle": "vite build --sourcemap && node scripts/analyze-bundle.mjs",
     "prebuild:android": "node scripts/generate-favicon-ico.mjs",
     "build:android": "vite build --mode android --outDir dist-android",
@@ -41,7 +41,8 @@
     "cf:jobs:dev": "npm run build:jobs && wrangler dev -c worker/jobs/wrangler.jsonc",
     "cf:jobs:deploy": "npm run build:jobs && wrangler deploy -c worker/jobs/wrangler.jsonc",
     "cf:jobs:tail": "wrangler tail -c worker/jobs/wrangler.jsonc",
-    "resend:connect": "tsx scripts/connect-resend.ts"
+    "resend:connect": "tsx scripts/connect-resend.ts",
+    "check:arabic": "tsx scripts/check-arabic-keys.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
