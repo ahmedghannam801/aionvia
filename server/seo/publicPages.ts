@@ -508,20 +508,93 @@ function courseEntry(course: PublicCourse, language: Language = 'en'): Catalogue
   };
 }
 
+/** The Arabic names of the opportunity types the catalogue records. */
+const OPPORTUNITY_TYPE_AR: Record<string, string> = {
+  community: 'مجتمعي',
+  humanitarian: 'إنساني',
+  technology: 'تقني',
+  education: 'تعليمي',
+  career: 'مهني',
+  'pro-bono': 'عمل تطوعي احترافي',
+  environment: 'بيئي',
+  training: 'تدريبي',
+  entrepreneurship: 'ريادة أعمال',
+  data: 'بيانات',
+  scholarship: 'منحة دراسية',
+  youth: 'شبابي',
+  fellowship: 'زمالة',
+  competition: 'مسابقة',
+  academic: 'أكاديمي',
+  career_development: 'تطوير مهني',
+  webinar: 'ندوة عبر الإنترنت',
+  certification: 'شهادة مهنية',
+  healthcare: 'رعاية صحية',
+  engineering: 'هندسة',
+};
+
+/** The Arabic names of the places the catalogue records. */
+const OPPORTUNITY_PLACE_AR: Record<string, string> = {
+  Egypt: 'مصر',
+  Worldwide: 'حول العالم',
+  Global: 'عالميًا',
+  'Cairo, Egypt': 'القاهرة، مصر',
+  'Giza, Egypt': 'الجيزة، مصر',
+  'Sheikh Zayed City, Egypt': 'مدينة الشيخ زايد، مصر',
+  'United States': 'الولايات المتحدة',
+  Online: 'عبر الإنترنت',
+  Remote: 'عن بُعد',
+  'Egypt / Global': 'مصر / عالميًا',
+  'University campuses': 'حرم الجامعات',
+  'University campuses / Online': 'حرم الجامعات / عبر الإنترنت',
+};
+
+/** A place, in the page's language. A place the map does not know keeps its name. */
+function opportunityPlaceLabel(place: string, language: Language = 'en'): string {
+  return language === 'ar' ? (OPPORTUNITY_PLACE_AR[place] ?? place) : place;
+}
+
+/** An opportunity type, in the page's language. */
+function opportunityTypeLabel(type: string, language: Language = 'en'): string {
+  if (language !== 'ar') return type;
+  return OPPORTUNITY_TYPE_AR[type] ?? type;
+}
+
+/** The deadline buckets in Arabic. */
+const DEADLINE_LABELS_AR: Record<(typeof DEADLINE_ORDER)[number], string> = {
+  week: 'يُغلق خلال 7 أيام',
+  month: 'يُغلق خلال 30 يومًا',
+  later: 'الموعد النهائي لاحقًا',
+  rolling: 'مفتوح دون موعد نهائي',
+};
+
 /** An opportunity as a search entry. */
-function opportunityEntry(opportunity: PublicOpportunity, now: number): CatalogueEntry {
+function opportunityEntry(
+  opportunity: PublicOpportunity,
+  now: number,
+  language: Language = 'en'
+): CatalogueEntry {
+  const ar = language === 'ar';
   const place = opportunity.location || opportunity.country || 'Worldwide';
+  const type = opportunity.category || 'opportunity';
   return {
     id: opportunity.id,
+    // The opportunity pages themselves are English; a card leads to the record.
     href: opportunityPath(opportunity.id),
     title: opportunity.title,
-    subtitle: [opportunity.organization, place].filter(Boolean).join(' · '),
-    meta: opportunity.commitment ?? undefined,
-    chip: opportunity.category || 'opportunity',
+    // The commitment is a sentence the catalogue writes per programme, not a
+    // word: the Arabic card carries the organisation and the place, and the
+    // commitment waits on the opportunity's own page.
+    subtitle: [opportunity.organization, opportunityPlaceLabel(place, language)]
+      .filter(Boolean)
+      .join(' · '),
+    meta: ar ? undefined : opportunity.commitment ?? undefined,
+    chip: opportunityTypeLabel(type, language),
     fields: [
       { value: opportunity.title, weight: 3 },
       { value: opportunity.organization, weight: 2 },
       { value: opportunity.category, weight: 2 },
+      { value: opportunityTypeLabel(type, language), weight: 2 },
+      { value: opportunityPlaceLabel(place, language), weight: 1 },
       { value: opportunity.skillsGained.join(' '), weight: 2 },
       { value: place, weight: 1 },
       { value: opportunity.country ?? '', weight: 1 },
@@ -620,33 +693,38 @@ function learningFacetGroups(courses: PublicCourse[], language: Language = 'en')
 }
 
 /** The facet groups of the opportunities catalogue. */
-function opportunityFacetGroups(opportunities: PublicOpportunity[], now: number): FacetGroup[] {
+function opportunityFacetGroups(
+  opportunities: PublicOpportunity[],
+  now: number,
+  language: Language = 'en'
+): FacetGroup[] {
+  const ar = language === 'ar';
   const buckets = new Set(
     opportunities.flatMap((opportunity) => deadlineBuckets(opportunity.deadline, now))
   );
   return [
     {
       id: 'type',
-      label: 'Type',
+      label: ar ? 'النوع' : 'Type',
       options: distinctValues(opportunities.map((opportunity) => opportunity.category)).map(
-        (value) => ({ value, label: value })
+        (value) => ({ value, label: opportunityTypeLabel(value, language) })
       ),
     },
     {
       id: 'location',
-      label: 'Location',
+      label: ar ? 'الموقع' : 'Location',
       options: distinctValues(
         opportunities.map(
           (opportunity) => opportunity.location || opportunity.country || 'Worldwide'
         )
-      ).map((value) => ({ value, label: value })),
+      ).map((value) => ({ value, label: opportunityPlaceLabel(value, language) })),
     },
     {
       id: 'where',
-      label: 'Remote or on site',
+      label: ar ? 'عن بُعد أو حضوري' : 'Remote or on site',
       options: [
-        { value: 'remote', label: 'Remote' },
-        { value: 'onsite', label: 'On site' },
+        { value: 'remote', label: ar ? 'عن بُعد' : 'Remote' },
+        { value: 'onsite', label: ar ? 'حضوري' : 'On site' },
       ].filter((option) =>
         opportunities.some((opportunity) =>
           option.value === 'remote' ? opportunity.isRemote : !opportunity.isRemote
@@ -655,10 +733,10 @@ function opportunityFacetGroups(opportunities: PublicOpportunity[], now: number)
     },
     {
       id: 'deadline',
-      label: 'Deadline',
+      label: ar ? 'الموعد النهائي' : 'Deadline',
       options: DEADLINE_ORDER.filter((bucket) => buckets.has(bucket)).map((value) => ({
         value,
-        label: DEADLINE_LABELS[value],
+        label: ar ? DEADLINE_LABELS_AR[value] : DEADLINE_LABELS[value],
       })),
     },
   ];
@@ -1729,34 +1807,46 @@ ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</st
 function buildOpportunitiesIndexPage(
   opportunities: PublicOpportunity[],
   params: URLSearchParams,
-  now: number
+  now: number,
+  language: Language = 'en'
 ): PublicPage {
-  const path = '/opportunities';
-  const entries = opportunities.map((opportunity) => opportunityEntry(opportunity, now));
-  const groups = opportunityFacetGroups(opportunities, now);
+  const ar = language === 'ar';
+  const path = ar ? '/opportunities/ar' : '/opportunities';
+  const entries = opportunities.map((opportunity) => opportunityEntry(opportunity, now, language));
+  const groups = opportunityFacetGroups(opportunities, now, language);
   const view = buildCatalogueView({ basePath: path, entries, groups, params });
 
-  const description = `${opportunities.length} volunteering opportunities, training programmes, fellowships and activities in Egypt and worldwide — filtered to the ones you can actually act on.`;
+  const description = ar
+    ? `${opportunities.length} فرصة تطوّع وبرنامج تدريبي وزمالة ونشاط في مصر وحول العالم، مصفّاة إلى ما يمكنك التقدّم إليه فعلًا.`
+    : `${opportunities.length} volunteering opportunities, training programmes, fellowships and activities in Egypt and worldwide — filtered to the ones you can actually act on.`;
 
   const browser = renderCatalogueBrowser(
     {
       basePath: path,
-      searchHeading: `Search ${opportunities.length} opportunities`,
-      inputLabel: 'What kind of opportunity are you looking for?',
-      placeholder: 'remote, Cairo, education',
-      hint: 'Searches titles, organisations, causes and skills, in English or Arabic. Arabic spelling variants are handled.',
-      noun: 'opportunity',
-      nounPlural: 'opportunities',
+      labels: ar
+        ? arabicCatalogueLabels({ one: 'فرصة واحدة', accusative: 'فرصة', plural: 'فرص' })
+        : undefined,
+      searchHeading: ar
+        ? `ابحث في ${opportunities.length} فرصة`
+        : `Search ${opportunities.length} opportunities`,
+      inputLabel: ar ? 'أي نوع من الفرص تبحث عنه؟' : 'What kind of opportunity are you looking for?',
+      placeholder: ar ? 'عن بُعد، القاهرة، تعليم' : 'remote, Cairo, education',
+      hint: ar
+        ? 'يبحث في العناوين والمؤسسات والقضايا والمهارات، بالعربية أو الإنجليزية. ويستوعب اختلافات الإملاء العربي.'
+        : 'Searches titles, organisations, causes and skills, in English or Arabic. Arabic spelling variants are handled.',
+      noun: ar ? 'فرصة' : 'opportunity',
+      nounPlural: ar ? 'فرص' : 'opportunities',
       groups,
-      relatedSearches: relatedSearchLinks(path, [
-        'remote',
-        'Egypt',
-        'education',
-        'environment',
-        'health',
-      ]),
+      relatedSearches: relatedSearchLinks(
+        path,
+        ar
+          ? ['عن بُعد', 'مصر', 'تعليم', 'بيئي', 'صحة']
+          : ['remote', 'Egypt', 'education', 'environment', 'health']
+      ),
       browseLinks: topBrowseLinks(entries, groups[0], path),
-      allHeading: `All ${opportunities.length} opportunities`,
+      allHeading: ar
+        ? `كل الفرص (${opportunities.length})`
+        : `All ${opportunities.length} opportunities`,
       resultsAlwaysVisible: false,
     },
     view
@@ -1767,19 +1857,25 @@ function buildOpportunitiesIndexPage(
     : opportunities
         .map(
           (opportunity) => `            <div class="card"><span class="chip">${escapeHtml(
-            opportunity.category || 'opportunity'
+            opportunityTypeLabel(opportunity.category || 'opportunity', language)
           )}</span><h3><a href="${escapeHtml(
             opportunityPath(opportunity.id)
           )}">${escapeHtml(opportunity.title)}</a></h3><p class="meta">${escapeHtml(
             opportunity.organization
-          )} · ${escapeHtml(opportunity.location ?? (opportunity.isRemote ? 'Remote' : '—'))}${
-            opportunity.commitment ? ` · ${escapeHtml(opportunity.commitment)}` : ''
-          }</p></div>`
+          )} · ${escapeHtml(
+            opportunityPlaceLabel(
+              opportunity.location ?? (opportunity.isRemote ? 'Remote' : '—'),
+              language
+            )
+          )}${ar ? '' : opportunity.commitment ? ` · ${escapeHtml(opportunity.commitment)}` : ''}</p></div>`
         )
         .join('\n');
 
   const body = `      <section class="hero">
-        <h1>Opportunities &amp; activities</h1>
+        <p class="meta"><a href="${ar ? '/opportunities' : '/opportunities/ar'}" hreflang="${
+          ar ? 'en' : 'ar'
+        }" lang="${ar ? 'en' : 'ar'}">${ar ? 'English' : 'العربية'}</a></p>
+        <h1>${ar ? 'الفرص والأنشطة' : 'Opportunities &amp; activities'}</h1>
         <p class="lede">${escapeHtml(description)}</p>
       </section>
 ${browser.html}
@@ -1794,41 +1890,67 @@ ${cards}
 `
 }
       <section>
-        <h2>Matched to your gap</h2>
-        <p>Inside ${escapeHtml(SITE_NAME)}, opportunities are ranked against your skill gaps, your target role and the skills your roadmap asks for — with the reason for each match shown.</p>
-        <div class="cta">${appLink('/#/volunteer', 'See your matched opportunities')}</div>
+        <h2>${ar ? 'مطابقة لفجوتك أنت' : 'Matched to your gap'}</h2>
+        <p>${
+          ar
+            ? `داخل ${escapeHtml(SITE_NAME)}، تُرتَّب الفرص مقابل فجوات مهاراتك ودورك المستهدف والمهارات التي تطلبها خارطة طريقك، مع بيان سبب كل مطابقة.`
+            : `Inside ${escapeHtml(SITE_NAME)}, opportunities are ranked against your skill gaps, your target role and the skills your roadmap asks for — with the reason for each match shown.`
+        }</p>
+        <div class="cta">${appLink(
+          '/#/volunteer',
+          ar ? 'اطّلع على الفرص المطابقة لك' : 'See your matched opportunities'
+        )}</div>
       </section>`;
 
   const items = (view.isFiltered ? view.entries : entries).map((entry) => ({
     name: entry.title,
     path: entry.href,
   }));
+  const home = ar ? 'الرئيسية' : 'Home';
+  const opportunitiesLabel = ar ? 'الفرص' : 'Opportunities';
 
   return {
     path,
+    language,
+    ...(ar ? arabicNavigation() : {}),
     ...cataloguePageMeta({
       path,
-      title: `Volunteer & Training Opportunities — ${opportunities.length} | ${SITE_NAME}`,
+      title: ar
+        ? `فرص تطوّع وتدريب — ${opportunities.length} فرصة | ${SITE_NAME}`
+        : `Volunteer & Training Opportunities — ${opportunities.length} | ${SITE_NAME}`,
       description,
       view,
-      nounPlural: 'opportunities',
-      catalogue: 'opportunities',
+      nounPlural: ar ? 'فرص' : 'opportunities',
+      catalogue: ar ? 'فرصة' : 'opportunities',
+      narrowed: ar
+        ? {
+            title: (focus, matched, total) => `${focus} — ${matched} من ${total} فرصة | ${SITE_NAME}`,
+            description: (focus, matched, total, facets) =>
+              `${matched} من ${total} فرصة في دليل ${SITE_NAME} تطابق ${focus}. ابحث بكلمة وضيِّق بـ${facets}.`,
+          }
+        : undefined,
     }),
     body,
     jsonLd: [
-      webPageSchema({ name: 'Volunteer & Training Opportunities', description, path, hasBreadcrumb: true }),
+      webPageSchema({
+        name: ar ? 'الفرص والأنشطة' : 'Volunteer & Training Opportunities',
+        description,
+        path,
+        hasBreadcrumb: true,
+        language,
+      }),
       breadcrumbSchema(
         [
-          { name: 'Home', path: '/' },
-          { name: 'Opportunities', path },
+          { name: home, path: '/' },
+          { name: opportunitiesLabel, path },
         ],
         path
       ),
-      itemListSchema('Opportunities & activities', items),
+      itemListSchema(ar ? 'الفرص والأنشطة' : 'Opportunities & activities', items),
     ],
     breadcrumb: [
-      { name: 'Home', path: '/' },
-      { name: 'Opportunities', path: path },
+      { name: home, path: '/' },
+      { name: opportunitiesLabel, path },
     ],
   };
 }
@@ -1944,6 +2066,7 @@ ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</st
 const BILINGUAL_PAIRS: Array<[string, string]> = [
   ['/careers', '/careers/ar'],
   ['/learning', '/learning/ar'],
+  ['/opportunities', '/opportunities/ar'],
   ['/contact', '/contact/ar'],
   ['/business-information', '/business-information/ar'],
   ['/refund-policy', '/refund-policy/ar'],
@@ -2067,6 +2190,8 @@ export async function resolvePublicPage(
     if (inCategory.length > 0) {
       page = buildLearningCategoryPage(inCategory[0].category, inCategory);
     }
+  } else if (path === '/opportunities/ar') {
+    page = buildOpportunitiesIndexPage(await loadOpportunities(), params, Date.now(), 'ar');
   } else if (path === '/opportunities') {
     page = buildOpportunitiesIndexPage(await loadOpportunities(), params, Date.now());
   } else if (path.startsWith('/opportunities/')) {

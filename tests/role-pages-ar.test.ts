@@ -184,3 +184,34 @@ describe('the Arabic learning index', () => {
     ]);
   });
 });
+
+describe('the Arabic opportunities index', () => {
+  // The suite runs without a database, so the catalogue is empty here and the
+  // chrome is what gets checked; the cards are checked against the live
+  // catalogue.
+  test('is Arabic around the search box and the page furniture', async () => {
+    const page = await resolvePublicPage('/opportunities/ar');
+    assert.ok(page, 'no page at /opportunities/ar');
+    const html = page!.html;
+    assert.match(html, /<html lang="ar"/);
+    assert.match(html, /<h1>الفرص والأنشطة<\/h1>/);
+    assert.match(html, /<form class="browse-search" method="get" action="\/opportunities\/ar"/);
+    assert.match(html, /أي نوع من الفرص تبحث عنه؟/);
+    assert.match(html, /<h2>مطابقة لفجوتك أنت<\/h2>/);
+    assert.match(html, /اطّلع على الفرص المطابقة لك/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/aionvia\.site\/opportunities\/ar" \/>/);
+  });
+
+  test('its English page is untouched and names its twin', async () => {
+    const english = await resolvePublicPage('/opportunities');
+    assert.ok(english);
+    assert.match(english!.html, /<h1>Opportunities &amp; activities<\/h1>/);
+    assert.match(english!.html, /<button class="button" type="submit">Search<\/button>/);
+    assert.match(english!.html, new RegExp(`hreflang="ar" href="${SITE}/opportunities/ar"`));
+    assert.deepEqual(alternatesFor('/opportunities/ar'), [
+      { hreflang: 'en', path: '/opportunities' },
+      { hreflang: 'ar', path: '/opportunities/ar' },
+      { hreflang: 'x-default', path: '/opportunities' },
+    ]);
+  });
+});
