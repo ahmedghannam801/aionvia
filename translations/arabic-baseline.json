@@ -11,16 +11,6 @@
   "src/components/layout/GlobalSearchModal.tsx": [
     "ESC"
   ],
-  "src/components/learning/CourseCard.tsx": [
-    "about"
-  ],
-  "src/components/projects/ProjectAiPanel.tsx": [
-    "estimated"
-  ],
-  "src/components/views/AdminCenterView.tsx": [
-    "permissions",
-    "you"
-  ],
   "src/components/views/ApplicationsView.tsx": [
     "ATS"
   ],
@@ -28,10 +18,7 @@
     "Where the target role\\u2019s skills actually stand."
   ],
   "src/components/views/InterviewsView.tsx": [
-    "Great. Now let's move to the Technical interview. The next questions are specific to",
-    "answered",
-    "questions",
-    "turns"
+    "Great. Now let's move to the Technical interview. The next questions are specific to"
   ],
   "src/components/views/JobDiscoveryView.tsx": [
     "{percent}%"
@@ -39,9 +26,6 @@
   "src/components/views/LandingView.tsx": [
     "Aionvia",
     "Aionvia helps you discover where you\\u2019re going, what you\\u2019re missing, and what to do next \\u2014 from your first skill to your next opportunity."
-  ],
-  "src/components/views/LearningCenterView.tsx": [
-    "courses"
   ],
   "src/components/views/MyCareerView.tsx": [
     "What\\'s Blocking You?"
@@ -54,27 +38,13 @@
     "Where You\\'re Applying",
     "Where You\\'re Going"
   ],
-  "src/components/views/ProgressView.tsx": [
-    "action",
-    "actions",
-    "days",
-    "milestones"
-  ],
-  "src/components/views/ProjectsView.tsx": [
-    "tasks"
-  ],
   "src/components/views/PublicProfileView.tsx": [
     "Aionvia"
-  ],
-  "src/components/views/RoadmapView.tsx": [
-    "actions"
   ],
   "src/components/views/SettingsView.tsx": [
     "Aionvia"
   ],
   "src/components/views/SkillAssessmentView.tsx": [
-    "answered",
-    "mins",
-    "questions"
+    "mins"
   ]
 }

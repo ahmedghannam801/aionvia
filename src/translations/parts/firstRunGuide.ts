@@ -155,4 +155,32 @@ export const firstRunGuideAr: Record<string, string> = {
   'Build a Freelance Practice': 'تبني شغل فريلانس',
   'Explore & Compare Roles': 'استكشف وقارن وظايف',
   'Set a Custom Goal': 'حدد هدفك انت',
+
+  // The last strings the Arabic interface was still showing in English on the
+  // screens a new account meets. Brand names, acronyms and placeholder
+  // examples are deliberately left alone.
+  "Today's Next Step": 'خطوة النهاردة',
+  "Skills In The Job's Order": 'المهارات بترتيب الوظيفة',
+  about: 'حوالي',
+  estimated: 'تقديري',
+  permissions: 'الصلاحيات',
+  you: 'انت',
+  'Where the target role’s skills actually stand.': 'مكان مهارات الوظيفة المستهدفة عندك فعليًا.',
+  answered: 'تمت الإجابة',
+  questions: 'أسئلة',
+  turns: 'جولات',
+  courses: 'كورسات',
+  tasks: 'مهام',
+  actions: 'خطوات',
+  action: 'خطوة',
+  days: 'أيام',
+  milestones: 'محطات',
+  "What's Blocking You?": 'إيه اللي واقف في طريقك؟',
+  "Click 'Generate New Draft' or edit your summary text...": 'اضغط «اعمل مسودة جديدة» أو عدّل نص الملخص...',
+  "What You're Building": 'اللي بتبنيه',
+  "What You're Missing": 'الناقص عندك',
+  "Where You're Applying": 'بتقدّم فين',
+  "Where You're Going": 'رايح فين',
+  'Aionvia helps you discover where you’re going, what you’re missing, and what to do next — from your first skill to your next opportunity.':
+    'أيونيفيا بتساعدك تعرف انت رايح فين، وناقصك إيه، وتعمل إيه بعد كده — من أول مهارة لحد فرصتك الجاية.',
 };
