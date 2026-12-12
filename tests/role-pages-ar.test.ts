@@ -215,3 +215,25 @@ describe('the Arabic opportunities index', () => {
     ]);
   });
 });
+
+describe('the Arabic record pages', () => {
+  test('each record has a pair, recognised from the address', () => {
+    assert.deepEqual(alternatesFor('/learning/course/abc'), [
+      { hreflang: 'en', path: '/learning/course/abc' },
+      { hreflang: 'ar', path: '/learning/course/abc/ar' },
+      { hreflang: 'x-default', path: '/learning/course/abc' },
+    ]);
+    assert.deepEqual(alternatesFor('/opportunities/opp-1/ar'), [
+      { hreflang: 'en', path: '/opportunities/opp-1' },
+      { hreflang: 'ar', path: '/opportunities/opp-1/ar' },
+      { hreflang: 'x-default', path: '/opportunities/opp-1' },
+    ]);
+  });
+
+  test('the application routes both Arabic record addresses', () => {
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+    const source = readFileSync(resolve(root, 'app.ts'), 'utf8');
+    assert.match(source, /app\.get\('\/learning\/course\/:id\/ar', publicPageHandler\)/);
+    assert.match(source, /app\.get\('\/opportunities\/:id\/ar', publicPageHandler\)/);
+  });
+});

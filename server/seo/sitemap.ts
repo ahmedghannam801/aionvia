@@ -105,11 +105,25 @@ export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
       changefreq: 'monthly',
       lastmod: course.updatedAt,
     });
+    // The Arabic record page, which carries the same resource with its facts
+    // and headings in Arabic.
+    entries.push({
+      path: `${coursePath(course.id)}/ar`,
+      priority: 0.5,
+      changefreq: 'monthly',
+      lastmod: course.updatedAt,
+    });
   }
 
   for (const opportunity of opportunities) {
     entries.push({
       path: opportunityPath(opportunity.id),
+      priority: 0.6,
+      changefreq: 'weekly',
+      lastmod: opportunity.updatedAt,
+    });
+    entries.push({
+      path: `${opportunityPath(opportunity.id)}/ar`,
       priority: 0.6,
       changefreq: 'weekly',
       lastmod: opportunity.updatedAt,

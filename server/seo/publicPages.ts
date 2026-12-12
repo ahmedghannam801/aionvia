@@ -477,8 +477,8 @@ function courseEntry(course: PublicCourse, language: Language = 'en'): Catalogue
   const category = learningCategoryLabel(course.category, language);
   return {
     id: course.id,
-    // The course pages themselves are English; a card leads to the resource.
-    href: coursePath(course.id),
+    // A card leads to the record page in the page's own language.
+    href: ar ? `${coursePath(course.id)}/ar` : coursePath(course.id),
     title: course.title,
     subtitle: [course.provider, tr(course.level), category].filter(Boolean).join(' · '),
     meta: course.durationHours
@@ -567,6 +567,69 @@ const DEADLINE_LABELS_AR: Record<(typeof DEADLINE_ORDER)[number], string> = {
   rolling: 'مفتوح دون موعد نهائي',
 };
 
+
+/**
+ * What each programme's commitment says, in Arabic.
+ *
+ * These are sentences the catalogue writes per programme, so they are
+ * translated as sentences rather than assembled from parts. Where a programme
+ * genuinely varies its commitment, the Arabic says that it varies: flattening
+ * "Varies per programme" into a number would invent a commitment the
+ * programme does not make.
+ */
+const OPPORTUNITY_COMMITMENT_AR: Record<string, string> = {
+  'Programme-based': 'مرتبط بالبرنامج',
+  'Varies per programme': 'يختلف بحسب البرنامج',
+  'Varies by programme': 'يختلف من برنامج لآخر',
+  'Academic year': 'سنة دراسية',
+  'Course-based': 'مرتبط بالدورة',
+  'Varies per role': 'يختلف بحسب الدور',
+  'Varies by role': 'يختلف بحسب الدور',
+  'A few hours per week': 'بضع ساعات أسبوعيًا',
+  'A few hours a week': 'بضع ساعات في الأسبوع',
+  'Self-directed': 'بوتيرة تحددها بنفسك',
+  'Varies per listing': 'يختلف بحسب الإعلان',
+  'Varies per assignment': 'يختلف بحسب المهمة',
+  'Varies by action': 'يختلف بحسب النشاط',
+  'Varies by activity': 'يختلف بحسب النشاط',
+  'Accelerator cycle': 'دورة حاضنة أعمال',
+  'Competition cycle': 'دورة مسابقة',
+  'Eight to sixteen weeks': 'من ثمانية إلى ستة عشر أسبوعًا',
+  'One year, part time or full time': 'سنة واحدة، بدوام جزئي أو كامل',
+  'One to two hours a week for a year': 'من ساعة إلى ساعتين أسبوعيًا لمدة سنة',
+  'Two to ten hours a week for a defined project':
+    'من ساعتين إلى عشر ساعات أسبوعيًا لمشروع محدد',
+  'Project-based, usually 10-40 hours': 'مرتبط بمشروع، عادة من 10 إلى 40 ساعة',
+  'Varies per project': 'يختلف بحسب المشروع',
+  'A weekend per project': 'عطلة نهاية أسبوع لكل مشروع',
+  'Membership / programme-based': 'عضوية أو مرتبط بالبرنامج',
+  'Short-term and long-term placements': 'تكليفات قصيرة الأمد وطويلة الأمد',
+  'A few hours a month': 'بضع ساعات شهريًا',
+  'Varies per campaign': 'يختلف بحسب الحملة',
+  'Weekend and week-long shifts': 'نوبات في عطلة نهاية الأسبوع وأخرى أسبوعية',
+  'Two hours a week for six months': 'ساعتان أسبوعيًا لمدة ستة أشهر',
+  '76 hours': '76 ساعة',
+  '96 hours': '96 ساعة',
+  '144 hours': '144 ساعة',
+  '228 hours': '228 ساعة',
+  'Varies per contribution': 'يختلف بحسب المساهمة',
+  'A few hours a week to seasonal': 'من بضع ساعات أسبوعيًا إلى عمل موسمي',
+  'Two years': 'سنتان',
+  'Two years for fellows': 'سنتان لزملاء الزمالة',
+  'Project-based': 'مرتبط بمشروع',
+  'Ten to twenty hours over eight weeks': 'من عشر إلى عشرين ساعة على مدى ثمانية أسابيع',
+  'Two to four hours a month': 'من ساعتين إلى أربع ساعات شهريًا',
+  'Typically 6 to 12 months': 'عادة من 6 إلى 12 شهرًا',
+  'From six weeks to twelve months': 'من ستة أسابيع إلى اثني عشر شهرًا',
+  'From one week to several months': 'من أسبوع إلى عدة أشهر',
+};
+
+/** A commitment line in Arabic. An unknown line is quoted as the programme wrote it. */
+function commitmentLabel(commitment: string, language: Language = 'en'): string {
+  if (language !== 'ar') return commitment;
+  return OPPORTUNITY_COMMITMENT_AR[commitment] ?? commitment;
+}
+
 /** An opportunity as a search entry. */
 function opportunityEntry(
   opportunity: PublicOpportunity,
@@ -578,8 +641,7 @@ function opportunityEntry(
   const type = opportunity.category || 'opportunity';
   return {
     id: opportunity.id,
-    // The opportunity pages themselves are English; a card leads to the record.
-    href: opportunityPath(opportunity.id),
+    href: ar ? `${opportunityPath(opportunity.id)}/ar` : opportunityPath(opportunity.id),
     title: opportunity.title,
     // The commitment is a sentence the catalogue writes per programme, not a
     // word: the Arabic card carries the organisation and the place, and the
@@ -1712,64 +1774,145 @@ ${cards}
 }
 
 /** The page of one learning resource. */
-function buildCoursePage(course: PublicCourse): PublicPage {
-  const path = coursePath(course.id);
-  const provider = course.provider || 'the provider';
-  const description = clampDescription(
-    `${course.title} — ${course.level} ${course.category} resource from ${provider}. ${
-      course.description ?? ''
-    }`
-  );
+/** The Arabic name of a resource's format, where the catalogue's word has one. */
+const COURSE_FORMAT_AR: Record<string, string> = {
+  course: 'دورة',
+  tutorial: 'شرح',
+  playlist: 'قائمة فيديو',
+  video: 'فيديو',
+  documentation: 'توثيق',
+  'professional certificate': 'شهادة مهنية',
+  'learning path': 'مسار تعلّم',
+  book: 'كتاب',
+  article: 'مقال',
+  guide: 'دليل',
+  interactive: 'تفاعلي',
+};
 
-  const facts = [
-    ['Provider', provider],
-    ['Category', course.category],
-    ['Level', course.level],
-    ['Format', course.format.replace(/_/g, ' ')],
-    ['Language', course.language],
-    ['Availability', course.availability.replace(/_/g, ' ')],
-    ['Duration', course.durationHours ? `${course.durationHours} hours` : 'Self-paced'],
-  ];
+function buildCoursePage(course: PublicCourse, language: Language = 'en'): PublicPage {
+  const ar = language === 'ar';
+  const path = ar ? `${coursePath(course.id)}/ar` : coursePath(course.id);
+  const provider = course.provider || 'the provider';
+  const format = course.format.replace(/_/g, ' ');
+  const description = ar
+    ? clampDescription(
+        `${course.title} — مصدر ${translate(course.level, 'ar')} في ${learningCategoryLabel(
+          course.category,
+          'ar'
+        )} من ${provider}.`
+      )
+    : clampDescription(
+        `${course.title} — ${course.level} ${course.category} resource from ${provider}. ${
+          course.description ?? ''
+        }`
+      );
+
+  const formatLabel = COURSE_FORMAT_AR[format];
+  const facts = ar
+    ? [
+        ['المزوّد', provider],
+        ['المجال', learningCategoryLabel(course.category, 'ar')],
+        ['المستوى', translate(course.level, 'ar')],
+        ...(formatLabel ? [['الصيغة', formatLabel] as [string, string]] : []),
+        ['اللغة', translate(course.language, 'ar')],
+        ['الإتاحة', translate(COST_LABELS[courseCost(course.availability)], 'ar')],
+        ['المدة', course.durationHours ? `${course.durationHours} ساعة` : 'بحسب وتيرتك'],
+      ]
+    : [
+        ['Provider', provider],
+        ['Category', course.category],
+        ['Level', course.level],
+        ['Format', format],
+        ['Language', course.language],
+        ['Availability', course.availability.replace(/_/g, ' ')],
+        ['Duration', course.durationHours ? `${course.durationHours} hours` : 'Self-paced'],
+      ];
+
+  // The provider's own description is English. On the Arabic page it is
+  // quoted as the provider's words and marked as English, rather than passed
+  // off as this page's Arabic.
+  const quotedDescription =
+    ar && course.description
+      ? `<section>
+        <h2>عن المصدر</h2>
+        <p class="meta">بالكلمات التي يوردها المزوّد:</p>
+        <div dir="ltr" lang="en"><p>${escapeHtml(course.description)}</p></div>
+      </section>`
+      : '';
 
   const body = `      <section class="hero">
+        <p class="meta"><a href="${ar ? coursePath(course.id) : `${coursePath(course.id)}/ar`}" hreflang="${
+          ar ? 'en' : 'ar'
+        }" lang="${ar ? 'en' : 'ar'}">${ar ? 'English' : 'العربية'}</a></p>
         <h1>${escapeHtml(course.title)}</h1>
-        <p class="lede">${escapeHtml(course.description ?? `A ${course.category} resource from ${provider}.`)}</p>
+        <p class="lede">${escapeHtml(
+          ar
+            ? `مصدر ${translate(course.level, 'ar')} في ${learningCategoryLabel(
+                course.category,
+                'ar'
+              )} من ${provider}.`
+            : course.description ?? `A ${course.category} resource from ${provider}.`
+        )}</p>
         <div class="cta">
-          <a class="button" href="${escapeHtml(course.url)}" rel="noopener nofollow" target="_blank">Open the resource</a>
-          ${appLink('/#/learning', 'Open the Learning Hub', true)}
+          <a class="button" href="${escapeHtml(course.url)}" rel="noopener nofollow" target="_blank">${
+            ar ? 'افتح المصدر' : 'Open the resource'
+          }</a>
+          ${appLink('/#/learning', ar ? 'افتح مركز التعلّم' : 'Open the Learning Hub', true)}
         </div>
       </section>
 
       <section>
-        <h2>About this resource</h2>
+        <h2>${ar ? 'عن هذا المصدر' : 'About this resource'}</h2>
         <ul class="clean">
 ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</li>`).join('\n')}
         </ul>
         ${
-          course.availabilityNote
+          !ar && course.availabilityNote
             ? `<p class="meta">${escapeHtml(course.availabilityNote)}</p>`
             : ''
         }
       </section>
 
+      ${quotedDescription}
+
       ${
         course.skills.length > 0
           ? `<section>
-        <h2>Skills it develops</h2>
+        <h2>${ar ? 'المهارات التي يبنيها' : 'Skills it develops'}</h2>
         ${tagRow(course.skills)}
       </section>`
           : ''
       }
 
       <section>
-        <h2>How it fits your plan</h2>
-        <p>Inside ${escapeHtml(SITE_NAME)}, resources like this one are ranked against the skills your target role expects and the gaps in your record — so the course you are pointed at is the one that closes a gap you actually have.</p>
-        <div class="cta">${appLink('/#/learning', 'See your recommended learning')}</div>
+        <h2>${ar ? 'كيف يندرج في خطتك' : 'How it fits your plan'}</h2>
+        <p>${
+          ar
+            ? `داخل ${escapeHtml(
+                SITE_NAME
+              )}، تُرتَّب مصادر كهذا مقابل المهارات التي يطلبها دورك المستهدف والفجوات في سجلك، فتكون الدورة التي تُوجَّه إليها هي التي تغلق فجوة لديك فعلًا.`
+            : `Inside ${escapeHtml(
+                SITE_NAME
+              )}, resources like this one are ranked against the skills your target role expects and the gaps in your record — so the course you are pointed at is the one that closes a gap you actually have.`
+        }</p>
+        <div class="cta">${appLink(
+          '/#/learning',
+          ar ? 'اطّلع على تعلّمك المقترح' : 'See your recommended learning'
+        )}</div>
       </section>`;
+
+  const home = ar ? 'الرئيسية' : 'Home';
+  const learningLabel = ar ? 'التعلّم' : 'Learning';
 
   return {
     path,
-    title: `${course.title} — ${course.level} ${course.category} | ${SITE_NAME}`,
+    ...(ar ? { language, ...arabicNavigation() } : {}),
+    title: ar
+      ? `${course.title} — مصدر ${translate(course.level, 'ar')} في ${learningCategoryLabel(
+          course.category,
+          'ar'
+        )} | ${SITE_NAME}`
+      : `${course.title} — ${course.level} ${course.category} | ${SITE_NAME}`,
     description,
     body,
     jsonLd: [
@@ -1785,20 +1928,20 @@ ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</st
         skills: course.skills,
         path,
       }),
-      webPageSchema({ name: course.title, description, path, hasBreadcrumb: true }),
+      webPageSchema({ name: course.title, description, path, hasBreadcrumb: true, language }),
       breadcrumbSchema(
         [
-          { name: 'Home', path: '/' },
-          { name: 'Learning', path: '/learning' },
+          { name: home, path: '/' },
+          { name: learningLabel, path: ar ? '/learning/ar' : '/learning' },
           { name: course.title, path },
         ],
         path
       ),
     ],
     breadcrumb: [
-      { name: 'Home', path: '/' },
-      { name: 'Learning', path: '/learning' },
-      { name: course.title, path: path },
+      { name: home, path: '/' },
+      { name: learningLabel, path: ar ? '/learning/ar' : '/learning' },
+      { name: course.title, path },
     ],
   };
 }
@@ -1957,64 +2100,120 @@ ${cards}
 
 
 /** The page of one volunteering opportunity. */
-function buildOpportunityPage(opportunity: PublicOpportunity): PublicPage {
-  const path = opportunityPath(opportunity.id);
-  const description = clampDescription(
-    `${opportunity.title} with ${opportunity.organization}: what the programme involves, what you gain, and how to apply.`
-  );
+function buildOpportunityPage(
+  opportunity: PublicOpportunity,
+  language: Language = 'en'
+): PublicPage {
+  const ar = language === 'ar';
+  const path = ar ? `${opportunityPath(opportunity.id)}/ar` : opportunityPath(opportunity.id);
+  const place = opportunity.location ?? (opportunity.isRemote ? 'Remote' : '—');
+  const type = opportunity.category || 'Volunteering';
+  const description = ar
+    ? clampDescription(
+        `${opportunity.title} مع ${opportunity.organization}: ما يشمل البرنامج، وما تكسبه منه، وكيف تتقدّم إليه.`
+      )
+    : clampDescription(
+        `${opportunity.title} with ${opportunity.organization}: what the programme involves, what you gain, and how to apply.`
+      );
 
-  const facts = [
-    ['Organisation', opportunity.organization],
-    ['Location', opportunity.location ?? (opportunity.isRemote ? 'Remote' : '—')],
-    ['Type', opportunity.category || 'Volunteering'],
-    ['Commitment', opportunity.commitment ?? '—'],
-    ['Country', opportunity.country ?? '—'],
-  ];
+  const facts = ar
+    ? [
+        ['الجهة', opportunity.organization],
+        ['الموقع', opportunityPlaceLabel(place, language)],
+        ['النوع', opportunityTypeLabel(type, language)],
+        ['الالتزام', opportunity.commitment ? commitmentLabel(opportunity.commitment, language) : '—'],
+        ['الدولة', opportunity.country ?? '—'],
+      ]
+    : [
+        ['Organisation', opportunity.organization],
+        ['Location', place],
+        ['Type', type],
+        ['Commitment', opportunity.commitment ?? '—'],
+        ['Country', opportunity.country ?? '—'],
+      ];
+
+  // The programme's own description is written by the organiser in English.
+  // On the Arabic page it is quoted as the organiser's words, marked as
+  // English, rather than passed off as the page's own Arabic.
+  const quotedDescription =
+    ar && opportunity.description
+      ? `<section>
+        <h2>عن البرنامج</h2>
+        <p class="meta">بالكلمات التي يوردها المنظِّم:</p>
+        <div dir="ltr" lang="en"><p>${escapeHtml(opportunity.description)}</p></div>
+      </section>`
+      : '';
 
   const body = `      <section class="hero">
+        <p class="meta"><a href="${
+          ar ? opportunityPath(opportunity.id) : `${opportunityPath(opportunity.id)}/ar`
+        }" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}">${
+          ar ? 'English' : 'العربية'
+        }</a></p>
         <h1>${escapeHtml(opportunity.title)}</h1>
         <p class="lede">${escapeHtml(
-          opportunity.description ?? `A volunteering opportunity with ${opportunity.organization}.`
+          ar
+            ? `فرصة من ${opportunity.organization} في ${opportunityPlaceLabel(place, language)}.`
+            : opportunity.description ?? `A volunteering opportunity with ${opportunity.organization}.`
         )}</p>
         <div class="cta">
           ${
             opportunity.applicationUrl
               ? `<a class="button" href="${escapeHtml(
                   opportunity.applicationUrl
-                )}" rel="noopener nofollow" target="_blank">Apply to this opportunity</a>`
+                )}" rel="noopener nofollow" target="_blank">${
+                  ar ? 'قدّم من خلال المنظِّم' : 'Apply to this opportunity'
+                }</a>`
               : ''
           }
-          ${appLink('/#/volunteer', 'Open Aionvia', true)}
+          ${appLink('/#/volunteer', ar ? 'افتح Aionvia' : 'Open Aionvia', true)}
         </div>
       </section>
 
       <section>
-        <h2>The details</h2>
+        <h2>${ar ? 'التفاصيل' : 'The details'}</h2>
         <ul class="clean">
 ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</li>`).join('\n')}
         </ul>
       </section>
 
+      ${quotedDescription}
+
       ${
         opportunity.skillsGained.length > 0
           ? `<section>
-        <h2>What you gain</h2>
+        <h2>${ar ? 'ما تكسبه' : 'What you gain'}</h2>
         ${tagRow(opportunity.skillsGained)}
       </section>`
           : ''
       }
 
       <section>
-        <h2>Why it is worth your time</h2>
-        <p>Volunteering is the part of a career plan that produces evidence: it gives you projects to describe, skills to evidence and people to reference. Inside ${escapeHtml(
-          SITE_NAME
-        )}, an opportunity you take is recorded against the skills it closes, so it feeds straight back into your roadmap and your CV.</p>
-        <div class="cta">${appLink('/#/volunteer', 'Find the opportunities that match you')}</div>
+        <h2>${ar ? 'لماذا يستحق وقتك' : 'Why it is worth your time'}</h2>
+        <p>${
+          ar
+            ? `التطوّع هو الجزء من خطة مسارك الذي ينتج أدلة: مشاريع تحكي عنها، ومهارات تثبتها، وأشخاص يوصون بك. داخل ${escapeHtml(
+                SITE_NAME
+              )}، تُسجَّل الفرصة التي تأخذها مقابل المهارات التي تغلقها، فتعود مباشرة إلى خارطة طريقك وسيرتك.`
+            : `Volunteering is the part of a career plan that produces evidence: it gives you projects to describe, skills to evidence and people to reference. Inside ${escapeHtml(
+                SITE_NAME
+              )}, an opportunity you take is recorded against the skills it closes, so it feeds straight back into your roadmap and your CV.`
+        }</p>
+        <div class="cta">${appLink(
+          '/#/volunteer',
+          ar ? 'اعثر على الفرص التي تناسبك' : 'Find the opportunities that match you'
+        )}</div>
       </section>`;
+
+  const home = ar ? 'الرئيسية' : 'Home';
+  const opportunitiesLabel = ar ? 'الفرص' : 'Opportunities';
 
   return {
     path,
-    title: `${opportunity.title} — ${opportunity.organization} | ${SITE_NAME}`,
+    ...(ar ? { language, ...arabicNavigation() } : {}),
+    title: ar
+      ? `${opportunity.title} — ${opportunity.organization} | ${SITE_NAME}`
+      : `${opportunity.title} — ${opportunity.organization} | ${SITE_NAME}`,
     description,
     body,
     jsonLd: [
@@ -2029,20 +2228,26 @@ ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</st
         applicationUrl: opportunity.applicationUrl,
         path,
       }),
-      webPageSchema({ name: opportunity.title, description, path, hasBreadcrumb: true }),
+      webPageSchema({
+        name: opportunity.title,
+        description,
+        path,
+        hasBreadcrumb: true,
+        language,
+      }),
       breadcrumbSchema(
         [
-          { name: 'Home', path: '/' },
-          { name: 'Opportunities', path: '/opportunities' },
+          { name: home, path: '/' },
+          { name: opportunitiesLabel, path: ar ? '/opportunities/ar' : '/opportunities' },
           { name: opportunity.title, path },
         ],
         path
       ),
     ],
     breadcrumb: [
-      { name: 'Home', path: '/' },
-      { name: 'Opportunities', path: '/opportunities' },
-      { name: opportunity.title, path: path },
+      { name: home, path: '/' },
+      { name: opportunitiesLabel, path: ar ? '/opportunities/ar' : '/opportunities' },
+      { name: opportunity.title, path },
     ],
   };
 }
@@ -2096,6 +2301,21 @@ export function alternatesFor(path: string): Array<{ hreflang: string; path: str
       ];
     }
   }
+  // The record pages are built from the catalogues, like the role pages, so
+  // their pairs are recognised from the address rather than listed by hand.
+  const record = path.match(/^\/(learning\/course|opportunities)\/([^/]+)(\/ar)?$/);
+  // `/opportunities/ar` is the index in Arabic, not a record called "ar".
+  if (record && record[2] !== 'ar') {
+    const [, family, id] = record;
+    const english = `/${family}/${id}`;
+    const arabic = `${english}/ar`;
+    return [
+      { hreflang: 'en', path: english },
+      { hreflang: 'ar', path: arabic },
+      { hreflang: 'x-default', path: english },
+    ];
+  }
+
   for (const [english, arabic] of BILINGUAL_PAIRS) {
     if (path === english || path === arabic) {
       return [
@@ -2179,10 +2399,12 @@ export async function resolvePublicPage(
   } else if (path === '/learning') {
     page = buildLearningIndexPage(await loadCourses(), params);
   } else if (path.startsWith('/learning/course/')) {
-    const id = decodeURIComponent(path.slice('/learning/course/'.length));
+    const rest = decodeURIComponent(path.slice('/learning/course/'.length));
+    const arabicRecord = rest.endsWith('/ar');
+    const id = arabicRecord ? rest.slice(0, -'/ar'.length) : rest;
     const courses = await loadCourses();
     const course = courses.find((candidate) => candidate.id === id);
-    if (course) page = buildCoursePage(course);
+    if (course) page = buildCoursePage(course, arabicRecord ? 'ar' : 'en');
   } else if (path.startsWith('/learning/category/')) {
     const slug = decodeURIComponent(path.slice('/learning/category/'.length));
     const courses = await loadCourses();
@@ -2195,13 +2417,15 @@ export async function resolvePublicPage(
   } else if (path === '/opportunities') {
     page = buildOpportunitiesIndexPage(await loadOpportunities(), params, Date.now());
   } else if (path.startsWith('/opportunities/')) {
-    const id = decodeURIComponent(path.slice('/opportunities/'.length));
+    const rest = decodeURIComponent(path.slice('/opportunities/'.length));
+    const arabicRecord = rest.endsWith('/ar');
+    const id = arabicRecord ? rest.slice(0, -'/ar'.length) : rest;
     // A record's own page is looked up in the WHOLE catalogue, so a URL that
     // a search engine has already indexed keeps working whichever half of
     // the ecosystem the record belongs to.
     const opportunities = await loadOpportunities('all');
     const opportunity = opportunities.find((candidate) => candidate.id === id);
-    if (opportunity) page = buildOpportunityPage(opportunity);
+    if (opportunity) page = buildOpportunityPage(opportunity, arabicRecord ? 'ar' : 'en');
   }
 
   if (!page) return null;

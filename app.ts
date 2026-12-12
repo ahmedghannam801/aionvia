@@ -8528,9 +8528,12 @@ app.get('/learning', publicPageHandler);
 // does not match.
 app.get('/learning/ar', publicPageHandler);
 app.get('/learning/course/:id', publicPageHandler);
+// The Arabic record page, a three-segment path the pattern above does not match.
+app.get('/learning/course/:id/ar', publicPageHandler);
 app.get('/learning/category/:slug', publicPageHandler);
 app.get('/opportunities', publicPageHandler);
 app.get('/opportunities/:id', publicPageHandler);
+app.get('/opportunities/:id/ar', publicPageHandler);
 
 // The sitemap is generated from the same catalogue the pages are built from,
 // so the two can never drift apart.
