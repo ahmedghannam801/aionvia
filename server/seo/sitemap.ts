@@ -23,6 +23,7 @@ import {
   loadOpportunities,
   opportunityPath,
   rolePath,
+  rolePathAr,
 } from './publicPages.ts';
 
 /** One entry of the sitemap. */
@@ -79,6 +80,9 @@ export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
 
   for (const role of CAREER_ROLES) {
     entries.push({ path: rolePath(role), priority: 0.8, changefreq: 'monthly' });
+    // The Arabic twin, at the same priority: it is the same page for a reader
+    // searching in Arabic, and the alternates tell a crawler they are one pair.
+    entries.push({ path: rolePathAr(role), priority: 0.8, changefreq: 'monthly' });
   }
 
   for (const [category, lastmod] of categories) {

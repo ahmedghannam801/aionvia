@@ -49,6 +49,11 @@ import {
 } from './businessInfo.ts';
 import { buildAnswersPage, buildFaqPage } from './answers.ts';
 import { escapeHtml, renderPublicPage, type PublicPage } from './html.ts';
+import { arabicNavigation } from './answers.ts';
+import { translate } from '../../src/translations/sourceStrings.ts';
+
+/** The two languages the public pages are published in. */
+type Language = 'en' | 'ar';
 import {
   breadcrumbSchema,
   courseSchema,
@@ -76,6 +81,17 @@ export function humaniseRoleName(id: string): string {
 
 export function rolePath(role: Pick<TargetRole, 'id'>): string {
   return `/careers/${role.id}`;
+}
+
+/**
+ * The Arabic address of a role page.
+ *
+ * The suffix, not a /ar prefix, because every bilingual page on the site
+ * already uses it (/privacy/ar, /refund-policy/ar and the rest) and a site
+ * with two URL conventions is worse than either one.
+ */
+export function rolePathAr(role: Pick<TargetRole, 'id'>): string {
+  return `/careers/${role.id}/ar`;
 }
 
 /** The site-relative path of a learning resource page. */
@@ -1094,12 +1110,41 @@ ${sections}
 }
 
 
-/** The page of one career role. */
-function buildRolePage(role: TargetRole): PublicPage {
-  const path = rolePath(role);
+/** The page of one career role, in either language. */
+function buildRolePage(role: TargetRole, language: Language = 'en'): PublicPage {
+  const ar = language === 'ar';
+  const path = ar ? rolePathAr(role) : rolePath(role);
   const domain = getCareerDomain(role.domainId);
+  // The role content is in the Arabic catalogue, keyed by the English source,
+  // so the Arabic page reads the same fields the application reads.
+  const tr = (value: string) => (ar ? translate(value, 'ar') : value);
+  const heading = {
+    involves: ar ? 'ما تشمله الوظيفة' : 'What the role involves',
+    coreSkills: ar ? 'المهارات الأساسية' : 'Core skills',
+    preferredSkills: ar ? 'مهارات مفضّلة' : 'Preferred skills',
+    tools: ar ? 'الأدوات' : 'Tools',
+    experience: ar ? 'الخبرة المطلوبة' : 'Experience expected',
+    projects: ar ? 'مشاريع تثبت جدارتك' : 'Projects that prove the role',
+    evidence: ar ? 'أدلة تجمعها' : 'Evidence to collect',
+    interview: ar ? 'ما تغطّيه المقابلة' : 'What the interview covers',
+    progression: ar ? 'مسار التطور الوظيفي' : 'How the role progresses',
+    certifications: ar ? 'شهادات ذات وزن' : 'Certifications that carry weight',
+    related: ar ? 'وظائف ذات صلة' : 'Related roles',
+    plan: ar ? 'حوّلها إلى خطة' : 'Turn this into a plan',
+    planBody: ar
+      ? `داخل ${SITE_NAME}، اختيار هذه الوظيفة يبني خارطة طريق للمهارات والمشاريع والمعالم التي تنقلك إليها.`
+      : `Inside ${SITE_NAME}, choosing this role generates a roadmap of the skills, projects and milestones that move you towards it.`,
+    planLink: ar ? 'خطّط لهذه الوظيفة' : 'Plan this career',
+    home: ar ? 'الرئيسية' : 'Home',
+    careers: ar ? 'الوظائف' : 'Careers',
+    level: (level: string) => (ar ? `مستوى ${level}` : `${level} level`),
+    skill: (name: string, min: number) =>
+      ar ? `${name} (المستوى ${min}/5)` : `${name} (level ${min}/5)`,
+  };
   const description = clampDescription(
-    `${role.title} career guide: responsibilities, core skills, tools, salary range, interview topics and the projects that make a strong portfolio for this role.`
+    ar
+      ? `دليل وظيفة ${translate(role.title, 'ar')}: المسؤوليات والمهارات الأساسية والأدوات ونطاق الراتب ومواضيع المقابلة والمشاريع التي تبني ملف أعمال قوي لهذه الوظيفة.`
+      : `${role.title} career guide: responsibilities, core skills, tools, salary range, interview topics and the projects that make a strong portfolio for this role.`
   );
 
   // `relatedRoles` holds role ids, not titles. Matching on the title alone
@@ -1113,38 +1158,39 @@ function buildRolePage(role: TargetRole): PublicPage {
           candidate.id.toLowerCase() === key || candidate.title.toLowerCase() === key
       );
       if (match) {
-        return `<li><a href="${escapeHtml(rolePath(match))}">${escapeHtml(match.title)}</a></li>`;
+        return `<li><a href="${escapeHtml(ar ? rolePathAr(match) : rolePath(match))}">${escapeHtml(tr(match.title))}</a></li>`;
       }
       // A role that has left the catalogue still reads as a name rather than
       // as an id.
-      return `<li>${escapeHtml(humaniseRoleName(name))}</li>`;
+      return `<li>${escapeHtml(tr(humaniseRoleName(name)))}</li>`;
     })
     .join('');
 
   const body = `      <section class="hero">
-        <h1>${escapeHtml(role.title)}</h1>
-        <p class="lede">${escapeHtml(role.overview)}</p>
+        <p class="meta"><a href="${escapeHtml(ar ? rolePath(role) : rolePathAr(role))}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}">${ar ? 'English' : 'العربية'}</a></p>
+        <h1>${escapeHtml(tr(role.title))}</h1>
+        <p class="lede">${escapeHtml(tr(role.overview))}</p>
         <div class="tags">
-          <span class="tag">${escapeHtml(domain?.label ?? role.category)}</span>
-          <span class="tag">${escapeHtml(role.level)} level</span>
-          <span class="tag">${escapeHtml(role.salaryRange)}</span>
+          <span class="tag">${escapeHtml(tr(domain?.label ?? role.category))}</span>
+          <span class="tag">${escapeHtml(heading.level(tr(role.level)))}</span>
+          <span class="tag">${escapeHtml(tr(role.salaryRange))}</span>
         </div>
       </section>
 
       <section>
-        <h2>What the role involves</h2>
-        ${listOrEmpty(role.responsibilities)}
+        <h2>${escapeHtml(heading.involves)}</h2>
+        ${listOrEmpty(role.responsibilities.map(tr))}
       </section>
 
       <section>
-        <h2>Core skills</h2>
-        ${listOrEmpty(role.requiredSkills.map((skill) => `${skill.name} (level ${skill.minLevel}/5)`))}
+        <h2>${escapeHtml(heading.coreSkills)}</h2>
+        ${listOrEmpty(role.requiredSkills.map((skill) => heading.skill(skill.name, skill.minLevel)))}
       </section>
 
       ${
         role.preferredSkills.length > 0
           ? `<section>
-        <h2>Preferred skills</h2>
+        <h2>${escapeHtml(heading.preferredSkills)}</h2>
         ${listOrEmpty(role.preferredSkills.map((skill) => skill.name))}
       </section>`
           : ''
@@ -1153,22 +1199,22 @@ function buildRolePage(role: TargetRole): PublicPage {
       ${
         role.tools.length > 0
           ? `<section>
-        <h2>Tools</h2>
+        <h2>${escapeHtml(heading.tools)}</h2>
         ${tagRow(role.tools)}
       </section>`
           : ''
       }
 
       <section>
-        <h2>Experience expected</h2>
-        <p>${escapeHtml(role.experienceExpectation)}</p>
+        <h2>${escapeHtml(heading.experience)}</h2>
+        <p>${escapeHtml(tr(role.experienceExpectation))}</p>
       </section>
 
       ${
         role.typicalProjects.length > 0
           ? `<section>
-        <h2>Projects that prove the role</h2>
-        ${listOrEmpty(role.typicalProjects)}
+        <h2>${escapeHtml(heading.projects)}</h2>
+        ${listOrEmpty(role.typicalProjects.map(tr))}
       </section>`
           : ''
       }
@@ -1176,8 +1222,8 @@ function buildRolePage(role: TargetRole): PublicPage {
       ${
         role.evidenceSuggestions.length > 0
           ? `<section>
-        <h2>Evidence to collect</h2>
-        ${listOrEmpty(role.evidenceSuggestions)}
+        <h2>${escapeHtml(heading.evidence)}</h2>
+        ${listOrEmpty(role.evidenceSuggestions.map(tr))}
       </section>`
           : ''
       }
@@ -1185,22 +1231,22 @@ function buildRolePage(role: TargetRole): PublicPage {
       ${
         role.interviewTopics.length > 0
           ? `<section>
-        <h2>What the interview covers</h2>
-        ${listOrEmpty(role.interviewTopics)}
+        <h2>${escapeHtml(heading.interview)}</h2>
+        ${listOrEmpty(role.interviewTopics.map(tr))}
       </section>`
           : ''
       }
 
       <section>
-        <h2>How the role progresses</h2>
-        ${listOrEmpty(role.careerProgression)}
+        <h2>${escapeHtml(heading.progression)}</h2>
+        ${listOrEmpty(role.careerProgression.map(tr))}
       </section>
 
       ${
         role.certifications.length > 0
           ? `<section>
-        <h2>Certifications that carry weight</h2>
-        ${listOrEmpty(role.certifications)}
+        <h2>${escapeHtml(heading.certifications)}</h2>
+        ${listOrEmpty(role.certifications.map(tr))}
       </section>`
           : ''
       }
@@ -1208,38 +1254,50 @@ function buildRolePage(role: TargetRole): PublicPage {
       ${
         related
           ? `<section>
-        <h2>Related roles</h2>
+        <h2>${escapeHtml(heading.related)}</h2>
         <ul class="clean">${related}</ul>
       </section>`
           : ''
       }
 
       <section>
-        <h2>Turn this into a plan</h2>
-        <p>Inside ${escapeHtml(SITE_NAME)}, choosing this role generates a roadmap of the skills, projects and milestones that move you towards it.</p>
-        <div class="cta">${appLink('/#/dashboard', 'Plan this career')}</div>
+        <h2>${escapeHtml(heading.plan)}</h2>
+        <p>${escapeHtml(heading.planBody)}</p>
+        <div class="cta">${appLink('/#/dashboard', heading.planLink)}</div>
       </section>`;
 
   return {
     path,
-    title: `${role.title} Career Path, Skills & Roadmap | ${SITE_NAME}`,
+    language,
+    // The shared header and footer are English; a localised page carries its
+    // own, so the reader does not meet an English menu on an Arabic page.
+    ...(ar ? arabicNavigation() : {}),
+    title: ar
+      ? `${tr(role.title)} | مسار مهني ومهارات وخارطة طريق | ${SITE_NAME}`
+      : `${role.title} Career Path, Skills & Roadmap | ${SITE_NAME}`,
     description,
     body,
     jsonLd: [
-      webPageSchema({ name: role.title, description, path, hasBreadcrumb: true }),
+      webPageSchema({
+        name: tr(role.title),
+        description,
+        path,
+        hasBreadcrumb: true,
+        language,
+      }),
       breadcrumbSchema(
         [
-          { name: 'Home', path: '/' },
-          { name: 'Careers', path: '/careers' },
-          { name: role.title, path },
+          { name: heading.home, path: '/' },
+          { name: heading.careers, path: '/careers' },
+          { name: tr(role.title), path },
         ],
         path
       ),
     ],
     breadcrumb: [
-      { name: 'Home', path: '/' },
-      { name: 'Careers', path: '/careers' },
-      { name: role.title, path: path },
+      { name: heading.home, path: '/' },
+      { name: heading.careers, path: '/careers' },
+      { name: tr(role.title), path: path },
     ],
   };
 }
@@ -1725,8 +1783,27 @@ const BILINGUAL_PAIRS: Array<[string, string]> = [
   ['/privacy', '/privacy/ar'],
 ];
 
-/** The alternate links for a path, when it has a twin in the other language. */
+/**
+ * The alternate links for a path, when it has a twin in the other language.
+ *
+ * The role pages are the one pair built from data rather than listed by hand,
+ * so they are resolved from the catalogue before the fixed list is consulted.
+ */
 export function alternatesFor(path: string): Array<{ hreflang: string; path: string }> | undefined {
+  const roleMatch = path.match(/^\/careers\/([^/]+)(\/ar)?$/);
+  if (roleMatch) {
+    const id = roleMatch[1];
+    const role = CAREER_ROLES.find((candidate) => candidate.id === id);
+    if (role) {
+      const english = rolePath(role);
+      const arabic = rolePathAr(role);
+      return [
+        { hreflang: 'en', path: english },
+        { hreflang: 'ar', path: arabic },
+        { hreflang: 'x-default', path: english },
+      ];
+    }
+  }
   for (const [english, arabic] of BILINGUAL_PAIRS) {
     if (path === english || path === arabic) {
       return [
@@ -1798,9 +1875,11 @@ export async function resolvePublicPage(
   } else if (path === '/careers') {
     page = buildCareersIndexPage(params);
   } else if (path.startsWith('/careers/')) {
-    const slug = decodeURIComponent(path.slice('/careers/'.length));
+    const rest = decodeURIComponent(path.slice('/careers/'.length));
+    const arabic = rest.endsWith('/ar');
+    const slug = arabic ? rest.slice(0, -'/ar'.length) : rest;
     const role = CAREER_ROLES.find((candidate) => candidate.id === slug);
-    if (role) page = buildRolePage(role);
+    if (role) page = buildRolePage(role, arabic ? 'ar' : 'en');
   } else if (path === '/learning') {
     page = buildLearningIndexPage(await loadCourses(), params);
   } else if (path.startsWith('/learning/course/')) {

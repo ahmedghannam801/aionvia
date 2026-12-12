@@ -15,6 +15,7 @@
 
 import { MASCOT_POSES, mascotSrc, publicPagePose, type MascotPose } from '../../shared/mascot.ts';
 import { SITE_NAME, SITE_TAGLINE, absoluteUrl, ogImageUrl } from './config.ts';
+import { translate } from '../../src/translations/sourceStrings.ts';
 
 /**
  * Escapes text for interpolation into HTML.
@@ -489,6 +490,9 @@ export function renderPublicPage(page: PublicPage): string {
   const language = page.language ?? 'en';
   const direction = language === 'ar' ? 'rtl' : 'ltr';
   const headerLinks = page.headerLinks ?? HEADER_LINKS;
+  // The tagline is English in the footer of every page; on an Arabic page it
+  // reads in Arabic, from the same catalogue the application uses.
+  const tagline = language === 'ar' ? translate(SITE_TAGLINE, 'ar') : SITE_TAGLINE;
 
   // One character per public page, in the same place on every page: beside
   // the name in the header. A page whose body already draws the character
@@ -530,7 +534,7 @@ ${page.body}
       <div class="wrap">
         <div>
           <strong>${escapeHtml(SITE_NAME)}</strong><br />
-          ${escapeHtml(SITE_TAGLINE)}. &copy; 2026 ${escapeHtml(SITE_NAME)}.
+          ${escapeHtml(tagline)}. &copy; 2026 ${escapeHtml(SITE_NAME)}.
         </div>
         <nav aria-label="${language === 'ar' ? 'روابط التذييل' : 'Footer'}">
 ${links}
