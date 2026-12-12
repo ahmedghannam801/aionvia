@@ -592,6 +592,48 @@ export const rolesAr: Record<string, string> = {
   'Delivers practical training that helps people do their jobs better, whether in a classroom, on the floor or online.':
     'يقدّم تدريباً عملياً يساعد الناس على أداء عملهم بشكل أفضل، في قاعة أو في موقع العمل أو عبر الإنترنت.',
 
+  'Legal Assistant': 'مساعد قانوني',
+  'Supports legal teams with document preparation, research and case administration so the team can focus on the law.':
+    'يدعم الفرق القانونية بإعداد المستندات والبحث وإدارة القضايا، حتى يتفرّغ الفريق للعمل القانوني.',
+  'Paralegal': 'مساعد قانوني مؤهل',
+  'Qualified legal support who runs case work, legal research and matter management under the supervision of a lawyer.':
+    'مساند قانوني مؤهل يتولّى أعمال القضايا والبحث القانوني وإدارة الملفات تحت إشراف محامٍ.',
+  'Contract & Commercial Manager': 'مدير عقود وأعمال تجارية',
+  'Drafts, negotiates and manages commercial contracts so the business can commit safely and get paid on time.':
+    'يصوغ العقود التجارية ويتفاوض عليها ويديرها، حتى تلتزم الشركة بأمان وتحصل على مستحقاتها في وقتها.',
+  'Compliance Analyst': 'محلّل امتثال',
+  'Makes sure the organisation complies with the rules that apply to it, and builds controls that keep compliance from depending on memory.':
+    'يضمن التزام المؤسسة بالقواعد التي تنطبق عليها، ويبني ضوابط تجعل الامتثال لا يعتمد على الذاكرة.',
+
+  'Mechanical Engineer': 'مهندس ميكانيكا',
+  'Designs and develops mechanical systems and products, from concept and calculation through to manufacture and test.':
+    'يصمّم الأنظمة والمنتجات الميكانيكية ويطوّرها، من الفكرة والحسابات إلى التصنيع والاختبار.',
+  'Civil Engineer': 'مهندس مدني',
+  'Designs and delivers the physical infrastructure — structures, transport, water and drainage — that communities rely on.':
+    'يصمّم البنية التحتية المادية وينفّذها: المنشآت والنقل والمياه والصرف، وهي ما تعتمد عليه المجتمعات.',
+  'Electrical Engineer': 'مهندس كهرباء',
+  'Designs and delivers electrical systems — power, control, instrumentation and electronics — safely and reliably.':
+    'يصمّم الأنظمة الكهربائية وينفّذها: الطاقة والتحكّم وأجهزة القياس والإلكترونيات، بأمان وموثوقية.',
+  'Manufacturing & Process Engineer': 'مهندس تصنيع وعمليات',
+  'Improves how things are made — designing the process, the tooling and the line that produces them reliably and at the right cost.':
+    'يحسّن طريقة تصنيع الأشياء: يصمّم العملية والأدوات وخط الإنتاج الذي يصنعها بموثوقية وبتكلفة مناسبة.',
+  'Quality Engineer': 'مهندس جودة',
+  'Protects product and process quality by defining requirements, testing rigorously and making sure problems never reach the customer.':
+    'يحمي جودة المنتج والعملية بتحديد المتطلبات والاختبار الدقيق وضمان ألا تصل المشكلات إلى العميل.',
+  'Architect': 'معماري',
+  'Designs buildings and spaces, turning requirements and constraints into places that work for the people who use them.':
+    'يصمّم المباني والمساحات، ويحوّل المتطلبات والقيود إلى أماكن تخدم من يستخدمونها.',
+
+  'Cybersecurity Analyst': 'محلّل أمن سيبراني',
+  'Protects enterprise networks, cloud infrastructure, and data assets by monitoring threats, analyzing vulnerabilities, and mitigating security incidents.':
+    'يحمي شبكات المؤسسة وبنيتها السحابية وأصول بياناتها بمراقبة التهديدات وتحليل الثغرات واحتواء الحوادث الأمنية.',
+  'Security Engineer': 'مهندس أمن',
+  'Designs and builds the security controls that protect products and platforms, from threat modelling through to secure implementation and detection.':
+    'يصمّم الضوابط الأمنية التي تحمي المنتجات والمنصات ويبنيها، من نمذجة التهديدات إلى التنفيذ الآمن والكشف.',
+  'Security & Risk Consultant': 'مستشار أمن ومخاطر',
+  'Assesses client or organisational security maturity, runs assurance reviews, and translates findings into prioritised remediation plans.':
+    'يقيّم نضج الأمن لدى العميل أو المؤسسة، ويجري مراجعات ضمان، ويترجم النتائج إلى خطط معالجة مرتّبة بالأولوية.',
+
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
   'Core skills': 'المهارات الأساسية',
