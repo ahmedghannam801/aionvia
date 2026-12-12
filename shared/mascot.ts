@@ -125,27 +125,61 @@ export const MASCOT_WIDTHS = [128, 192] as const;
  * The second appearance, in space the page was measured to have free.
  *
  * The accent in the top bar is 26px: a mark. This one is the character
- * standing in the empty half of a page, so it is drawn at a size that reads
- * as a presence rather than an icon, and only where the measurement found a
+ * standing in the empty part of a page, so it is drawn at a size that reads as
+ * a presence rather than an icon, and only where the measurement found a
  * region large enough to hold it with air around it.
+ *
+ * A phone has less room than a desktop, so the drawing and the air around it
+ * shrink with the screen: the rule is the same, the numbers are not. A region
+ * that cannot hold even the phone drawing keeps the single accent.
  *
  * The numbers are shared with the tests so a change to one is a change to the
  * rule, not a quiet drift in the other.
  */
-export const SPACE_MASCOT_SIZE = 160;
+export const SPACE_MASCOT_SIZE = 112;
+
+/** The drawing on a phone, where the same presence has to fit in less room. */
+export const SPACE_MASCOT_SIZE_PHONE = 72;
 
 /** The gap kept between the character and the edge of the region it stands in. */
-export const SPACE_MASCOT_INSET = 20;
+export const SPACE_MASCOT_INSET = 12;
+
+/** The gap kept on a phone. */
+export const SPACE_MASCOT_INSET_PHONE = 10;
 
 /** The grid the empty space is measured on, in CSS pixels. */
 export const SPACE_MASCOT_CELL = 24;
 
+/** The width below which the phone drawing is used. */
+export const SPACE_MASCOT_PHONE_WIDTH = 768;
+
 /**
  * The smallest empty region that may carry the second appearance, in CSS
- * pixels: the drawing plus the inset on both sides. A region smaller than
- * this is a gap in a layout, not a place the character can stand.
+ * pixels: the drawing plus the inset on both sides. A region smaller than this
+ * is a gap in a layout, not a place the character can stand.
  */
 export const SPACE_MASCOT_MIN_REGION = SPACE_MASCOT_SIZE + SPACE_MASCOT_INSET * 2;
+
+/** The same floor on a phone. */
+export const SPACE_MASCOT_MIN_REGION_PHONE =
+  SPACE_MASCOT_SIZE_PHONE + SPACE_MASCOT_INSET_PHONE * 2;
+
+/**
+ * The drawing, its air and the region it needs at a given viewport width.
+ *
+ * One function, so the component and the test read the same rule and a phone
+ * cannot quietly be held to the desktop floor.
+ */
+export function spaceMascotMetrics(viewportWidth: number): {
+  size: number;
+  inset: number;
+  minRegion: number;
+} {
+  const phone = viewportWidth < SPACE_MASCOT_PHONE_WIDTH;
+  const size = phone ? SPACE_MASCOT_SIZE_PHONE : SPACE_MASCOT_SIZE;
+  const inset = phone ? SPACE_MASCOT_INSET_PHONE : SPACE_MASCOT_INSET;
+  return { size, inset, minRegion: size + inset * 2 };
+}
 
 /** The address of one pose at one width. */
 export function mascotSrc(pose: MascotPose, width: number): string {

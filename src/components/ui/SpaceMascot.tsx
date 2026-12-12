@@ -4,11 +4,9 @@ import {
   MASCOT_POSES,
   SCREEN_POSES,
   SPACE_MASCOT_CELL,
-  SPACE_MASCOT_INSET,
-  SPACE_MASCOT_MIN_REGION,
-  SPACE_MASCOT_SIZE,
   mascotSrc,
   mascotSrcSet,
+  spaceMascotMetrics,
 } from '../../../shared/mascot.ts';
 import { largestFreeRect } from '../../lib/emptySpace';
 
@@ -169,8 +167,7 @@ export const SpaceMascot: React.FC<SpaceMascotProps> = ({ view }) => {
       free.push(line);
     }
 
-    const size = window.innerWidth < 768 ? Math.round(SPACE_MASCOT_SIZE * 0.75) : SPACE_MASCOT_SIZE;
-    const minimum = Math.max(SPACE_MASCOT_MIN_REGION, size + SPACE_MASCOT_INSET * 2);
+    const { size, inset, minRegion: minimum } = spaceMascotMetrics(window.innerWidth);
     const region = largestFreeRect(free);
     if (
       !region ||
@@ -184,8 +181,8 @@ export const SpaceMascot: React.FC<SpaceMascotProps> = ({ view }) => {
     const regionRight = left + (region.col + region.cols) * SPACE_MASCOT_CELL;
     const regionBottom = top + (region.row + region.rows) * SPACE_MASCOT_CELL;
     setPlacement({
-      top: Math.round(regionBottom - SPACE_MASCOT_INSET - size - bounds.top),
-      insetInlineEnd: Math.round(bounds.right - regionRight + SPACE_MASCOT_INSET),
+      top: Math.round(regionBottom - inset - size - bounds.top),
+      insetInlineEnd: Math.round(bounds.right - regionRight + inset),
       size,
     });
   }, []);

@@ -25,6 +25,7 @@ import {
   mascotSrc,
   mascotSrcSet,
   publicPagePose,
+  spaceMascotMetrics,
 } from '../shared/mascot.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -226,7 +227,12 @@ describe('where the mascot appears', () => {
     );
     assert.match(
       component,
-      /SPACE_MASCOT_MIN_REGION/,
+      /spaceMascotMetrics/,
+      'the size, the air and the floor must come from the shared rule, per screen size'
+    );
+    assert.match(
+      component,
+      /minRegion/,
       'a region too small to hold the drawing with air around it must be refused'
     );
     assert.match(
@@ -255,6 +261,21 @@ describe('where the mascot appears', () => {
         `the second appearance contains ${forbidden}, so it is something to press or fill`
       );
     }
+  });
+
+  it('shrinks the drawing and its floor on a phone, never the rule', () => {
+    const desktop = spaceMascotMetrics(1440);
+    const phone = spaceMascotMetrics(390);
+    assert.equal(desktop.size, 112);
+    assert.equal(desktop.inset, 12);
+    assert.equal(desktop.minRegion, 136);
+    assert.equal(phone.size, 72);
+    assert.equal(phone.inset, 10);
+    assert.equal(phone.minRegion, 92);
+    // The drawing has to read as a presence, not as the 26px accent again.
+    assert.ok(desktop.size >= 96 && desktop.size <= 120, 'the desktop drawing is a presence');
+    assert.ok(phone.size < desktop.size, 'a phone gets the smaller drawing');
+    assert.ok(phone.minRegion < desktop.minRegion, 'a phone keeps the smaller floor');
   });
 
   it('finds the largest free rectangle, not a box around two empty corners', () => {
