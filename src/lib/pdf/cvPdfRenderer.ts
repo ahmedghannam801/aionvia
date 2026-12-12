@@ -38,14 +38,7 @@ import type {
   CvDocumentEntry,
   CvDocumentSection,
 } from '../../../shared/cvTemplateDocument.ts';
-import { containsArabicScript } from './bidi.ts';
-import {
-  PdfPainter,
-  PX_TO_PT,
-  type PdfAlign,
-  type PdfLine,
-  type PdfTextStyle,
-} from './pdfPainter.ts';
+import { PdfPainter, PX_TO_PT, type PdfAlign, type PdfTextStyle } from './pdfPainter.ts';
 import {
   PdfFontRegistry,
   type PdfFontFamily,
@@ -76,29 +69,6 @@ interface Piece {
   height: number;
   /** True when the piece must not be the last one on a page. */
   keepWithNext?: boolean;
-  /**
-   * The box an entry is drawn in, when the template boxes its entries.
-   *
-   * An entry used to be one indivisible piece, so a boxed entry that did not
-   * fit the rest of a sheet was pushed whole onto the next one and left the
-   * rest of the sheet empty — the half-empty page a reader notices straight
-   * away. The pieces of an entry now carry the description of the box they
-   * belong to, and the box is drawn around the run of pieces that landed on
-   * the same sheet: an entry can be continued on the next page, and the box
-   * around it closes at the foot of one page and opens at the head of the
-   * next.
-   */
-  frame?: {
-    /** Every piece of one entry carries the same id. */
-    id: string;
-    /** Where this piece sits in its entry, and how many pieces the entry has. */
-    index: number;
-    count: number;
-    /** The shape of the box. */
-    radius: number;
-    /** The rule drawn down the leading edge, or null for a plain box. */
-    accent: string | null;
-  };
   /** Draws the piece with its own top-left corner at (x, y). */
   draw(x: number, y: number): PdfOp[];
 }
@@ -106,9 +76,6 @@ interface Piece {
 /* -------------------------------------------------------------------------- */
 /* The renderer                                                                  */
 /* -------------------------------------------------------------------------- */
-
-/** A counter for the rare entry that carries no id of its own. */
-let frameCounter = 0;
 
 /** The result of rendering a document. */
 export interface CvPdfDocument {
@@ -140,51 +107,12 @@ function letterSpacingEm(value: string): number {
  * runs in the browser and in the tests.
  */
 export function renderCvPdf(plan: CvLayoutPlan, fonts: PdfFontSources): CvPdfDocument {
-  // A LAST SHEET THAT HOLDS ALMOST NOTHING IS NOT A PAGE
-  // A document that runs a few lines onto a fifth sheet reads as a mistake,
-  // and it is one: the same document fits four sheets with a slightly smaller
-  // gap between its sections. The document is composed at the template's own
-  // spacing first, and only if the last sheet is nearly empty is it composed
-  // again with the gaps tightened — and the tighter version is kept only when
-  // it actually saves a sheet.
-  const roomy = renderOnce(plan, fonts, 1, 1);
-  const lastFill =
-    roomy.contentHeight > 0 ? roomy.lastUsed / roomy.contentHeight : 1;
-  if (roomy.pages.length > 1 && lastFill < 0.3) {
-    // First the gaps only, which the reader never notices; then, if the sheet
-    // is still nearly empty, a line height a few per cent tighter. The tighter
-    // version is kept only when it saves a whole sheet, so a document is never
-    // squeezed for nothing.
-    for (const [spacing, lineScale] of [
-      [0.85, 1],
-      [0.85, 0.96],
-      [0.75, 0.94],
-    ] as Array<[number, number]>) {
-      const tight = renderOnce(plan, fonts, spacing, lineScale);
-      if (tight.pages.length < roomy.pages.length) {
-        return { pages: tight.pages, fonts: tight.fonts };
-      }
-    }
-  }
-  return { pages: roomy.pages, fonts: roomy.fonts };
-}
-
-/** Renders the document once, with the gaps between its pieces scaled. */
-function renderOnce(
-  plan: CvLayoutPlan,
-  fonts: PdfFontSources,
-  spacing: number,
-  lineScale: number
-): CvPdfDocument & { lastUsed: number; contentHeight: number } {
   const registry = new PdfFontRegistry(fonts);
   // The painter is told the direction of the document once, so every piece of
   // text on the page is laid out in the same frame.
   const painter = new PdfPainter(registry, plan.spec.rtl);
 
-  const baseSpec = plan.spec;
-  const spec = lineScale === 1
-    ? baseSpec
-    : { ...baseSpec, lineHeight: baseSpec.lineHeight * lineScale };
+  const spec = plan.spec;
   const document = plan.document;
 
   const margin = px(spec.marginPx);
@@ -225,12 +153,9 @@ function renderOnce(
     painter,
     spec,
     plan.main,
-    hasSidebar ? mainWidth : spec.twoColumn ? newspaperWidth : contentWidth,
-    spacing
+    hasSidebar ? mainWidth : spec.twoColumn ? newspaperWidth : contentWidth
   );
-  const asidePieces = hasSidebar
-    ? buildColumn(painter, spec, plan.aside, asideWidth, spacing)
-    : [];
+  const asidePieces = hasSidebar ? buildColumn(painter, spec, plan.aside, asideWidth) : [];
 
   /* --- The pagination --------------------------------------------------- */
   const pages: PdfPage[] = [];
@@ -241,16 +166,10 @@ function renderOnce(
   const firstPageHeight = contentHeight - header.height;
   const bodyTopFor = (index: number): number => (index === 0 ? bodyTop : margin);
 
-  let lastUsed = 0;
-
   if (hasSidebar) {
     const asideSlices = paginate(asidePieces, contentHeight, firstPageHeight);
     const mainSlices = paginate(mainPieces, contentHeight, firstPageHeight);
     const pageCount = Math.max(asideSlices.length, mainSlices.length);
-    lastUsed = Math.max(
-      sliceHeight(asideSlices[pageCount - 1]),
-      sliceHeight(mainSlices[pageCount - 1])
-    );
 
     for (let index = 0; index < pageCount; index += 1) {
       const ops: PdfOp[] = [];
@@ -263,12 +182,7 @@ function renderOnce(
   } else if (spec.twoColumn) {
     // The text flows down the first column, across into the second, and on
     // to the next sheet.
-    const columnSlices = paginate(mainPieces, contentHeight, firstPageHeight, 2);
-    const lastPair = Math.floor((columnSlices.length - 1) / 2) * 2;
-    lastUsed = Math.max(
-      sliceHeight(columnSlices[columnSlices.length - 1]),
-      columnSlices.length % 2 === 0 ? sliceHeight(columnSlices[lastPair + 1]) : 0
-    );
+    const columnSlices = paginate(mainPieces, contentHeight, firstPageHeight);
 
     for (let index = 0; index * 2 < columnSlices.length; index += 1) {
       const ops: PdfOp[] = [];
@@ -282,7 +196,6 @@ function renderOnce(
     }
   } else {
     const slices = paginate(mainPieces, contentHeight, firstPageHeight);
-    lastUsed = sliceHeight(slices[slices.length - 1]);
     for (let index = 0; index < slices.length; index += 1) {
       const ops: PdfOp[] = [];
       const top = bodyTopFor(index);
@@ -298,12 +211,8 @@ function renderOnce(
 
   // A right-to-left document is the same design read the other way round.
   const finalPages = spec.rtl ? pages.map(mirrorPage) : pages;
-  return { pages: finalPages, fonts: registry.prepare(), lastUsed, contentHeight };
-}
 
-/** How much of a sheet a slice fills. */
-function sliceHeight(slice: Piece[] | undefined): number {
-  return slice ? slice.reduce((sum, piece) => sum + piece.height, 0) : 0;
+  return { pages: finalPages, fonts: registry.prepare() };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -372,8 +281,7 @@ function mirrorPage(page: PdfPage): PdfPage {
 function paginate(
   pieces: Piece[],
   contentHeight: number,
-  firstPageHeight: number = contentHeight,
-  shortSlices: number = 1
+  firstPageHeight: number = contentHeight
 ): Piece[][] {
   const slices: Piece[][] = [];
   let current: Piece[] = [];
@@ -384,10 +292,7 @@ function paginate(
     slices.push(current);
     current = [];
     used = 0;
-    // The first sheet is short because the masthead is on it. A document that
-    // runs two columns on a sheet is short in BOTH of its columns, so the
-    // number of slices that share the masthead's sheet is a parameter.
-    limit = slices.length < shortSlices ? firstPageHeight : contentHeight;
+    limit = contentHeight;
   };
 
   for (let index = 0; index < pieces.length; index += 1) {
@@ -419,92 +324,10 @@ function paginate(
 function drawSlice(slice: Piece[], x: number, top: number, width: number): PdfOp[] {
   const ops: PdfOp[] = [];
   let y = top;
-  for (let index = 0; index < slice.length; index += 1) {
-    const piece = slice[index];
-
-    // A run of pieces that belong to one boxed entry is framed as one box.
-    const frame = piece.frame;
-    if (frame && frame.index === 0) {
-      let end = index;
-      let height = 0;
-      while (end < slice.length && slice[end].frame?.id === frame.id) {
-        height += slice[end].height;
-        end += 1;
-      }
-      const lastPiece = slice[end - 1].frame;
-      ops.push(...frameOps(x, y, width, height, frame.radius, frame.accent, {
-        top: true,
-        bottom: lastPiece ? lastPiece.index === lastPiece.count - 1 : true,
-      }));
-    } else if (frame) {
-      // The entry began on the previous sheet: this part of it is open at
-      // the top and closes at the foot of this page.
-      let end = index;
-      let height = 0;
-      while (end < slice.length && slice[end].frame?.id === frame.id) {
-        height += slice[end].height;
-        end += 1;
-      }
-      const lastPiece = slice[end - 1].frame;
-      ops.push(...frameOps(x, y, width, height, frame.radius, frame.accent, {
-        top: false,
-        bottom: lastPiece ? lastPiece.index === lastPiece.count - 1 : true,
-      }));
-    }
-
+  for (const piece of slice) {
     ops.push(...piece.draw(x, y));
     y += piece.height;
   }
-  return ops;
-}
-
-/**
- * The box around a boxed entry.
- *
- * A box that ends at a page break is left open on that side: the same box
- * carries on at the head of the next sheet, so the reader sees one entry that
- * continues rather than two entries that happen to look alike.
- */
-function frameOps(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-  accent: string | null,
-  edges: { top: boolean; bottom: boolean }
-): PdfOp[] {
-  const ops: PdfOp[] = [];
-  const hairline = px(1);
-  const ink = CV_INK.rule;
-
-  if (edges.top && edges.bottom) {
-    ops.push({
-      kind: 'rect',
-      x,
-      y,
-      width,
-      height,
-      fill: '#ffffff',
-      stroke: ink,
-      lineWidth: hairline,
-      radius,
-    });
-  } else {
-    // The open box: a fill, and the three or four edges it still has.
-    ops.push({ kind: 'rect', x, y, width, height, fill: '#ffffff' });
-    ops.push({ kind: 'rect', x, y, width: hairline, height, fill: ink });
-    ops.push({ kind: 'rect', x: x + width - hairline, y, width: hairline, height, fill: ink });
-    if (edges.top) ops.push({ kind: 'rect', x, y, width, height: hairline, fill: ink });
-    if (edges.bottom) {
-      ops.push({ kind: 'rect', x, y: y + height - hairline, width, height: hairline, fill: ink });
-    }
-  }
-
-  if (accent) {
-    ops.push({ kind: 'rect', x, y, width: px(3), height, fill: accent });
-  }
-
   return ops;
 }
 
@@ -567,32 +390,20 @@ function buildHeader(
 
   const lineHeight = (style: PdfTextStyle) => style.size * spec.lineHeight;
 
-  /** How tall a piece of the masthead is when it is set at a width. */
-  const heightOf = (value: string, style: PdfTextStyle, width: number): number =>
-    value ? painter.wrap(value, style, width, lineHeight(style)).length * lineHeight(style) : 0;
-
-  /**
-   * Draws a line of text and returns how much room it takes.
-   *
-   * The space above it is part of that room. It used to be passed inside `y`
-   * and then dropped from the height the masthead reported, so a masthead with
-   * a few of those gaps under-counted itself and the first sheet overflowed
-   * its own margin.
-   */
+  /** Draws a line of text and returns how much room it takes. */
   const text = (
     value: string,
     style: PdfTextStyle,
     x: number,
     y: number,
     width: number,
-    textAlign: PdfAlign = align,
-    gapBefore = 0
+    textAlign: PdfAlign = align
   ): number => {
     if (!value) return 0;
     const height = lineHeight(style);
-    const painted = painter.paintParagraph(value, style, x, y + gapBefore, width, height, textAlign);
+    const painted = painter.paintParagraph(value, style, x, y, width, height, textAlign);
     ops.push(...painted.ops);
-    return gapBefore + painted.height;
+    return painted.height;
   };
 
   let y = margin;
@@ -603,13 +414,10 @@ function buildHeader(
       // is what makes it read as a band and not as a coloured block.
       const padding = Math.max(px(20), margin - px(6));
       const inner = contentWidth + margin * 2 - padding * 2;
-      // The band is as tall as the words it holds. It was measured as one line
-      // for the name, one for the title and one for the contact, so a title
-      // long enough to wrap was drawn out of the bottom of its own band.
       const bandHeight =
-        heightOf(document.fullName, nameStyle, inner) +
-        (document.title ? heightOf(title, titleStyle, inner) + px(4) : 0) +
-        (contactText ? heightOf(contactText, contactStyle, inner) + px(8) : 0) +
+        lineHeight(nameStyle) +
+        (document.title ? lineHeight(titleStyle) + px(4) : 0) +
+        (contactText ? lineHeight(contactStyle) + px(8) : 0) +
         padding * 2;
 
       ops.push({
@@ -676,9 +484,6 @@ function buildHeader(
       if (document.title) {
         leftY += text(title, titleStyle, margin, leftY, nameWidth, 'start');
       }
-      const contactHeight = contactText
-        ? heightOf(contactText, contactStyle, contactWidth)
-        : 0;
       if (contactText) {
         const painted = painter.paintParagraph(
           contactText,
@@ -691,7 +496,7 @@ function buildHeader(
         );
         ops.push(...painted.ops);
       }
-      y = Math.max(leftY, y + contactHeight) + px(10);
+      y = Math.max(leftY, y + lineHeight(contactStyle)) + px(10);
       ops.push({
         kind: 'rect',
         x: margin,
@@ -787,14 +592,12 @@ function buildHeader(
             color: CV_INK.body,
           },
           margin,
-          y,
-          contentWidth,
-          align,
-          px(4)
+          y + px(4),
+          contentWidth
         );
       }
       if (contactText) {
-        y += text(contactText, contactStyle, margin, y, contentWidth, align, px(7));
+        y += text(contactText, contactStyle, margin, y + px(7), contentWidth);
       }
       y += px(9);
       ops.push({
@@ -833,7 +636,7 @@ function buildHeader(
         ops.push(...painted.ops);
       }
       if (contactText) {
-        y += text(contactText, contactStyle, margin, y, contentWidth, align, px(3));
+        y += text(contactText, contactStyle, margin, y + px(3), contentWidth);
       }
       y += px(6);
       ops.push({
@@ -854,7 +657,7 @@ function buildHeader(
         y += text(document.fullName, nameStyle, margin, y, contentWidth, 'start');
         if (document.title) y += text(title, titleStyle, margin, y, contentWidth, 'start');
         if (contactText) {
-          y += text(contactText, contactStyle, margin, y, contentWidth, 'start', px(6));
+          y += text(contactText, contactStyle, margin, y + px(6), contentWidth, 'start');
         }
         y += px(9);
         ops.push({
@@ -870,7 +673,7 @@ function buildHeader(
         y += text(document.fullName, nameStyle, margin, y, contentWidth, 'center');
         if (document.title) y += text(title, titleStyle, margin, y, contentWidth, 'center');
         if (contactText) {
-          y += text(contactText, contactStyle, margin, y, contentWidth, 'center', px(5));
+          y += text(contactText, contactStyle, margin, y + px(5), contentWidth, 'center');
         }
         y += px(9);
         ops.push({
@@ -952,15 +755,14 @@ function buildColumn(
   painter: PdfPainter,
   spec: CvLayoutSpec,
   sections: CvLayoutSection[],
-  contentWidth: number,
-  spacing = 1
+  contentWidth: number
 ): Piece[] {
   const pieces: Piece[] = [];
-  const gap = px(spec.metrics.gap) * spacing;
+  const gap = px(spec.metrics.gap);
 
   sections.forEach((entry, index) => {
     if (index > 0) pieces.push({ height: gap, draw: () => [] });
-    pieces.push(...buildSection(painter, spec, entry, contentWidth, spacing));
+    pieces.push(...buildSection(painter, spec, entry, contentWidth));
   });
 
   return pieces;
@@ -971,12 +773,11 @@ function buildSection(
   painter: PdfPainter,
   spec: CvLayoutSpec,
   entry: CvLayoutSection,
-  contentWidth: number,
-  spacing = 1
+  contentWidth: number
 ): Piece[] {
   const pieces: Piece[] = [];
   pieces.push(buildHeading(painter, spec, entry, contentWidth));
-  pieces.push(...buildSectionBody(painter, spec, entry.section, contentWidth, spacing));
+  pieces.push(...buildSectionBody(painter, spec, entry.section, contentWidth));
   return pieces;
 }
 
@@ -992,20 +793,12 @@ function buildHeading(
   const accent = spec.accent;
 
   const headingSize = px(spec.headingSizePx);
-  // ARABIC IS JOINED, SO IT IS NEVER TRACKED
-  // Letter spacing is a Latin device: it opens the gap between two letters
-  // that stand on their own. Arabic letters join into one word, and opening
-  // the gap between them splits the word — "المشاريع" came out as "المشا ريع".
-  // A heading in Arabic is set without tracking, whatever the template asks
-  // its Latin headings for.
   const style: PdfTextStyle = {
     family: familyFor(spec, 'heading'),
     bold: true,
     size: headingSize,
     color: CV_INK.heading,
-    letterSpacing: containsArabicScript(entry.section.heading)
-      ? 0
-      : headingSize * letterSpacingEm(decoration.letterSpacing),
+    letterSpacing: headingSize * letterSpacingEm(decoration.letterSpacing),
   };
 
   const label = decoration.allCaps ? entry.section.heading.toUpperCase() : entry.section.heading;
@@ -1013,12 +806,7 @@ function buildHeading(
   const marker = spec.showIcons ? '▪ ' : '';
   const accentPart = `${prefix}${marker}`;
 
-  const blockPadding = divider.kind === 'block' ? px(4) : 0;
-  // A heading that sits in a band has its own left edge drawn for it, so the
-  // words start clear of that edge instead of on top of it.
-  const bandInset = divider.kind === 'block' ? px(9) : 0;
-  const textWidth =
-    contentWidth - (decoration.rule === 'start' ? px(8) : 0) - bandInset;
+  const textWidth = contentWidth - (decoration.rule === 'start' ? px(8) : 0);
   const headingHeight = headingSize * spec.lineHeight;
 
   // The marker and the number are in the accent colour; the heading itself is
@@ -1038,34 +826,23 @@ function buildHeading(
     : { ops: [] as PdfOp[], height: 0, lines: [] };
 
   const inner = [
-    ...accentPainted.ops.map((op) =>
-      op.kind === 'text'
-        ? {
-            ...op,
-            x: op.x + bandInset,
-            lineStart: op.lineStart + bandInset,
-            lineEnd: op.lineEnd + bandInset,
-          }
-        : op
-    ),
+    ...accentPainted.ops.map((op) => (op.kind === 'text' ? { ...op } : op)),
     ...labelPainted.ops.map((op) =>
       op.kind === 'text'
         ? {
             ...op,
-            x: op.x + accentWidth + bandInset,
+            x: op.x + accentWidth,
             // The bounds of the line move with the words, because a
             // right-to-left page is mirrored around the line.
-            lineStart: op.lineStart + accentWidth + bandInset,
-            lineEnd: op.lineEnd + accentWidth + bandInset,
+            lineStart: op.lineStart + accentWidth,
+            lineEnd: op.lineEnd + accentWidth,
           }
         : op
     ),
   ];
 
-  // A heading that wraps onto a second line is two lines tall. Measured as one
-  // line, the block under it is placed on top of the second line, which is how
-  // a long heading in a narrow column came to be drawn over the words below it.
-  const height = Math.max(headingHeight, accentPainted.height, labelPainted.height);
+  const blockPadding = divider.kind === 'block' ? px(4) : 0;
+  const height = headingHeight;
   const totalHeight = height + blockPadding * 2 + (divider.kind === 'bottom' ? px(4) : 0);
 
   return {
@@ -1147,8 +924,7 @@ function buildSectionBody(
   painter: PdfPainter,
   spec: CvLayoutSpec,
   section: CvDocumentSection,
-  contentWidth: number,
-  spacing = 1
+  contentWidth: number
 ): Piece[] {
   const pieces: Piece[] = [];
 
@@ -1175,9 +951,7 @@ function buildSectionBody(
   entries.forEach((entry, index) => {
     if (index > 0) {
       pieces.push({
-        height:
-          (spec.density === 'compact' ? px(7) : spec.density === 'spacious' ? px(12) : px(9)) *
-          spacing,
+        height: spec.density === 'compact' ? px(7) : spec.density === 'spacious' ? px(12) : px(9),
         draw: () => [],
       });
     }
@@ -1371,29 +1145,14 @@ function buildEntry(
   /* --- The timeline: a rail beside the entry ------------------------------ */
   if (timeline) {
     const railWidth = px(9);
-    // The rail and the space beside it are taken out of the entry's width
-    // before its words are measured. Measured at the full width and drawn
-    // beside the rail, the date of every entry hung over the right margin.
-    const timelineWidth = contentWidth - railWidth - px(10);
     const content = [
-      ...buildTitleRow(painter, spec, titleValue, entry.meta, titleStyle, metaStyle, timelineWidth),
-      ...(!inline && entry.subtitle
-        ? buildParagraph(painter, spec, entry.subtitle, timelineWidth, subtitleStyle)
-        : []),
-      ...(entry.location
-        ? buildParagraph(painter, spec, entry.location, timelineWidth, {
-            ...smallStyle,
-            color: CV_INK.muted,
-          })
-        : []),
-      ...(entry.description
-        ? buildParagraph(painter, spec, entry.description, timelineWidth, bodyStyle)
-        : []),
-      ...buildBullets(painter, spec, entry.bullets, timelineWidth),
-      ...(entry.tags.length > 0
-        ? buildParagraph(painter, spec, entry.tags.join(' · '), timelineWidth, smallStyle)
-        : []),
-      ...(entry.url ? buildLink(painter, spec, entry.url, timelineWidth) : []),
+      ...titlePieces,
+      ...subtitlePieces,
+      ...locationPieces,
+      ...descriptionPieces,
+      ...bulletPieces,
+      ...tagPieces,
+      ...urlPieces,
     ];
     const height = content.reduce((sum, piece) => sum + piece.height, 0);
 
@@ -1444,48 +1203,46 @@ function buildEntry(
     ...urlPieces,
   ];
 
-  // THE HEAD OF AN ENTRY STAYS WITH ITS FIRST BULLET
-  // The role, the employer, the place and the first bullet are what make an
-  // entry readable; a page that ends after the employer and starts the next
-  // one with the role alone leaves the reader with a heading that belongs to
-  // nothing. Each piece of the head is marked, so the whole head and the first
-  // bullet move to the next sheet together when they do not fit here.
-  const headPieces =
-    titlePieces.length +
-    subtitlePieces.length +
-    locationPieces.length +
-    descriptionPieces.length;
-  pieces.forEach((piece, index) => {
-    if (index < headPieces) piece.keepWithNext = true;
-  });
-
   /* --- The card: a box with a rule down its leading edge ------------------ */
   if (!card && !grid) return pieces;
 
-  // THE BOX IS DRAWN AROUND WHATEVER LANDED ON THE SHEET
-  // The entry is handed to the paginator as its parts, each carrying the box
-  // it belongs to. An entry that is too tall for the rest of a sheet is
-  // therefore continued on the next one instead of leaving a sheet half empty,
-  // and the box closes and reopens around the break.
-  const frameId = entry.id || `entry-${frameCounter++}`;
-  return pieces.map((piece, index) => {
-    const isFirst = index === 0;
-    const isLast = index === pieces.length - 1;
-    const top = isFirst ? padding : 0;
-    const bottom = isLast ? padding : 0;
-    return {
-      height: piece.height + top + bottom,
-      keepWithNext: piece.keepWithNext,
-      frame: {
-        id: frameId,
-        index,
-        count: pieces.length,
-        radius: px(card ? 6 : 5),
-        accent: card ? accent : null,
+  const innerHeight = pieces.reduce((sum, piece) => sum + piece.height, 0);
+
+  return [
+    {
+      height: innerHeight + padding * 2,
+      draw: (x, y) => {
+        const drawn: PdfOp[] = [];
+        drawn.push({
+          kind: 'rect',
+          x,
+          y,
+          width: contentWidth,
+          height: innerHeight + padding * 2,
+          fill: '#ffffff',
+          stroke: CV_INK.rule,
+          lineWidth: px(1),
+          radius: px(card ? 6 : 5),
+        });
+        if (card) {
+          drawn.push({
+            kind: 'rect',
+            x,
+            y,
+            width: px(3),
+            height: innerHeight + padding * 2,
+            fill: accent,
+          });
+        }
+        let innerY = y + padding;
+        for (const piece of pieces) {
+          drawn.push(...piece.draw(x + padding, innerY));
+          innerY += piece.height;
+        }
+        return drawn;
       },
-      draw: (x: number, y: number) => piece.draw(x + padding, y + top),
-    };
-  });
+    },
+  ];
 }
 
 /** The date of an entry, on its own line — the academic record's left column. */
@@ -1517,23 +1274,12 @@ function buildTitleRow(
 ): Piece[] {
   const lineHeight = titleStyle.size * spec.lineHeight;
   const metaWidth = meta ? painter.measure(meta, metaStyle) : 0;
-  // A date is set beside the title only when the title keeps enough of the
-  // line to be read. In a narrow column the date can take most of it, and the
-  // title is squeezed into a strip a few characters wide — which is what broke
-  // "Information" in half and drew "B.Sc." on top of its own date.
-  const sideBySide = Boolean(meta) && metaWidth <= contentWidth * 0.45;
-  const titleWidth = sideBySide
-    ? Math.max(px(40), contentWidth - metaWidth - px(10))
-    : contentWidth;
+  const titleWidth = Math.max(px(40), contentWidth - (meta ? metaWidth + px(10) : 0));
 
   const titleLines = painter.wrap(title, titleStyle, titleWidth, lineHeight);
-  const metaLines = meta
-    ? painter.wrap(meta, metaStyle, sideBySide ? metaWidth + px(2) : contentWidth, lineHeight)
-    : [];
+  const metaLines = meta ? painter.wrap(meta, metaStyle, metaWidth + px(2), lineHeight) : [];
 
-  const height = (sideBySide
-    ? Math.max(titleLines.length, metaLines.length)
-    : titleLines.length + metaLines.length) * lineHeight;
+  const height = Math.max(titleLines.length, metaLines.length) * lineHeight;
 
   return [
     {
@@ -1544,13 +1290,10 @@ function buildTitleRow(
           const baseline = y + index * lineHeight + lineHeight * 0.78;
           drawn.push(...painter.paintLine(line, titleStyle, x, baseline, 'start', titleWidth));
         });
-        const metaTop = y + (sideBySide ? 0 : titleLines.length * lineHeight);
         metaLines.forEach((line, index) => {
-          const baseline = metaTop + index * lineHeight + lineHeight * 0.78;
+          const baseline = y + index * lineHeight + lineHeight * 0.78;
           drawn.push(
-            ...(sideBySide
-              ? painter.paintLine(line, metaStyle, x + contentWidth - metaWidth, baseline, 'end', metaWidth)
-              : painter.paintLine(line, metaStyle, x, baseline, 'start', contentWidth))
+            ...painter.paintLine(line, metaStyle, x + contentWidth - metaWidth, baseline, 'end', metaWidth)
           );
         });
         return drawn;
@@ -1683,16 +1426,8 @@ function buildSkills(
   if (decoration.mode === 'chips') {
     // A chip is a pill of colour with a word in it. The chips are laid out
     // in rows, the way the paper wraps them.
-    //
-    // A CHIP IS NEVER WIDER THAN THE COLUMN IT SITS IN
-    // The width of a chip was its word plus its padding, whatever the column
-    // was. A long skill in a narrow sidebar therefore drew a pill wider than
-    // the column and let its word run out of the page. A chip that does not
-    // fit is now the width of the column and its word wraps inside it.
     const pieces: Piece[] = [];
-    const chipStyle: PdfTextStyle = { ...style, size: style.size * 0.92 };
-    const chipLineHeight = chipStyle.size * spec.lineHeight;
-    let row: Array<{ label: string; width: number; height: number; lines: PdfLine[] }> = [];
+    let row: Array<{ label: string; width: number }> = [];
     let rowWidth = 0;
 
     const flush = () => {
@@ -1707,7 +1442,7 @@ function buildSkills(
       // empty band, and the file would carry the heading without the words
       // under it.
       const chips = row;
-      const rowHeight = Math.max(...chips.map((chip) => chip.height));
+      const rowHeight = style.size * 1.9;
 
       pieces.push({
         height: rowHeight,
@@ -1720,26 +1455,22 @@ function buildSkills(
               x: cursor,
               y: y + px(1),
               width: chip.width,
-              height: chip.height - px(2),
+              height: rowHeight - px(2),
               fill: cvAccentTint(spec.accent, 0.05),
               stroke: cvAccentTint(spec.accent, 0.33),
               lineWidth: px(1),
-              radius: (chip.height - px(2)) / 2,
+              radius: (rowHeight - px(2)) / 2,
             });
-            chip.lines.forEach((line, index) => {
-              const baseline =
-                y + px(1) + index * chipLineHeight + chipLineHeight * 0.78 + px(4);
-              drawn.push(
-                ...painter.paintLine(
-                  line,
-                  chipStyle,
-                  cursor + px(7),
-                  baseline,
-                  'center',
-                  chip.width - px(14)
-                )
-              );
-            });
+            const painted = painter.paintParagraph(
+              chip.label,
+              { ...style, size: style.size * 0.92 },
+              cursor + px(7),
+              y + px(1),
+              chip.width - px(14),
+              rowHeight - px(2),
+              'center'
+            );
+            drawn.push(...painted.ops);
             cursor += chip.width + px(5);
           }
           return drawn;
@@ -1751,17 +1482,9 @@ function buildSkills(
     };
 
     for (const skill of skills) {
-      const natural = painter.measure(skill, chipStyle) + px(14);
-      const width = Math.min(natural, contentWidth);
-      const lines = painter.wrap(
-        skill,
-        chipStyle,
-        Math.max(px(24), width - px(14)),
-        chipLineHeight
-      );
-      const height = Math.max(style.size * 1.9, lines.length * chipLineHeight + px(8));
+      const width = painter.measure(skill, { ...style, size: style.size * 0.92 }) + px(14);
       if (rowWidth + width > contentWidth && row.length > 0) flush();
-      row.push({ label: skill, width, height, lines });
+      row.push({ label: skill, width });
       rowWidth += width + px(5);
     }
     flush();
@@ -1801,13 +1524,6 @@ function buildSkills(
 
   if (decoration.mode === 'columns') {
     // Two columns of words, filled down the first and then the second.
-    //
-    // A ROW IS AS TALL AS ITS TALLEST WORD
-    // The rows were laid out one line apart, whatever the words in them did.
-    // A skill long enough to wrap onto a second line — "Interview scheduling
-    // and selection" in a half-width column — was drawn over the word beneath
-    // it. Each word is wrapped here first, and the row it sits in is as tall
-    // as the tallest word in it.
     const columnWidth = (contentWidth - px(14)) / 2;
     const perColumn = Math.ceil(skills.length / 2);
     const left = skills.slice(0, perColumn);
@@ -1815,46 +1531,38 @@ function buildSkills(
     const lineHeight = style.size * spec.lineHeight;
     const rows = Math.max(left.length, right.length);
 
-    const wrapped = (value: string | undefined) =>
-      value ? painter.wrap(value, style, columnWidth, lineHeight) : [];
-
-    const rowHeights: number[] = [];
-    for (let index = 0; index < rows; index += 1) {
-      rowHeights[index] =
-        Math.max(wrapped(left[index]).length, wrapped(right[index]).length, 1) * lineHeight;
-    }
-    const tops: number[] = [];
-    let cursor = 0;
-    for (let index = 0; index < rows; index += 1) {
-      tops[index] = cursor;
-      cursor += rowHeights[index];
-    }
-
     return [
       {
-        height: cursor,
+        height: rows * lineHeight,
         draw: (x, y) => {
           const drawn: PdfOp[] = [];
           for (let index = 0; index < rows; index += 1) {
-            const lines = wrapped(left[index]);
-            lines.forEach((line, lineIndex) => {
-              const baseline = y + tops[index] + lineIndex * lineHeight + lineHeight * 0.78;
-              drawn.push(...painter.paintLine(line, style, x, baseline, 'start', columnWidth));
-            });
-            const rightLines = wrapped(right[index]);
-            rightLines.forEach((line, lineIndex) => {
-              const baseline = y + tops[index] + lineIndex * lineHeight + lineHeight * 0.78;
+            if (left[index]) {
               drawn.push(
-                ...painter.paintLine(
-                  line,
+                ...painter.paintParagraph(
+                  left[index],
+                  style,
+                  x,
+                  y + index * lineHeight,
+                  columnWidth,
+                  lineHeight,
+                  'start'
+                ).ops
+              );
+            }
+            if (right[index]) {
+              drawn.push(
+                ...painter.paintParagraph(
+                  right[index],
                   style,
                   x + columnWidth + px(14),
-                  baseline,
-                  'start',
-                  columnWidth
-                )
+                  y + index * lineHeight,
+                  columnWidth,
+                  lineHeight,
+                  'start'
+                ).ops
               );
-            });
+            }
           }
           return drawn;
         },

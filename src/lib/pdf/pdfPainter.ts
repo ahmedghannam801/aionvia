@@ -26,7 +26,7 @@
 /** CSS pixels at 96dpi to PDF points. */
 export const PX_TO_PT = 0.75;
 
-import { bidiRuns, containsArabicScript, mirrorBrackets, type BidiRun } from './bidi.ts';
+import { bidiRuns, containsArabicScript, type BidiRun } from './bidi.ts';
 import type { PdfFont, PdfFontFamily, PdfFontRegistry } from './pdfFonts.ts';
 import type { PdfOp } from './pdfWriter.ts';
 
@@ -183,22 +183,7 @@ export class PdfPainter {
         }
         current = candidate;
       }
-
-      // THE LAST WORD IS BROKEN TOO, WHEN IT IS TOO LONG FOR A LINE
-      // The loop above only breaks a long word when it follows another one on
-      // the line. A word that is the whole line — a link in a narrow column, a
-      // long surname — was therefore drawn straight past the edge of its
-      // column. It is broken here the same way.
-      let tail = current.trimEnd();
-      while (this.measure(tail, paragraphStyle) > maxWidth && tail.length > 1) {
-        let cut = tail.length - 1;
-        while (cut > 1 && this.measure(tail.slice(0, cut), paragraphStyle) > maxWidth) {
-          cut -= 1;
-        }
-        lines.push(this.makeLine(tail.slice(0, cut), paragraphStyle, lineHeight));
-        tail = tail.slice(cut);
-      }
-      lines.push(this.makeLine(tail, paragraphStyle, lineHeight));
+      lines.push(this.makeLine(current.trimEnd(), paragraphStyle, lineHeight));
     }
 
     return lines;
@@ -272,9 +257,7 @@ export class PdfPainter {
         continue;
       }
       const face = this.faceFor(run.logical, style);
-      // A right-to-left run draws its brackets the other way round, the way a
-      // reader of Arabic expects to see them.
-      const shaped = face.shape(run.rtl ? mirrorBrackets(run.logical) : run.logical, run.rtl);
+      const shaped = face.shape(run.logical, run.rtl);
       if (shaped.glyphs.length === 0) continue;
 
       const naturals = shaped.glyphs.map(
