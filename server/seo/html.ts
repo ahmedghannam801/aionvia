@@ -534,7 +534,7 @@ ${page.body}
       <div class="wrap">
         <div>
           <strong>${escapeHtml(SITE_NAME)}</strong><br />
-          ${escapeHtml(tagline)}. &copy; 2026 ${escapeHtml(SITE_NAME)}.
+          ${escapeHtml(tagline)}. <span dir="ltr">&copy; 2026 ${escapeHtml(SITE_NAME)}</span>.
         </div>
         <nav aria-label="${language === 'ar' ? 'روابط التذييل' : 'Footer'}">
 ${links}
