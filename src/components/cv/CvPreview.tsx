@@ -107,7 +107,17 @@ const CvPreviewPaper: React.FC<CvPreviewProps> = ({
       ref={frameRef}
       data-cv-paper-frame
       className="mx-auto w-full overflow-hidden"
-      style={{ height: paperHeight * scale }}
+      style={{
+        height: paperHeight * scale,
+        // The frame is a geometry box, not text. In a right-to-left interface
+        // the 794px sheet inside it is laid out from the right edge, and
+        // scaling it from the top-left corner then threw it a whole sheet's
+        // width to the left, off the screen: the preview was blank white on a
+        // phone while the document was drawn correctly underneath. Pinning the
+        // frame to left-to-right makes the placement independent of the
+        // interface language; the document inside carries its own direction.
+        direction: 'ltr',
+      }}
     >
       <div
         ref={paperRef}
