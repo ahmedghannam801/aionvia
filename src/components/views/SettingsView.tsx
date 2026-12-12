@@ -1116,14 +1116,14 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
               This will irreversibly purge your profile, skills, roadmap milestones, project evidence, applications, and interview data from the persistent server database.
             </p>
             <div className="p-3 rounded-lg bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/20 text-xs text-[var(--color-danger)]">
-              {t('To confirm, type')} <strong className="font-mono">{t('DELETE')}</strong> below:
+              {t('To confirm, type')} <strong className="font-mono">DELETE</strong> {t('below:')}
             </div>
             <div>
               <input
                 type="text"
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
-                placeholder={t('Type DELETE')}
+                placeholder="DELETE"
                 className="w-full px-3 py-2 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] font-mono"
               />
             </div>
@@ -1154,7 +1154,7 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
                 disabled={deleteConfirmText !== 'DELETE' || !deletePassword || isDeleting}
                 className="px-4 py-1.5 bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-[var(--color-on-primary)] rounded-lg text-xs font-semibold disabled:opacity-40 transition-colors"
               >
-                {isDeleting ? 'Deleting...' : 'Permanently Delete'}
+                {isDeleting ? t('Deleting...') : t('Permanently Delete')}
               </button>
             </div>
           </div>

@@ -365,8 +365,8 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
                   }`}
                 >
                   <div className="space-y-1 pe-4">
-                    <div className="font-semibold text-sm">{item.title}</div>
-                    <div className="text-xs text-[var(--text-secondary)] leading-relaxed">{item.desc}</div>
+                    <div className="font-semibold text-sm">{t(item.title)}</div>
+                    <div className="text-xs text-[var(--text-secondary)] leading-relaxed">{t(item.desc)}</div>
                   </div>
                   {selectedPersona === item.id && (
                     <Check className="w-4 h-4 text-[var(--color-primary-text)]" />
@@ -420,7 +420,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
                       : 'bg-[var(--surface-main)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  <span>{goal.label}</span>
+                  <span>{t(goal.label)}</span>
                   {selectedGoal === goal.id && (
                     <Check className="w-3.5 h-3.5 shrink-0 text-[var(--color-primary-text)]" />
                   )}

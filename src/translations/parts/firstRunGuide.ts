@@ -121,4 +121,38 @@ export const firstRunGuideAr: Record<string, string> = {
   'AI assistant': 'المساعد الذكي',
   'Progress and next actions': 'التقدم والخطوة اللي بعدها',
   'Notifications, settings and help': 'التنبيهات والإعدادات والمساعدة',
+
+  // The delete-account dialog. The word it asks for is a literal the code
+  // compares against, so it is never translated — only the sentence around it.
+  'below:': 'تحت:',
+  'Deleting...': 'بيتحذف…',
+  'Permanently Delete': 'احذف نهائيًا',
+
+  // The two choices a new candidate makes first: who they are and what they
+  // are aiming at. These were English under an Arabic heading.
+  Student: 'طالب',
+  'Fresh Graduate': 'خريج جديد',
+  'Working Professional': 'موظف شغّال',
+  'Career Switcher': 'بغيّر مجالي',
+  Exploring: 'بستكشف',
+  'Focusing on fundamentals, first internships, coursework, and portfolio building.':
+    'بتبني الأساسيات، وبتحاول تجيب أول تدريب، وبتجهز أول بورتفوليو.',
+  'Recent graduate bridging academic knowledge to industry expectations.':
+    'لسه متخرج، وبتقرب اللي درسته في الكلية من اللي السوق بيطلبه.',
+  'Currently employed and looking for promotion, higher impact, or specialization.':
+    'شغّال دلوقتي، وبتحاول تترقى أو تتعمق في تخصص.',
+  'Transitioning from another domain with valuable transferable skills.':
+    'جاي من مجال تاني، ومهاراتك القديمة ليها قيمة هنا.',
+  'Unsure of your final direction and looking to compare viable career paths.':
+    'لسه مش محدد، وعايز تقارن مسارات مختلفة قبل ما تقرر.',
+  'Land First Full-Time Job': 'تلاقي أول شغلانة فُل تايم',
+  'Secure a Summer Internship': 'تجيب تدريب صيفي',
+  'Get Promoted to Mid/Senior': 'تترقى لمستوى متوسط أو سينيور',
+  'Transition into Tech / New Field': 'تدخل مجال التقنية أو مجال جديد',
+  'Become a Deep Domain Specialist': 'تبقى متخصص عميق في مجالك',
+  'Move into Engineering / Product Management': 'تنقل لهندسة أو إدارة منتج',
+  'Build a Verifiable Portfolio': 'تبني بورتفوليو حقيقي',
+  'Build a Freelance Practice': 'تبني شغل فريلانس',
+  'Explore & Compare Roles': 'استكشف وقارن وظايف',
+  'Set a Custom Goal': 'حدد هدفك انت',
 };
