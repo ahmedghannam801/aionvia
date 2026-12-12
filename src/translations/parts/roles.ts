@@ -80,7 +80,7 @@ export const rolesAr: Record<string, string> = {
   // --- Technology domain, approved 12 December ---------------------------
   'Frontend Engineer': 'مهندس واجهات أمامية',
   'Builds responsive, high-performance, accessible user interfaces using modern web technologies like React, TypeScript, and state management architectures.':
-    'يبني واجهات متجاوبة وعالية الأداء وسهلة الوصول بتقنيات الويب الحديثة مثل React وTypeScript وأنماط إدارة الحالة.',
+    'يبني واجهات متجاوبة وعالية الأداء ومتاحة للجميع بتقنيات الويب الحديثة مثل React وTypeScript وأنماط إدارة الحالة.',
   'Architect, develop, and maintain responsive web applications':
     'يصمّم تطبيقات ويب متجاوبة ويطوّرها ويحافظ عليها',
   'Translate design wireframes and UX flows into clean, modular components':
@@ -413,6 +413,22 @@ export const rolesAr: Record<string, string> = {
   '2-5 years in quality engineering, assurance or validation': 'من سنتين إلى خمس سنوات في هندسة الجودة أو ضمانها أو التحقق منها',
   '2-5 years of architectural practice, with professional registration where required': 'من سنتين إلى خمس سنوات في الممارسة المعمارية، مع تسجيل مهني حيث يُطلب',  '0-2 years in a legal environment, or a paralegal qualification':
     'من صفر إلى سنتين في بيئة قانونية، أو مؤهل مساعد قانوني',
+
+  'Product / UI-UX Designer': 'مصمم منتج / واجهة وتجربة المستخدم',
+  'Researches user needs, crafts intuitive interaction architectures, and engineers design systems that deliver delightful, accessible digital experiences.':
+    'يدرس احتياجات المستخدمين، ويصمّم هياكل تفاعل سهلة الفهم، ويبني أنظمة تصميم تقدّم تجارب رقمية ممتعة ومتاحة للجميع.',
+  'Product Designer': 'مصمم منتجات',
+  'Designs the end-to-end experience of a digital product, from the problem framing and research through to shipped, tested interfaces.':
+    'يصمّم تجربة منتج رقمي من طرف إلى طرف، من صياغة المشكلة والبحث إلى واجهات تم إطلاقها واختبارها.',
+  'Graphic Designer': 'مصمم جرافيك',
+  'Creates visual communication across print and digital — from brand identity and campaign artwork to production-ready files for press and packaging.':
+    'يصنع تواصلاً بصرياً مطبوعاً ورقمياً: من هوية العلامة وأعمال الحملات إلى ملفات جاهزة للطباعة والتغليف.',
+  'Brand Designer': 'مصمم علامات تجارية',
+  'Builds and evolves brand identities, from positioning and naming through to the visual and verbal system applied across every touchpoint.':
+    'يبني هويات العلامات ويطوّرها، من تحديد مكانة العلامة وتسميتها إلى النظام البصري واللفظي المطبّق في كل نقطة تواصل.',
+  'Motion & Video Designer': 'مصمم موشن وجيديو',
+  'Produces motion graphics, explainer animation and video content that communicate clearly and hold attention across formats.':
+    'ينتج موشن جرافيك ورسوماً متحركة وفيديوهات شرح تنقل الفكرة بوضوح وتحافظ على الانتباه في مختلف الصيغ.',
 
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
