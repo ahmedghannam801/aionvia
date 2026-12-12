@@ -63,10 +63,19 @@ describe('the CV paper', () => {
     expect(container.textContent).toContain('layla.hassan@example.com');
   });
 
-  it('still prints a number that reaches someone', () => {
+  it('still prints a real name and a number that reaches someone', () => {
     const sample = cvTemplateSample('en');
-    const cv = { ...sample, phone: '+20 102 705 3876' };
+    const cv = { ...sample, fullName: 'Ahmed Ebrahim', phone: '+20 102 705 3876' };
     const document = buildCvTemplateDocument(cv, 'en');
     expect(document.headerContact).toContain('+20 102 705 3876');
+    expect(document.fullName).toBe('Ahmed Ebrahim');
+
+    const { container } = render(
+      <div>
+        <CvTemplateRenderer cv={cv} language="en" templateId={cv.templateId} />
+      </div>
+    );
+    expect(container.textContent).toContain('Ahmed Ebrahim');
+    expect(container.textContent).toContain('+20 102 705 3876');
   });
 });
