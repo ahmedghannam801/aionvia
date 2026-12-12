@@ -430,6 +430,60 @@ export const rolesAr: Record<string, string> = {
   'Produces motion graphics, explainer animation and video content that communicate clearly and hold attention across formats.':
     'ينتج موشن جرافيك ورسوماً متحركة وفيديوهات شرح تنقل الفكرة بوضوح وتحافظ على الانتباه في مختلف الصيغ.',
 
+  'Product Manager': 'مدير منتج',
+  'Leads cross-functional product discovery, roadmapping, backlog prioritization, and launch execution to deliver impactful user experiences and commercial outcomes.':
+    'يقود اكتشاف المنتج مع فرق متعددة التخصصات، ويضع خارطة المنتج، ويرتّب أولويات قائمة الأعمال، وينفّذ الإطلاق، ليقدّم تجارب مستخدم مؤثرة ونتائج تجارية.',
+  'Product Owner': 'مالك المنتج',
+  'Owns the clarity of a product backlog, turning strategy and user needs into ordered, well-understood work the team can deliver.':
+    'يتولّى وضوح قائمة أعمال المنتج، ويحوّل الاستراتيجية واحتياجات المستخدمين إلى عمل مرتّب ومفهوم يستطيع الفريق تنفيذه.',
+  'Program Manager': 'مدير برامج',
+  'Coordinates complex, multi-team programmes so that dependencies, risk and communication stay managed across a portfolio of work.':
+    'ينسّق برامج معقّدة تشمل فرقاً متعددة، بحيث تبقى الاعتماديات والمخاطر والتواصل تحت السيطرة عبر مجموعة الأعمال.',
+  'Product Marketing Manager': 'مدير تسويق المنتج',
+  'Sits between product, sales and marketing — owning the positioning, messaging, launches and market insight that make a product sell.':
+    'يقف بين المنتج والمبيعات والتسويق: يتولّى تحديد مكانة المنتج ورسائله وإطلاقاته وفهم السوق الذي يجعله يُباع.',
+
+  'Marketing Manager': 'مدير تسويق',
+  'Owns the marketing plan for a product or brand, allocating budget across channels and holding the team to measurable commercial outcomes.':
+    'يتولّى خطة تسويق منتج أو علامة، ويوزّع الميزانية على القنوات، ويلزم الفريق بنتائج تجارية قابلة للقياس.',
+  'Digital Marketing Specialist': 'أخصائي تسويق رقمي',
+  'Runs the day-to-day digital acquisition engine across paid, email, social and search, optimising against cost and quality targets.':
+    'يدير محرّك جذب العملاء الرقمي يومياً عبر الإعلانات المدفوعة والبريد والتواصل الاجتماعي والبحث، ويحسّنه وفق أهداف التكلفة والجودة.',
+  'SEO Specialist': 'أخصائي تحسين محركات البحث',
+  'Improves organic search visibility by understanding intent, shaping content and earning authority, then measuring it honestly.':
+    'يحسّن الظهور في نتائج البحث المجانية بفهم نية الباحث وتشكيل المحتوى وكسب الثقة، ثم يقيس ذلك بصدق.',
+  'Content Marketing Specialist': 'أخصائي تسويق بالمحتوى',
+  'Produces the written, visual and video content that builds audience trust and moves people toward a decision.':
+    'يصنع المحتوى المكتوب والمرئي والفيديو الذي يبني ثقة الجمهور ويدفع الناس نحو قرار.',
+  'Social Media Manager': 'مدير التواصل الاجتماعي',
+  'Builds and manages an organic social presence, turning platform behaviour and community response into content that builds a following.':
+    'يبني حضوراً عضوياً على منصات التواصل ويديره، ويحوّل سلوك المنصة واستجابة المجتمع إلى محتوى يبني جمهوراً.',
+  'Brand Manager': 'مدير علامة تجارية',
+  'Owns a brand’s positioning, identity and market presence, keeping it coherent from the brief through to every customer touchpoint.':
+    'يتولّى مكانة العلامة وهوية حضورها في السوق، ويحافظ على اتساقها من الموجز الأول إلى كل نقطة تواصل مع العميل.',
+
+  'Business Analyst': 'محلّل أعمال',
+  'Bridges business and delivery by turning messy requirements into analysed, testable processes and clear recommendations.':
+    'يجسر بين العمل والتنفيذ بتحويل المتطلبات غير المرتّبة إلى عمليات محلّلة قابلة للاختبار وتوصيات واضحة.',
+  'Management Consultant': 'مستشار إداري',
+  'Diagnoses hard organisational problems, tests hypotheses against evidence, and works alongside clients to implement change.':
+    'يشخّص مشكلات المؤسسة الصعبة، ويختبر الفرضيات بالأدلة، ويعمل مع العملاء لتنفيذ التغيير.',
+  'Operations Manager': 'مدير عمليات',
+  'Runs the day-to-day engine of a business — process, capacity, cost and service levels — and improves them systematically.':
+    'يدير العمل اليومي للشركة: العمليات والسعة والتكلفة ومستويات الخدمة، ويحسّنها بانتظام.',
+  'Project Manager': 'مدير مشاريع',
+  'Delivers a defined scope of work on time and to budget, coordinating the people, dependencies and decisions it needs.':
+    'يسلّم نطاق عمل محدداً في وقته وداخل ميزانيته، وينسّق الأشخاص والاعتماديات والقرارات التي يحتاجها.',
+  'Business Development Manager': 'مدير تطوير أعمال',
+  'Identifies and pursues new commercial opportunities, from partnership and market development through to commercial agreements.':
+    'يحدّد الفرص التجارية الجديدة ويسعى إليها، من الشراكات وتطوير السوق إلى الاتفاقات التجارية.',
+  'Entrepreneur / Founder': 'رائد أعمال / مؤسس',
+  'Identifies opportunities, builds a business around them and carries the commercial, operational and personal risk of doing so.':
+    'يحدّد الفرص ويبني عملاً حولها، ويتحمّل المخاطرة التجارية والتشغيلية والشخصية المترتبة على ذلك.',
+  'Risk Management Analyst': 'محلّل إدارة مخاطر',
+  'Identifies and quantifies the risks an organisation carries, and works with teams to reduce them before they bite.':
+    'يحدّد المخاطر التي تحملها المؤسسة ويقيسها، ويعمل مع الفرق على تقليلها قبل أن تتحقق.',
+
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
   'Core skills': 'المهارات الأساسية',
