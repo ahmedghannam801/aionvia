@@ -1014,7 +1014,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               {t('Who You Are')}
             </span>
-            <p className="font-semibold text-[var(--text-primary)]">
+            <p dir="auto" className="font-semibold text-[var(--text-primary)]">
               {profile.careerIdentity?.whoYouAre || t(careerIdentity.currentStatusLabel)}
             </p>
           </div>
@@ -1023,7 +1023,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary-text)]">
               {t('Where You\'re Going')}
             </span>
-            <p className="font-semibold text-[var(--text-primary)]">
+            <p dir="auto" className="font-semibold text-[var(--text-primary)]">
               {profile.careerIdentity?.whereYoureGoing || profile.currentTitle}
             </p>
           </div>
@@ -1032,7 +1032,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               {t('Why (Career Goal)')}
             </span>
-            <p className="font-semibold text-[var(--text-primary)]">
+            <p dir="auto" className="font-semibold text-[var(--text-primary)]">
               {profile.careerIdentity?.why || t(careerIdentity.careerGoalLabel)}
             </p>
           </div>
@@ -1041,7 +1041,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-warning)]">
               {t('What You\'re Missing')}
             </span>
-            <p className="font-semibold text-[var(--text-primary)]">
+            <p dir="auto" className="font-semibold text-[var(--text-primary)]">
               {profile.careerIdentity?.whatYoureMissing || t('Not set yet')}
             </p>
           </div>
@@ -1050,7 +1050,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-success-strong)]">
               {t('What You\'re Building')}
             </span>
-            <p className="font-semibold text-[var(--text-primary)]">
+            <p dir="auto" className="font-semibold text-[var(--text-primary)]">
               {profile.careerIdentity?.whatYoureBuilding || t('Not set yet')}
             </p>
           </div>
@@ -1059,7 +1059,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-accent-strong)]">
               {t('Where You\'re Applying')}
             </span>
-            <p className="font-semibold text-[var(--text-primary)]">
+            <p dir="auto" className="font-semibold text-[var(--text-primary)]">
               {profile.careerIdentity?.whereApplying ||
                 (applications.length > 0
                   ? applications.map(a => a.company).join(', ')
@@ -1090,7 +1090,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
           </button>
         </div>
 
-        <p className="text-sm text-[var(--text-secondary)] leading-relaxed bg-[var(--surface-secondary)]/40 p-4 rounded-xl border border-[var(--border-subtle)]">
+        <p dir="auto" className="text-sm text-[var(--text-secondary)] leading-relaxed bg-[var(--surface-secondary)]/40 p-4 rounded-xl border border-[var(--border-subtle)]">
           {profile.professionalSummary || t('No professional summary provided yet. Click "Suggest with AI" to generate a calibrated summary.')}
         </p>
       </div>
@@ -1177,7 +1177,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                 </div>
 
                 {exp.description && (
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <p dir="auto" className="text-xs text-[var(--text-secondary)] leading-relaxed">
                     {exp.description}
                   </p>
                 )}
@@ -1187,7 +1187,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                     {exp.achievements.map((ach, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <span className="text-[var(--color-primary-text)] font-bold">•</span>
-                        <span>{ach}</span>
+                        <span dir="auto">{ach}</span>
                       </li>
                     ))}
                   </ul>
@@ -1344,7 +1344,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                       {proj.status.replace('_', ' ')}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                  <p dir="auto" className="text-[11px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
                     {proj.description || proj.goal}
                   </p>
                   {proj.skills && proj.skills.length > 0 && (
@@ -1465,7 +1465,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                     </div>
                   </div>
                   {v.description && (
-                    <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed break-words">
+                    <p dir="auto" className="text-[11px] text-[var(--text-secondary)] leading-relaxed break-words">
                       {v.description}
                     </p>
                   )}

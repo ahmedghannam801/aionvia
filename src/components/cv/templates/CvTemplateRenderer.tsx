@@ -175,7 +175,7 @@ function Bullets({
     return (
       <div style={{ display: 'grid', gap: 3, marginTop: 3 }}>
         {bullets.map((bullet, index) => (
-          <p key={index} style={{ margin: 0 }}>
+          <p key={index} style={{ margin: 0 }} dir="auto">
             {bullet}
           </p>
         ))}
@@ -201,7 +201,7 @@ function Bullets({
           <span aria-hidden="true" style={{ color: spec.accent, flexShrink: 0 }}>
             {prefix}
           </span>
-          <span>{bullet}</span>
+          <span dir="auto">{bullet}</span>
         </li>
       ))}
     </ul>
@@ -247,7 +247,7 @@ function EntryBlock({
     <div style={{ color: CV_INK.muted, fontSize: '0.92em' }}>{entry.location}</div>
   ) : null;
   const description = entry.description ? (
-    <p style={{ margin: '2px 0 0', color: CV_INK.body }}>{entry.description}</p>
+    <p dir="auto" style={{ margin: '2px 0 0', color: CV_INK.body }}>{entry.description}</p>
   ) : null;
   const tags =
     entry.tags.length > 0 ? (
@@ -553,7 +553,7 @@ function SectionBody({
 
   if (section.kind === 'text') {
     return (
-      <p style={{ margin: 0, color: CV_INK.body, whiteSpace: 'pre-wrap' }}>{section.text}</p>
+      <p dir="auto" style={{ margin: 0, color: CV_INK.body, whiteSpace: 'pre-wrap' }}>{section.text}</p>
     );
   }
   if (section.kind === 'inline') {

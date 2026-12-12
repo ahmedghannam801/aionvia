@@ -316,7 +316,7 @@ export const PublicProfileView: React.FC<{ username: string; onBack: () => void 
                     <div key={`${project.title}-${index}`} className="text-xs space-y-1">
                       <div className="font-semibold text-[var(--text-primary)]">{project.title}</div>
                       {project.description && (
-                        <p className="text-[var(--text-secondary)]">{project.description}</p>
+                        <p dir="auto" className="text-[var(--text-secondary)]">{project.description}</p>
                       )}
                       <div className="flex gap-3">
                         {project.repositoryUrl && (

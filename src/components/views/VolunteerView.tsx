@@ -527,7 +527,7 @@ export const VolunteerView: React.FC<VolunteerViewProps> = ({ onNavigate }) => {
               </div>
 
               {entry.description && (
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p dir="auto" className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   {entry.description}
                 </p>
               )}
@@ -544,7 +544,7 @@ export const VolunteerView: React.FC<VolunteerViewProps> = ({ onNavigate }) => {
                         className="text-xs text-[var(--text-secondary)] flex items-start gap-2"
                       >
                         <span className="text-[var(--color-primary-text)] font-bold mt-0.5">•</span>
-                        <span>{item}</span>
+                        <span dir="auto">{item}</span>
                       </li>
                     ))}
                   </ul>

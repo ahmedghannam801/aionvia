@@ -134,7 +134,7 @@ export const BuiltCvPanel: React.FC = () => {
               <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--text-muted)]">
                 {t('Summary')}
               </h3>
-              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{cv.summary}</p>
+              <p dir="auto" className="text-sm leading-relaxed text-[var(--text-secondary)]">{cv.summary}</p>
             </section>
           ) : null}
 
@@ -155,7 +155,7 @@ export const BuiltCvPanel: React.FC = () => {
                     </span>
                   </div>
                   {entry.description && (
-                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <p dir="auto" className="text-xs leading-relaxed text-[var(--text-secondary)]">
                       {entry.description}
                     </p>
                   )}
@@ -181,14 +181,14 @@ export const BuiltCvPanel: React.FC = () => {
                     </span>
                   </div>
                   {entry.description && (
-                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <p dir="auto" className="text-xs leading-relaxed text-[var(--text-secondary)]">
                       {entry.description}
                     </p>
                   )}
                   {entry.achievements.length > 0 && (
                     <ul className="list-disc ps-4 text-xs text-[var(--text-secondary)]">
                       {entry.achievements.map((achievement) => (
-                        <li key={achievement}>{achievement}</li>
+                        <li key={achievement} dir="auto">{achievement}</li>
                       ))}
                     </ul>
                   )}
@@ -208,10 +208,10 @@ export const BuiltCvPanel: React.FC = () => {
                     {entry.title}
                   </div>
                   {entry.goal && (
-                    <p className="text-xs text-[var(--text-secondary)]">{entry.goal}</p>
+                    <p dir="auto" className="text-xs text-[var(--text-secondary)]">{entry.goal}</p>
                   )}
                   {entry.description && (
-                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <p dir="auto" className="text-xs leading-relaxed text-[var(--text-secondary)]">
                       {entry.description}
                     </p>
                   )}
