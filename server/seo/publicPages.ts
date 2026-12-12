@@ -484,7 +484,12 @@ function courseEntry(course: PublicCourse, language: Language = 'en'): Catalogue
     subtitle: [course.provider, tr(course.level), category].filter(Boolean).join(' · '),
     meta: course.durationHours
       ? ar
-        ? `${course.durationHours} ${translate('hours', 'ar')}`
+        ? arabicCount(course.durationHours, {
+            one: 'ساعة واحدة',
+            dual: 'ساعتان',
+            plural: 'ساعات',
+            accusative: 'ساعة',
+          })
         : `${course.durationHours} hours`
       : undefined,
     chip: tr(COST_LABELS[cost]),
@@ -1995,7 +2000,17 @@ function buildCoursePage(course: PublicCourse, language: Language = 'en'): Publi
         ...(formatLabel ? [['الصيغة', formatLabel] as [string, string]] : []),
         ['اللغة', translate(course.language, 'ar')],
         ['الإتاحة', translate(COST_LABELS[courseCost(course.availability)], 'ar')],
-        ['المدة', course.durationHours ? `${course.durationHours} ساعة` : 'بحسب وتيرتك'],
+        [
+          'المدة',
+          course.durationHours
+            ? arabicCount(course.durationHours, {
+                one: 'ساعة واحدة',
+                dual: 'ساعتان',
+                plural: 'ساعات',
+                accusative: 'ساعة',
+              })
+            : 'بحسب وتيرتك',
+        ],
       ]
     : [
         ['Provider', provider],
