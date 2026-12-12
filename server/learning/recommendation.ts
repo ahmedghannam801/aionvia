@@ -568,6 +568,29 @@ export function scoreCourse(
   }
   const gapScore = clamp01(gapRaw / 2.4);
 
+  // A course cannot close a gap it is already behind.
+  //
+  // The candidate who has just been assessed at 4/5 in Python does not need a
+  // beginner Python playlist, and offering one is the fastest way to make the
+  // list look like it is not listening. The check is deliberately narrow: it
+  // only removes a course when every open gap it matches is already at or
+  // above the course's own level, so a course that teaches one thing the
+  // candidate lacks keeps its place.
+  const COURSE_LEVEL_VALUE: Record<LearningCourse['level'], number> = {
+    Beginner: 2,
+    Intermediate: 3,
+    Advanced: 4,
+  };
+  const openGaps = matchedSkills
+    .map((name) => gapMap.get(name))
+    .filter((gap): gap is NonNullable<typeof gap> => Boolean(gap) && (gap as { gap: number }).gap > 0);
+  if (
+    openGaps.length > 0 &&
+    openGaps.every((gap) => gap.currentLevel >= COURSE_LEVEL_VALUE[course.level])
+  ) {
+    return null;
+  }
+
   // How strongly the course's own skills are the target role's skills. This is
   // the signal that a generic category can never fake: HTML/CSS has no motion
   // role skill, so it earns nothing here for a Motion & Video Designer.
