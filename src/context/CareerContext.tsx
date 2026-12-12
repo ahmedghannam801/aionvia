@@ -4640,6 +4640,10 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         applyStoredSkill(stored);
         applyRecalculation(recalculation);
       }
+      // The plan is no longer rebuilt inside the save, so it is refreshed here
+      // in the background: the read rebuilds it when the skills have moved,
+      // and the result screen never waits for it.
+      void refreshRoadmap();
       return true;
     } catch (error) {
       console.error('Failed to persist skill level:', error);

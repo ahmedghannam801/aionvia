@@ -225,6 +225,7 @@ import {
   generateAndPersistRoadmap,
   getOrRefreshRoadmap,
   getSkillGapSummary,
+  refreshStaleRoadmap,
   RoadmapGenerationError,
 } from './server/roadmap/service.ts';
 import {
@@ -5969,6 +5970,12 @@ app.delete('/api/interviews/:id', requireAuth, async (req: Request, res: Respons
 // ============================================================
 app.get('/api/roadmap', requireAuth, async (req: Request, res: Response) => {
   try {
+    // A plan written before the candidate's last skill change still names the
+    // old next step. Rebuilding it here — on the read the roadmap screen
+    // makes — is what makes an assessment change the plan without the
+    // candidate pressing "Sync with profile", and it keeps the save itself
+    // fast. The rebuild only happens when the skills really moved.
+    await refreshStaleRoadmap(req.authUser!.id).catch(() => false);
     const roadmaps = await listRoadmaps(req.authUser!.id);
     return res.json({ success: true, roadmaps, roadmap: roadmaps[0] ?? null });
   } catch (error) {

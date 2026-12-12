@@ -50,7 +50,6 @@ import {
   getSkillEvidenceSignals,
   type SkillEvidenceSignal,
 } from '../db/skillEvidence.ts';
-import { getProfileDto } from '../db/profile.ts';
 import {
   computeSkillGaps,
   summarizeSkillGaps,
@@ -71,7 +70,7 @@ import {
   type SkillSource,
 } from '../../shared/skillNormalizer.ts';
 import { resolveRoleDefinition } from '../../shared/careerRoles.ts';
-import { generateAndPersistRoadmap, getSkillGapSummary } from '../roadmap/service.ts';
+import { getSkillGapSummary } from '../roadmap/service.ts';
 
 export class InvalidSkillNameError extends Error {
   constructor(message: string) {
@@ -225,19 +224,15 @@ export async function recalculateSkillDependents(
     priorities: [],
   };
 
-  let roadmapRegenerated = false;
-  try {
-    const profile = await getProfileDto(profileId);
-    if (profile?.targetRole) {
-      const existing = await getSkillGapSummary(profileId);
-      if (existing) {
-        await generateAndPersistRoadmap(profileId, { isEnrolled: undefined });
-        roadmapRegenerated = true;
-      }
-    }
-  } catch (error) {
-    console.error('Failed to regenerate the roadmap after a skill change:', error);
-  }
+  // The roadmap is deliberately NOT rebuilt here.
+  //
+  // It used to be, inside the request that saved the result, which made a
+  // four-minute check wait on a full plan generation — 25 to 40 seconds on a
+  // real account — and quietly lost the rebuild when it was slow. The plan is
+  // a projection of the skills, so it is rebuilt on the next read of the
+  // roadmap instead (see `refreshStaleRoadmap`). The save answers as soon as
+  // the level is stored.
+  const roadmapRegenerated = false;
 
   try {
     const summary = await getSkillGapSummary(profileId);

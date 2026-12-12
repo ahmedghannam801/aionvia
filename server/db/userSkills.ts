@@ -48,6 +48,27 @@ export async function getUserSkills(userId: string): Promise<(UserSkillRow & { s
   return (data as any[]) ?? [];
 }
 
+/**
+ * When any of the candidate's skills last changed.
+ *
+ * The roadmap is a projection of the skill list, so a plan written before the
+ * last skill change is out of date. Comparing the two timestamps is how the
+ * product knows that without a column of its own or a flag somebody has to
+ * remember to set.
+ */
+export async function getLatestSkillChange(userId: string): Promise<string | null> {
+  const { data, error } = await getSupabaseServer()
+    .from('user_skills')
+    .select('updated_at')
+    .eq('user_id', userId)
+    .order('updated_at', { ascending: false })
+    .limit(1);
+  // Staleness is an optimisation: a failed read leaves the plan as it is.
+  if (error) return null;
+  const row = ((data ?? []) as { updated_at?: string | null }[])[0];
+  return row?.updated_at ?? null;
+}
+
 export async function upsertUserSkill(
   userId: string,
   skillId: string,

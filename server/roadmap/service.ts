@@ -30,7 +30,7 @@ import { computeSkillGaps, summarizeSkillGaps, toRoleSkillRequirements } from '.
 import { cvReadinessFromVersions } from '../../shared/metricsDictionary.ts';
 import { listCvVersions } from '../db/cvVersions.ts';
 import { getProfileDto } from '../db/profile.ts';
-import { getUserSkills } from '../db/userSkills.ts';
+import { getLatestSkillChange, getUserSkills } from '../db/userSkills.ts';
 import { getEvidenceSkillLevels } from '../db/skillEvidence.ts';
 import { listCourses } from '../db/learning.ts';
 import { listProjects } from '../db/projects.ts';
@@ -279,6 +279,42 @@ function syncPlanStatuses(plan: RoadmapPlan, roadmap: RoadmapDTO): RoadmapPlan {
  * This is what the roadmap endpoint calls: the user always sees a plan that
  * matches the role they currently have selected.
  */
+/**
+ * Rebuilds the plan when the candidate's skills have moved since it was
+ * written.
+ *
+ * WHY THIS IS A READ-TIME JOB
+ * The plan used to be rebuilt inside the request that saved a skill result.
+ * That made a four-minute check wait on a full plan generation — 25 to 40
+ * seconds on a real account — and when the generation was slow enough to fail
+ * it was swallowed, leaving the candidate with a plan that still told them to
+ * drill a skill they had just been measured at. Rebuilding on the read that
+ * the app actually makes is cheaper to reason about and impossible to lose:
+ * the plan is a projection of the skills, so it is rebuilt the next time
+ * somebody looks at it.
+ *
+ * Returns true when a new plan was written.
+ */
+export async function refreshStaleRoadmap(profileId: string): Promise<boolean> {
+  const existing = await getRoadmap(profileId);
+  if (!existing || existing.phases.length === 0) return false;
+
+  const latestSkillChange = await getLatestSkillChange(profileId);
+  if (!latestSkillChange || !existing.updatedAt) return false;
+  if (new Date(latestSkillChange) <= new Date(existing.updatedAt)) return false;
+
+  try {
+    await generateAndPersistRoadmap(profileId, {
+      isEnrolled: existing.isEnrolled ?? false,
+    });
+    return true;
+  } catch (error) {
+    // The old plan stays readable. The next visit tries again.
+    console.error('Failed to rebuild a stale roadmap:', error);
+    return false;
+  }
+}
+
 export async function getOrRefreshRoadmap(
   profileId: string
 ): Promise<RoadmapGenerationResult | null> {
