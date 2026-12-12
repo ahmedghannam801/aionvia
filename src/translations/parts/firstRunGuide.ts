@@ -191,4 +191,7 @@ export const firstRunGuideAr: Record<string, string> = {
     'مشروع واحد وتطوع واحد بيفرقوا في السيرة أكتر من شهادة كمان. الاتنين بيتسجلوا هنا، والاتنين بيروحوا لسيرتك.',
   'Assembled from the experience, skills, projects, volunteering and courses you have entered. Nothing is invented to fill a gap.':
     'بتتبني من الخبرات والمهارات والمشاريع والتطوع والكورسات اللي انت دخّلتها. مفيش حاجة متألفة تملأ فراغ.',
+
+  'This will irreversibly purge your profile, skills, roadmap milestones, project evidence, applications, and interview data from the persistent server database.':
+    'ده هيمسح نهائيًا ملفك ومهاراتك ومحطات خارطة طريقك وإثباتات مشاريعك وتقديماتك وبيانات المقابلات من قاعدة البيانات.',
 };

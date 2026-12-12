@@ -1113,7 +1113,7 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
               <h3 className="text-base font-bold">{t('Permanently Delete Account?')}</h3>
             </div>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              This will irreversibly purge your profile, skills, roadmap milestones, project evidence, applications, and interview data from the persistent server database.
+              {t('This will irreversibly purge your profile, skills, roadmap milestones, project evidence, applications, and interview data from the persistent server database.')}
             </p>
             <div className="p-3 rounded-lg bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/20 text-xs text-[var(--color-danger)]">
               {t('To confirm, type')} <strong className="font-mono">DELETE</strong> {t('below:')}
