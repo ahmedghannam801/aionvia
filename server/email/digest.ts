@@ -12,7 +12,8 @@
  */
 
 import { getSupabaseServer } from '../db/supabase.ts';
-import { ROLE_DEFINITION_LIST } from '../../shared/careerRoles.ts';
+import { ROLE_DEFINITION_LIST, findRoleByTitle } from '../../shared/careerRoles.ts';
+import { opportunityFitsCandidate } from '../../shared/opportunityMatching.ts';
 import { searchAllJobs } from '../jobs/feed.ts';
 import { enqueueEmailForUser } from './queue.ts';
 import type { EmailPreferencesRow } from './preferences.ts';
@@ -163,7 +164,7 @@ async function recentOpportunities(): Promise<Array<Record<string, unknown>>> {
   if (Date.now() - digestCache.at < 5 * 60_000) return digestCache.opportunities;
   const { data, error } = await getSupabaseServer()
     .from('volunteer_opportunities')
-    .select('id, title, organization, role_slugs, opportunity_kind, source_url, created_at, location, deadline')
+    .select('id, title, organization, role_slugs, domain_ids, opportunity_kind, source_url, created_at, location, deadline')
     .eq('is_active', true)
     .order('created_at', { ascending: false })
     .limit(60);
@@ -181,18 +182,27 @@ async function buildContent(
   const supabase = getSupabaseServer();
   const copy = labels(user.locale);
   const roleSlug = slugForRoleTitle(user.targetRole);
+  const track = findRoleByTitle(user.targetRole)?.domainId ?? null;
   const sections: DigestSection[] = [];
 
   const jobs = await jobsForRole(user.targetRole);
   if (jobs.length > 0) sections.push({ title: copy.jobs, items: jobs });
 
-  const opportunities = await recentOpportunities();
+  // An opportunity only reaches a digest when it belongs to the track the
+  // reader chose. With no track there is no opportunity section at all: the
+  // reader has not said what their career is about, so a data-analysis
+  // training in their inbox would be a guess, not a recommendation.
+  const opportunities = roleSlug ? await recentOpportunities() : [];
   const matchedOpportunities = opportunities.filter((row) => {
     const created = String(row.created_at ?? '');
     if (created && created < since) return false;
-    const roleSlugs = Array.isArray(row.role_slugs) ? (row.role_slugs as string[]) : [];
-    if (!roleSlug) return true;
-    return roleSlugs.length === 0 || roleSlugs.includes(roleSlug);
+    return opportunityFitsCandidate(
+      {
+        role_slugs: Array.isArray(row.role_slugs) ? (row.role_slugs as string[]) : [],
+        domain_ids: Array.isArray(row.domain_ids) ? (row.domain_ids as string[]) : [],
+      },
+      { roleSlug, track },
+    );
   });
   const opportunityItems = matchedOpportunities.slice(0, 5).map((row) => ({
     title: String(row.title ?? ''),

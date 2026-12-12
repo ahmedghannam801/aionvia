@@ -6,18 +6,22 @@
  * candidate is targeting and the role the source's programme is mapped to,
  * both expressed in the platform's own role vocabulary.
  *
- * Two rules keep this honest:
+ * Three rules keep this honest:
  *
- *   1. An opportunity with no role mapping is not sent to anybody. The
+ *   1. A candidate who has not chosen a track is not told about any
+ *      opportunity. Until they say what their career is about, nothing can be
+ *      "for" them, and a data-analysis training must not land in the inbox of
+ *      someone who never asked for that field.
+ *   2. An opportunity with no role mapping is not sent to anybody. The
  *      pipeline could not establish whose career it concerns, so guessing
  *      would put irrelevant items in real inboxes.
- *   2. A candidate is told once. The notification is keyed by the
+ *   3. A candidate is told once. The notification is keyed by the
  *      opportunity, and the database refuses a second copy.
  */
 
 import { getSupabaseServer } from '../db/supabase.ts';
-import { ROLE_DEFINITION_LIST } from '../../shared/careerRoles.ts';
-import { canonicalUrl } from '../../shared/opportunityMatching.ts';
+import { ROLE_DEFINITION_LIST, findRoleByTitle } from '../../shared/careerRoles.ts';
+import { canonicalUrl, opportunityFitsCandidate } from '../../shared/opportunityMatching.ts';
 
 /** A new opportunity, as the notification pass sees it. */
 export interface NewOpportunity {
@@ -117,13 +121,20 @@ export async function notifyAboutNewOpportunities(
 
   const profiles = (profileRows ?? []) as Array<{ id: string; target_role: string | null }>;
 
-  // Which candidates care about which role slug.
+  // Which candidates care about which role slug, and which track each one
+  // chose. A profile whose role is not in the catalogue has no track either,
+  // so it is left out here rather than matched by a guess: no track means no
+  // opportunity mail.
   const candidatesByRole = new Map<string, string[]>();
+  const trackByProfile = new Map<string, string>();
   for (const profile of profiles) {
-    const title = (profile.target_role ?? '').trim().toLowerCase();
+    const title = (profile.target_role ?? '').trim();
     if (!title) continue;
-    const slug = slugByTitle.get(title) ?? slugForRoleTitle(profile.target_role ?? '');
+    const role = findRoleByTitle(title);
+    const slug = role?.id ?? slugByTitle.get(title.toLowerCase()) ?? slugForRoleTitle(title);
     if (!slug) continue;
+    const track = role?.domainId ?? null;
+    if (track) trackByProfile.set(profile.id, track);
     const list = candidatesByRole.get(slug) ?? [];
     list.push(profile.id);
     candidatesByRole.set(slug, list);
@@ -165,6 +176,17 @@ export async function notifyAboutNewOpportunities(
     const recipients = new Set<string>();
     for (const slug of roleSlugs) {
       for (const profileId of candidatesByRole.get(slug) ?? []) {
+        // The role is the same and, where the opportunity names a track, that
+        // track has to be the candidate's own. A candidate with no track is
+        // never in this map, so nothing reaches them.
+        if (
+          !opportunityFitsCandidate(record, {
+            roleSlug: slug,
+            track: trackByProfile.get(profileId) ?? null,
+          })
+        ) {
+          continue;
+        }
         recipients.add(profileId);
       }
     }

@@ -524,3 +524,52 @@ export function matchesCandidate(
 
   return false;
 }
+
+/**
+ * Whether an opportunity may be pushed to a candidate at all.
+ *
+ * `matchesCandidate` answers "is this worth showing on a page the candidate
+ * opened". This answers the stricter question a message in their inbox has to
+ * pass, and the difference is deliberate:
+ *
+ *   - a candidate who has not picked a track is not sent opportunity mail at
+ *     all, however broad their profile is. They did not say what their career
+ *     is about, so nothing can be "for" them yet;
+ *   - the opportunity has to name the role the candidate is targeting;
+ *   - and when the opportunity names its own track, that track has to be the
+ *     candidate's.
+ *
+ * The rule only ever removes recipients. An opportunity that passed before
+ * still passes when it names the same role and no contradicting track.
+ */
+export interface CandidateTrack {
+  /** The candidate's target role, as a catalogue slug. */
+  roleSlug?: string | null;
+  /** The career track that role belongs to, as a catalogue domain slug. */
+  track?: string | null;
+}
+
+export function opportunityFitsCandidate(
+  opportunity: {
+    role_slugs?: readonly string[] | null;
+    domain_ids?: readonly string[] | null;
+  },
+  candidate: CandidateTrack,
+): boolean {
+  const roleSlug = (candidate.roleSlug ?? '').trim().toLowerCase();
+  if (!roleSlug) return false;
+
+  const slugs = (opportunity.role_slugs ?? [])
+    .map((slug) => slug.trim().toLowerCase())
+    .filter(Boolean);
+  if (slugs.length === 0) return false;
+  if (!slugs.includes(roleSlug)) return false;
+
+  const domains = (opportunity.domain_ids ?? [])
+    .map((domain) => domain.trim().toLowerCase())
+    .filter(Boolean);
+  if (domains.length === 0) return true;
+
+  const track = (candidate.track ?? '').trim().toLowerCase();
+  return Boolean(track) && domains.includes(track);
+}

@@ -20,6 +20,7 @@ import {
   opportunityCta,
   opportunityListing,
   opportunityKey,
+  opportunityFitsCandidate,
 } from '../shared/opportunityMatching.ts';
 
 describe('the matcher keeps the candidate\'s field', () => {
@@ -244,6 +245,62 @@ describe('the same listing is not shown twice', () => {
     assert.deepEqual(
       kept.map((item) => item.id),
       ['a', 'c']
+    );
+  });
+});
+
+describe('an opportunity only reaches a candidate who picked its track', () => {
+  const dataAnalyst = { roleSlug: 'data-analyst', track: 'data' };
+
+  it('accepts the same role when the opportunity names no track', () => {
+    assert.equal(
+      opportunityFitsCandidate({ role_slugs: ['data-analyst'] }, dataAnalyst),
+      true
+    );
+  });
+
+  it('accepts the same role in the same track', () => {
+    assert.equal(
+      opportunityFitsCandidate(
+        { role_slugs: ['data-analyst'], domain_ids: ['data'] },
+        dataAnalyst
+      ),
+      true
+    );
+  });
+
+  it('refuses the same role when the opportunity names another track', () => {
+    assert.equal(
+      opportunityFitsCandidate(
+        { role_slugs: ['data-analyst'], domain_ids: ['technology'] },
+        dataAnalyst
+      ),
+      false
+    );
+  });
+
+  it('refuses a candidate who has not chosen a track', () => {
+    assert.equal(
+      opportunityFitsCandidate({ role_slugs: ['data-analyst'] }, {}),
+      false
+    );
+    assert.equal(
+      opportunityFitsCandidate({ role_slugs: ['data-analyst'] }, { track: 'data' }),
+      false
+    );
+  });
+
+  it('refuses an opportunity that names no role', () => {
+    assert.equal(
+      opportunityFitsCandidate({ role_slugs: [], domain_ids: ['data'] }, dataAnalyst),
+      false
+    );
+  });
+
+  it('refuses another role in the same track', () => {
+    assert.equal(
+      opportunityFitsCandidate({ role_slugs: ['data-scientist'] }, dataAnalyst),
+      false
     );
   });
 });

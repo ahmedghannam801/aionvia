@@ -188,7 +188,7 @@ const COPY: Record<EmailLocale, Copy> = {
     marketingFooter:
       'You are receiving this because you chose to hear about opportunities, learning and updates from Aionvia.',
     sentBecause: 'Sent by Aionvia',
-    needHelp: 'Need help? Reply to this email or contact support.',
+    needHelp: 'Need help? Reach us from the contact page on aionvia.site.',
     noReply: 'This mailbox is not monitored for replies.',
     labels: {
       opportunities: 'Opportunities',
@@ -228,7 +228,7 @@ const COPY: Record<EmailLocale, Copy> = {
     marketingFooter:
       'تصلك هذه الرسالة لأنك اخترت معرفة الفرص والتعلم والتحديثات من Aionvia.',
     sentBecause: 'أُرسلت من Aionvia',
-    needHelp: 'تحتاج مساعدة؟ رُد على هذه الرسالة أو تواصل مع الدعم.',
+    needHelp: 'تحتاج مساعدة؟ تواصل معنا من صفحة الاتصال على aionvia.site.',
     noReply: 'لا تتم متابعة الردود على هذا البريد.',
     labels: {
       opportunities: 'الفرص',
