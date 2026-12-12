@@ -24,6 +24,7 @@ import { getCareerDomainLabel } from '../../../shared/careerDomains.ts';
 import { JOB_SOURCE_LABELS } from '../../../shared/jobs.ts';
 import { floatingStyle, smoothScale, staggerReveal, useFloatingInView } from '../../lib/motion';
 import { BRAND_HOST } from '../../../shared/brand';
+import { heroLine } from '../../../shared/heroCopy.ts';
 
 /**
  * HeroEcosystem — the hero's Career Ecosystem.
@@ -64,7 +65,8 @@ const HERO_ROLE_ID = 'data-analyst';
 const TILT_SPRING = { stiffness: 120, damping: 22, mass: 0.6 };
 
 export const HeroEcosystem: React.FC = () => {
-  const { t } = useCareer();
+  const { t, settings } = useCareer();
+  const lang = settings.language;
   const reduced = useReducedMotion() ?? false;
 
   // The stage is observed so that the drift of the satellites can be paused
@@ -207,7 +209,7 @@ export const HeroEcosystem: React.FC = () => {
                 return (
                   <li key={gap.name} className="flex items-center gap-2">
                     <span className="w-16 shrink-0 truncate text-[9px] font-medium text-[var(--text-secondary)]">
-                      {gap.name}
+                      {heroLine(gap.name, lang)}
                     </span>
                     <span className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-secondary)]">
                       <span
@@ -264,9 +266,11 @@ export const HeroEcosystem: React.FC = () => {
                 </span>
                 <div className="min-w-0">
                   <div className="truncate text-xs font-bold text-[var(--text-primary)]">
-                    {role.title}
+                    {heroLine(role.title, lang)}
                   </div>
-                  <div className="truncate text-[9px] text-[var(--text-muted)]">{domainLabel}</div>
+                  <div className="truncate text-[9px] text-[var(--text-muted)]">
+                    {heroLine(domainLabel, lang)}
+                  </div>
                 </div>
               </div>
 
@@ -289,10 +293,10 @@ export const HeroEcosystem: React.FC = () => {
                     </span>
                     <div className="min-w-0">
                       <div className="truncate text-[11px] font-bold text-[var(--text-primary)]">
-                        {plan.phases[0].title}
+                        {heroLine(plan.phases[0].title, lang)}
                       </div>
                       <div className="mt-0.5 text-[10px] leading-snug text-[var(--text-secondary)]">
-                        {plan.phases[0].goal}
+                        {heroLine(plan.phases[0].goal, lang)}
                       </div>
                     </div>
                   </div>
@@ -309,12 +313,12 @@ export const HeroEcosystem: React.FC = () => {
                   {firstTask && (
                     <>
                       <div className="mt-1.5 text-[11px] font-bold leading-snug text-[var(--text-primary)]">
-                        {firstTask.title}
+                        {heroLine(firstTask.title, lang)}
                       </div>
                       <div className="mt-1 flex items-center gap-2 text-[9px] text-[var(--text-muted)]">
                         <span className="font-mono">{firstTask.estimatedHours}h</span>
                         {firstTask.primarySkillName && (
-                          <span className="truncate">{firstTask.primarySkillName}</span>
+                          <span className="truncate">{heroLine(firstTask.primarySkillName, lang)}</span>
                         )}
                       </div>
                     </>

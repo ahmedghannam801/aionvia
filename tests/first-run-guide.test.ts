@@ -167,3 +167,15 @@ describe('the first-run path speaks the language the visitor chose', () => {
     assert.match(context, /updateSettings\(\{ language: 'ar' \}\)/);
   });
 });
+
+describe('the hero speaks Arabic on the Arabic page', () => {
+  it('translates the plan it shows, and never blanks it', () => {
+    const copy = read('shared/heroCopy.ts');
+    assert.match(copy, /'Data Analyst': 'محلل بيانات'/);
+    assert.match(copy, /return HERO_AR\[text\] \?\? text;/, 'an unknown string must fall back to itself');
+    const hero = read('src/components/landing/HeroEcosystem.tsx');
+    for (const field of ['role.title', 'domainLabel', 'plan.phases[0].title', 'plan.phases[0].goal', 'firstTask.title', 'gap.name']) {
+      assert.ok(hero.includes(`heroLine(${field}, lang)`), `${field} is still printed in English`);
+    }
+  });
+});
