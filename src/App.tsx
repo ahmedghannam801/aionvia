@@ -101,7 +101,9 @@ function AppRoutes() {
     consentRequired,
     consentError,
     setAuthModalOpen,
-    setCopilotOpen, t,} = useCareer();
+    setCopilotOpen,
+    settings,
+    t,} = useCareer();
   const [introOpen, setIntroOpen] = useState(false);
   const [currentView, setCurrentView] = useState<string>(() => {
     // A deep link has to survive a refresh, so the hash is resolved against
@@ -212,10 +214,14 @@ function AppRoutes() {
   // profile's username never reaches the analytics property.
   useEffect(() => {
     const isPublicProfile = Boolean(publicUsername);
-    const meta = routeMetaFor(currentView, { isPublicProfile });
+    // The title and the description follow the interface language, so the tab
+    // reads Arabic in Arabic mode. The language is a dependency: switching it
+    // rewrites the metadata of the view already on screen.
+    const language = settings.language === 'ar' ? 'ar' : 'en';
+    const meta = routeMetaFor(currentView, { isPublicProfile, language });
     applyRouteMeta(meta);
     trackPageView(analyticsPathForRoute(currentView, publicUsername), meta.title);
-  }, [currentView, publicUsername]);
+  }, [currentView, publicUsername, settings.language]);
 
   // Once a session exists, `landing` is no longer a valid in-app view. Leaving
   // it in place made the shell breadcrumb read "Landing" over the dashboard and

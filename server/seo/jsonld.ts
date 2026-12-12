@@ -19,6 +19,7 @@
  *   - `Event` — an opportunity page.
  */
 
+import { LANDING_DESCRIPTION } from '../../shared/seoCopy.ts';
 import {
   SITE_ALTERNATE_NAMES,
   SITE_NAME,
@@ -44,8 +45,11 @@ export function organizationSchema(): Record<string, unknown> {
       height: 630,
     },
     image: ogImageUrl(),
-    description:
-      'Aionvia is an AI-powered career development platform for students and young professionals: goals, skills, roadmaps, CVs, job applications and interview practice in one workspace.',
+    // The same sentence the page's meta description carries. Two copies of it
+    // drifted apart once already: the meta tag said "career operating system"
+    // while this block said "career development platform", so the served page
+    // and the running application disagreed about what the site is.
+    description: LANDING_DESCRIPTION,
     // Ties the site to the brand's real profiles so a search engine or an
     // assistant can tell this Aionvia from any other use of the name.
     ...(SITE_ORGANIZATION.sameAs.length > 0

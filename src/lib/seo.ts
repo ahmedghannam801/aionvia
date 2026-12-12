@@ -23,6 +23,8 @@
  * link and a bookmark are all distinguishable.
  */
 
+import { LANDING_DESCRIPTION, LANDING_TITLE } from '../../shared/seoCopy';
+import { AR_VIEW_META } from './seoArabic';
 import {
   BRAND_ALTERNATE_NAMES,
   BRAND_NAME,
@@ -98,9 +100,8 @@ export interface RouteMeta {
  */
 const VIEW_META: Record<string, { title: string; description: string }> = {
   landing: {
-    title: `Aionvia — Turn Your Ambition Into a Career Plan`,
-    description:
-      'Aionvia is an AI-powered career operating system for students and young professionals: goals, skills, roadmaps, CVs, job applications, interview practice and volunteering opportunities in one bilingual workspace.',
+    title: LANDING_TITLE,
+    description: LANDING_DESCRIPTION,
   },
   onboarding: {
     title: `Set up your career plan | ${SITE_NAME}`,
@@ -141,6 +142,21 @@ const VIEW_META: Record<string, { title: string; description: string }> = {
     title: `Skills centre | ${SITE_NAME}`,
     description:
       'Track your skills, see the level you have reached in each of them, and find the gap between that and the role you are targeting.',
+  },
+  assessment: {
+    title: `Skill assessment | ${SITE_NAME}`,
+    description:
+      'Measure where each skill actually stands with a scored assessment, so the gap you are closing is the real one.',
+  },
+  experiences: {
+    title: `Experience | ${SITE_NAME}`,
+    description:
+      'Your work, volunteering and education in one record, with the evidence that backs each entry.',
+  },
+  'job-discovery': {
+    title: `Discover jobs | ${SITE_NAME}`,
+    description:
+      'Roles and training matched to the skills your target role asks for, so you apply where your record fits.',
   },
   learning: {
     title: `Learning hub | ${SITE_NAME}`,
@@ -234,13 +250,18 @@ const PUBLIC_PROFILE_META = {
  */
 export function routeMetaFor(
   view: string,
-  options: { isPublicProfile?: boolean } = {}
+  options: { isPublicProfile?: boolean; language?: 'en' | 'ar' } = {}
 ): RouteMeta {
   const isPublicProfile = options.isPublicProfile === true;
   const entry = isPublicProfile ? PUBLIC_PROFILE_META : VIEW_META[view];
 
-  const title = entry?.title ?? `${SITE_NAME}`;
+  // The tab, the bookmark and the share card follow the interface language.
+  // A view with no Arabic twin falls back to English rather than to nothing.
+  const arabic = options.language === 'ar' ? AR_VIEW_META[view] : undefined;
+
+  const title = arabic?.title ?? entry?.title ?? `${SITE_NAME}`;
   const description =
+    arabic?.description ??
     entry?.description ??
     'Aionvia is an AI-powered career operating system: goals, skills, roadmaps, CVs, job applications and interview practice in one workspace.';
 
