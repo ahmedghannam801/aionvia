@@ -8519,6 +8519,10 @@ app.get('/refund-policy', publicPageHandler);
 app.get('/refund-policy/ar', publicPageHandler);
 app.get('/careers', publicPageHandler);
 app.get('/careers/:slug', publicPageHandler);
+// The Arabic twin of a role page. Registered separately because a two-segment
+// path does not match the one-segment pattern above, and the reader who
+// follows an /ar link should not meet a bare Express 404.
+app.get('/careers/:slug/ar', publicPageHandler);
 app.get('/learning', publicPageHandler);
 app.get('/learning/course/:id', publicPageHandler);
 app.get('/learning/category/:slug', publicPageHandler);

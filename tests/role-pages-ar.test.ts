@@ -11,6 +11,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { alternatesFor, resolvePublicPage } from '../server/seo/publicPages.ts';
 
 const SITE = 'https://aionvia.site';
@@ -56,5 +60,17 @@ describe('the Arabic role page', () => {
 
   test('a role that does not exist still resolves to nothing', async () => {
     assert.ok(!(await resolvePublicPage('/careers/no-such-role/ar')));
+  });
+});
+
+describe('the route to it', () => {
+  // A page the renderer can build is still a 404 if nothing serves it: the
+  // Arabic address is two segments deep, and the one-segment Express pattern
+  // does not match it. The registration is checked here so that a renderer
+  // change cannot quietly take the page offline again.
+  test('the application serves the two-segment Arabic address', () => {
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+    const source = readFileSync(resolve(root, 'app.ts'), 'utf8');
+    assert.match(source, /app\.get\('\/careers\/:slug\/ar', publicPageHandler\)/);
   });
 });
