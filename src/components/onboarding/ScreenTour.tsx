@@ -47,7 +47,14 @@ export const ScreenTour: React.FC<{
       // tour. The last step missing means this screen has nothing to say, and
       // the tour stays quiet without being marked as seen.
       setRing(null);
-      if (index < steps.length - 1) setIndex(index + 1);
+      // Move on only to a step that is genuinely on this screen right now.
+      // Advancing on the first miss was how the tour lost a dashboard that
+      // was still drawing its skeletons: it skipped to a block that a brand
+      // new account does not have, and then had nowhere left to go.
+      const later = steps.findIndex(
+        (entry, position) => position > index && document.querySelector(entry.target)
+      );
+      if (later > -1) setIndex(later);
       return;
     }
     setRing({ top: box.top, left: box.left, width: box.width, height: box.height });
