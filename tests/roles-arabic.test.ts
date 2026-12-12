@@ -113,3 +113,48 @@ describe('a role page carries the English title in brackets', () => {
     assert.equal(translate('Staff Engineer', 'ar'), 'Staff Engineer');
   });
 });
+
+describe('every role card is Arabic where a card shows text', () => {
+  const bands = CAREER_ROLES.map((role) => ({ role, arabic: translate(role.salaryRange, 'ar') }));
+  const lines = CAREER_ROLES.map((role) => ({
+    role,
+    arabic: translate(role.experienceExpectation, 'ar'),
+  }));
+
+  test('titles, salary bands and experience lines are all translated', () => {
+    const missing = [
+      ...CAREER_ROLES.filter((role) => translate(role.title, 'ar') === role.title).map(
+        (role) => `${role.id}: title`
+      ),
+      ...bands.filter((entry) => entry.arabic === entry.role.salaryRange).map(
+        (entry) => `${entry.role.id}: salary band`
+      ),
+      ...lines
+        .filter((entry) => entry.arabic === entry.role.experienceExpectation)
+        .map((entry) => `${entry.role.id}: experience line`),
+    ];
+    assert.deepEqual(missing, []);
+  });
+
+  test('a translated band keeps the source figures and the currency', () => {
+    // The band is a US figure in dollars. Translating it must not move a
+    // number, and it must not turn into a local currency.
+    const wrong: string[] = [];
+    for (const { role, arabic } of bands) {
+      const englishFigures = role.salaryRange.match(/\d[\d,]*/g) ?? [];
+      const arabicFigures = arabic.match(/\d[\d,]*/g) ?? [];
+      if (englishFigures.join(',') !== arabicFigures.join(',')) {
+        wrong.push(`${role.id}: ${englishFigures.join(',')} became ${arabicFigures.join(',')}`);
+      }
+      if (/جنيه|ريال|درهم|EGP/.test(arabic)) wrong.push(`${role.id}: local currency introduced`);
+    }
+    assert.deepEqual(wrong, []);
+  });
+
+  test('the experience lines keep one shape', () => {
+    // They sit next to each other in a list, so a range reads the same way
+    // every time rather than drifting into digits on some cards.
+    const odd = lines.filter(({ arabic }) => /\d\s*-\s*\d/.test(arabic)).map(({ role }) => role.id);
+    assert.deepEqual(odd, [], 'a range written with digits instead of words');
+  });
+});
