@@ -114,6 +114,7 @@ function isSeoPath(pathname: string): boolean {
   // SPA shell instead of the document.
   if (
     pathname === '/about' ||
+    pathname === '/about/ar' ||
     pathname === '/privacy' ||
     pathname === '/privacy/ar' ||
     pathname === '/terms'

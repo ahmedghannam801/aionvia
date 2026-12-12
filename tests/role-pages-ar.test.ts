@@ -280,6 +280,25 @@ describe('every Arabic public address reaches the handler', () => {
     '/opportunities/opp-1/ar',
   ];
 
+  test('each one is forwarded by the Pages worker, not left to the app shell', () => {
+    // The worker has its own allowlist of server-rendered paths; a path that
+    // misses it falls through to the single-page application and answers with
+    // the shell's own 404.
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+    const source = readFileSync(resolve(root, 'worker/index.ts'), 'utf8');
+    const prefixes = [...source.matchAll(/'\/(careers|learning|opportunities)'/g)].length;
+    assert.ok(prefixes > 0, 'no public prefixes found in the worker');
+    for (const path of ARABIC_PATHS) {
+      const coveredByPrefix = ['/careers', '/learning', '/opportunities'].some(
+        (prefix) => path === prefix || path.startsWith(`${prefix}/`)
+      );
+      assert.ok(
+        coveredByPrefix || source.includes(`pathname === '${path}'`),
+        `the worker does not forward ${path}`
+      );
+    }
+  });
+
   test('each one matches a registered route', () => {
     const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
     const source = readFileSync(resolve(root, 'app.ts'), 'utf8');
