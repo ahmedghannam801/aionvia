@@ -53,8 +53,18 @@ export const ScreenTour: React.FC<{
     setRing({ top: box.top, left: box.left, width: box.width, height: box.height });
   }, [step.target, index, steps.length]);
 
+  // A screen that is still loading its data has no target yet. The tour waits
+  // for it instead of giving up on the first look: the dashboard draws its
+  // skeleton first and its cards a moment later, and a tour that ran at the
+  // first frame would find nothing and stay silent for good.
   useEffect(() => {
-    const timer = window.setTimeout(measure, 220);
+    let attempts = 0;
+    const tick = () => {
+      attempts += 1;
+      measure();
+      if (attempts < 12) timer = window.setTimeout(tick, 400);
+    };
+    let timer = window.setTimeout(tick, 260);
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', measure, true);
     return () => {
