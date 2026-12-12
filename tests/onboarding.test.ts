@@ -46,21 +46,21 @@ describe('persisted onboarding state', () => {
       join(REPO_ROOT, 'src', 'components', 'views', 'SettingsView.tsx'),
       'utf-8'
     );
-    const tour = readFileSync(
-      join(REPO_ROOT, 'src', 'components', 'onboarding', 'InteractiveTourModal.tsx'),
+    const guide = readFileSync(
+      join(REPO_ROOT, 'src', 'components', 'onboarding', 'FirstRunGuide.tsx'),
       'utf-8'
     );
 
-    // The reopen path is the tour event, and the tour listens for it and
-    // starts again from the first step.
+    // The reopen path is the guide event. Settings asks for the guide, the
+    // guide listens for the same event and starts again from the first card.
     assert.match(settings, /Show me around again/);
     assert.match(
       settings,
-      /new CustomEvent\('careerdev4ai:open-tour', \{ detail: \{ restart: true \} \}\)/,
-      'the Settings button must ask for the tour to start from the beginning'
+      /new CustomEvent\('careerdev4ai:open-guide'/,
+      'the Settings button must ask for the guide to start from the beginning'
     );
-    assert.match(tour, /addEventListener\('careerdev4ai:open-tour'/);
-    assert.match(tour, /if \(detail\?\.restart\) \{/);
+    assert.match(guide, /addEventListener\('careerdev4ai:open-guide'/);
+    assert.match(guide, /if \(open\) setIndex\(0\);/);
 
     // The profile status is deliberately NOT set to 'started' here. That
     // status is what `shouldForceOnboarding` reads, so setting it would drag
@@ -69,7 +69,7 @@ describe('persisted onboarding state', () => {
     assert.doesNotMatch(
       settings,
       /onboardingStatus:\s*'started'/,
-      'repeating the tour must not change the onboarding status'
+      'replaying the guide must not change the onboarding status'
     );
   });
 });

@@ -345,13 +345,13 @@ export const SettingsView: React.FC<{ onNavigate?: (view: string) => void }> = (
         <div>
           <div className="text-sm font-semibold text-[var(--text-primary)]">{t('Getting started')}</div>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            {t('Show me around again. The tour will start from the beginning.')}
+            {t('The guide will start from the beginning.')}
           </p>
         </div>
         <button
           type="button"
           onClick={() => {
-            window.dispatchEvent(new CustomEvent('careerdev4ai:open-tour', { detail: { restart: true } }));
+            window.dispatchEvent(new CustomEvent('careerdev4ai:open-guide', { detail: { restart: true } }));
           }}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-secondary)]"
         >

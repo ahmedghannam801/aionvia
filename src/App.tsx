@@ -16,9 +16,7 @@ import { LandingView } from './components/views/LandingView';
 import { Logo } from './components/brand/Logo';
 import { Skeleton } from './components/ui/Skeleton';
 import { ViewErrorBoundary } from './components/ui/ViewErrorBoundary';
-import { GuidedTour, GUIDES, type GuideDefinition, type GuideKey } from './components/onboarding/GuidedTour';
-import { InteractiveTourModal } from './components/onboarding/InteractiveTourModal';
-import { fetchDismissedGuides } from './lib/personalizationApi';
+import { FirstRunGuideHost } from './components/onboarding/FirstRunGuide';
 import { buildRouteHash, isKnownRoute, parseRouteHash, resolveRouteAlias, resolveRouteId } from './lib/routing';
 import { refreshRoute } from './lib/useRouteParams';
 import { analyticsPathForRoute, trackPageView } from './lib/analytics';
@@ -119,8 +117,6 @@ function AppRoutes() {
   const [publicUsername, setPublicUsername] = useState<string | null>(
     readPublicProfileUsername
   );
-  const [tourOpen, setTourOpen] = useState(false);
-
   const navigateTo = (view: string) => {
     // A view that has moved inside another one is navigated to where it
     // lives now, so the navigation never points at a screen that is gone.
@@ -260,41 +256,6 @@ function AppRoutes() {
     }
   }, [currentUser, isHydrated, forceOnboarding, currentView, setActiveView]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const checkTourState = async () => {
-      // The guide state belongs to a signed-in candidate, and the tour is only
-      // ever offered to one on the dashboard. Asking for it as a visitor only
-      // earns a 401 and a red line in the console on the public landing page.
-      if (!currentUser) return;
-      try {
-        const dismissed = await fetchDismissedGuides();
-        if (cancelled) return;
-        const local = localStorage.getItem('careerdev4ai_product_tour_state');
-        let localDismissed = false;
-        if (local) {
-          try {
-            localDismissed = Boolean(JSON.parse(local)?.tourDismissed);
-          } catch {}
-        }
-        if (!dismissed.includes('product_tour') && !localDismissed && currentUser && !forceOnboarding && currentView === 'dashboard') {
-          setTourOpen(true);
-        }
-      } catch {}
-    };
-
-    void checkTourState();
-
-    const handleOpenTourEvent = () => {
-      setTourOpen(true);
-    };
-
-    window.addEventListener('careerdev4ai:open-tour', handleOpenTourEvent);
-    return () => {
-      cancelled = true;
-      window.removeEventListener('careerdev4ai:open-tour', handleOpenTourEvent);
-    };
-  }, [currentUser, forceOnboarding, currentView]);
 
   // B.4 finding C-1 (session gate).
   //
@@ -473,127 +434,18 @@ function AppRoutes() {
           <ViewErrorBoundary resetKey={currentView}>{renderView()}</ViewErrorBoundary>
         </Suspense>
       </AppShell>
-      {/* The first-use tour. It is mounted outside the shell so it can sit
-          over the whole application, and it remembers that it has been
-          seen on the server. */}
-      <GuidedTourHost currentView={currentView} suppressed={tourOpen} />
+      {/* The first-run guide. It is mounted outside the shell so it can sit
+          over the whole application, it decides for itself whether this
+          account has already seen it, and the answer is kept on the server. */}
+      <FirstRunGuideHost />
       {/* The contextual feedback invitation. It decides for itself whether
           this view and this account are eligible, and it never opens over a
           dialog. */}
       <FeedbackInvitationHost currentView={currentView} />
-      <InteractiveTourModal
-        isOpen={tourOpen}
-        onClose={() => setTourOpen(false)}
-        currentView={currentView}
-        onNavigate={navigateTo}
-      />
       {/* B.4 finding C-2: the AuthModal existed and was fully functional but
           was never mounted, so there was no way to sign in or sign up. */}
       <AuthModal />
     </>
-  );
-}
-
-/**
- * Shows the guided tour for the screen the user is on, once.
- *
- * The dismissal is stored on the server, so a tour does not reappear on the
- * next device, and a tour that has already been seen is never shown again.
- */
-function GuidedTourHost({
-  currentView,
-  suppressed = false,
-}: {
-  currentView: string;
-  /**
-   * True while another first-use tour is on screen.
-   *
-   * Two tours used to open on top of each other — the product tour and the
-   * per-screen guide — and the second one covered the first one's controls.
-   * The per-screen guide now waits: there is only ever one tour at a time.
-   */
-  suppressed?: boolean;
-}) {
-  const { settings, t } = useCareer();
-  const [dismissed, setDismissed] = useState<string[]>([]);
-  const [activeGuide, setActiveGuide] = useState<GuideDefinition | null>(null);
-  /**
-   * Whether the first-use product tour has been dealt with.
-   *
-   * Until it has been completed or skipped, the per-screen guides stay out of
-   * the way: the product tour already walks through the same screens, and two
-   * onboarding layers competing for the same click is not onboarding.
-   */
-  const [productTourSettled, setProductTourSettled] = useState(false);
-
-  // Which screen each tour belongs to.
-  const VIEW_TO_GUIDE: Record<string, GuideKey> = {
-    dashboard: 'dashboard',
-    roadmap: 'roadmap',
-    learning: 'learning',
-    projects: 'projects',
-    volunteer: 'volunteer',
-    'cv-studio': 'cv',
-    skills: 'skills',
-  };
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchDismissedGuides()
-      .then((keys) => {
-        if (!cancelled) {
-          setDismissed(keys);
-          let localDismissed = false;
-          try {
-            const raw = localStorage.getItem('careerdev4ai_product_tour_state');
-            localDismissed = Boolean(raw && JSON.parse(raw)?.tourDismissed);
-          } catch {
-            localDismissed = false;
-          }
-          setProductTourSettled(localDismissed || keys.includes('product_tour'));
-        }
-      })
-      .catch(() => {
-        // A failure here only means the tour may be offered again.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    const guideKey = VIEW_TO_GUIDE[currentView];
-    if (!guideKey || suppressed || !productTourSettled) {
-      setActiveGuide(null);
-      return;
-    }
-    if (dismissed.includes(guideKey)) {
-      setActiveGuide(null);
-      return;
-    }
-    const definition = GUIDES.find((guide) => guide.key === guideKey) ?? null;
-    setActiveGuide(definition);
-  }, [currentView, dismissed, productTourSettled, suppressed]);
-
-  const close = () => {
-    setActiveGuide(null);
-    setDismissed((current) => [...new Set([...current, activeGuide?.key ?? ''])]);
-  };
-
-  return (
-    <GuidedTour
-      guide={activeGuide}
-      onClose={close}
-      language={settings.language}
-      labels={{
-        next: t('Next'),
-        back: t('Back'),
-        done: t('Done'),
-        close: t('Close'),
-        step: t('Step'),
-        skip: t('Skip tour'),
-      }}
-    />
   );
 }
 

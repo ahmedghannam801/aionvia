@@ -15,27 +15,15 @@ export interface GuideDismissal {
   dismissedAt: string;
 }
 
-/** The guide keys the product knows about. */
-export const GUIDE_KEYS = [
-  'dashboard',
-  'roadmap',
-  'learning',
-  'projects',
-  'volunteer',
-  'cv',
-  'skills',
-  'product_tour',
-  'tour_welcome',
-  'tour_dashboard',
-  'tour_career-planning',
-  'tour_roadmap',
-  'tour_learning',
-  'tour_skills',
-  'tour_projects',
-  'tour_opportunities',
-  'tour_career-tools',
-  'tour_profile-progress',
-] as const;
+/**
+ * The guide keys the product knows about.
+ *
+ * There is one guide left: the first-run guide a new account sees once. The
+ * per-screen coach marks and the chaptered product tour that used to live here
+ * were removed, and their keys with them, so a stale key cannot be written
+ * again. Rows already stored under those keys are inert: nothing reads them.
+ */
+export const GUIDE_KEYS = ['first_run'] as const;
 
 export type GuideKey = (typeof GUIDE_KEYS)[number];
 

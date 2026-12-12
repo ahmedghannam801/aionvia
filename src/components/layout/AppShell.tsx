@@ -540,12 +540,12 @@ export const AppShell: React.FC<AppShellProps> = ({ currentView, onNavigate, chi
                       <button
                         onClick={() => {
                           setUserMenuOpen(false);
-                          window.dispatchEvent(new CustomEvent('careerdev4ai:open-tour', { detail: { restart: true } }));
+                          window.dispatchEvent(new CustomEvent('careerdev4ai:open-guide', { detail: { restart: true } }));
                         }}
                         className="w-full px-4 py-2.5 text-start text-xs font-semibold text-[var(--color-primary-text)] hover:bg-[var(--accent-surface)] flex items-center gap-2 border-t border-[var(--border-subtle)]"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-[var(--color-primary-text)]" />
-                        <span>{t('Interactive Product Tour')}</span>
+                        <span>{t('Getting started guide')}</span>
                       </button>
                       <button
                         onClick={() => { setUserMenuOpen(false); logout(); }}

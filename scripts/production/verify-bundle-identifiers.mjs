@@ -84,13 +84,12 @@ for (const key of [
   'careerdev4ai.credits',
   'careerdev4ai.roadmap.nodes',
   'careerdev4ai.roadmap.view',
-  'careerdev4ai_product_tour_state',
   'careerdev4ai_feedback_invited:',
 ]) {
   check(`the bundle keeps the storage key "${key}"`, bundle.includes(key));
 }
 
-check('the bundle keeps the guided-tour event name', bundle.includes('careerdev4ai:open-tour'));
+check('the bundle keeps the guide event name', bundle.includes('careerdev4ai:open-guide'));
 check('the bundle carries the new origin', bundle.includes('https://aionvia.pages.dev'));
 check('the bundle carries no legacy origin', !bundle.includes('careerdev4ai.pages.dev'));
 
