@@ -71,6 +71,7 @@ export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
     { path: '/refund-policy', priority: 0.4, changefreq: 'yearly' },
     { path: '/refund-policy/ar', priority: 0.3, changefreq: 'yearly' },
     { path: '/privacy', priority: 0.3, changefreq: 'yearly' },
+    { path: '/privacy/ar', priority: 0.3, changefreq: 'yearly' },
     // The Terms are listed only once they are published. An unpublished legal
     // document must never be offered to a crawler.
     ...(hasApprovedTerms()
