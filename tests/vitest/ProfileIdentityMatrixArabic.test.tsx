@@ -64,3 +64,13 @@ describe('the values the profile matrix shows', () => {
     }
   });
 });
+
+describe('the empty summary card', () => {
+  it('asks for a summary in Arabic, and names the button the way the UI names it', () => {
+    const sentence =
+      'No professional summary provided yet. Click "Suggest with AI" to generate a calibrated summary.';
+    const translated = translate(sentence, 'ar');
+    expect(translated).not.toBe(sentence);
+    expect(translated).toContain('اقترح بمساعدة الذكاء الاصطناعي');
+  });
+});

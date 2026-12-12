@@ -214,4 +214,8 @@ export const profileAr: Record<string, string> = {
     'يحلّل Gemini وظيفتك المستهدفة ({role})، وسجلات خبرتك، ومهاراتك المُقيَّمة لصياغة ملخّص تنفيذي أصيل. وأنت تراجع وتعتمد قبل الحفظ.',
   'Gemini analyzes your experience entries and assessed skills to synthesize an authentic executive summary. You review and approve before saving.':
     'يحلّل Gemini سجلات خبرتك ومهاراتك المُقيَّمة لصياغة ملخّص تنفيذي أصيل. وأنت تراجع وتعتمد قبل الحفظ.',
+  // The empty state under the summary card. It was printed raw, so an Arabic
+  // profile with no summary yet read an English sentence.
+  'No professional summary provided yet. Click "Suggest with AI" to generate a calibrated summary.':
+    'لا يوجد ملخّص مهني بعد. اضغط «اقترح بمساعدة الذكاء الاصطناعي» لتوليد ملخّص مضبوط على ملفك.',
 };

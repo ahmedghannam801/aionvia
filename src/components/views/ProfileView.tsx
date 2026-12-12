@@ -1091,7 +1091,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
         </div>
 
         <p className="text-sm text-[var(--text-secondary)] leading-relaxed bg-[var(--surface-secondary)]/40 p-4 rounded-xl border border-[var(--border-subtle)]">
-          {profile.professionalSummary || 'No professional summary provided yet. Click "Suggest with AI" to generate a calibrated summary.'}
+          {profile.professionalSummary || t('No professional summary provided yet. Click "Suggest with AI" to generate a calibrated summary.')}
         </p>
       </div>
 
