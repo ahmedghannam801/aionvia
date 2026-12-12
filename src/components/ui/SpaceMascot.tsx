@@ -103,6 +103,45 @@ function holdsContent(start: Element | null, page: Element): boolean {
   return false;
 }
 
+/** How far from the drawing a control has to stay, in CSS pixels. */
+const CONTROL_CLEARANCE = 32;
+
+/** Whether the element under a point is something a person can press. */
+function isControl(element: Element | null): boolean {
+  if (!element) return false;
+  return Boolean(
+    element.closest(
+      'a, button, input, select, textarea, label, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [onclick]'
+    )
+  );
+}
+
+/**
+ * Whether a control sits within reach of where the drawing would stand.
+ *
+ * The empty region is the largest one, so something always borders it: the
+ * question is only how close. A character a few pixels from a button reads as
+ * part of the button, so the ring around the drawing is checked before it is
+ * drawn, and a region that cannot keep its distance is refused.
+ */
+function controlWithinReach(
+  box: { left: number; top: number; right: number; bottom: number },
+  clearance: number
+): boolean {
+  const step = 12;
+  const points: [number, number][] = [];
+  for (let x = box.left - clearance; x <= box.right + clearance; x += step) {
+    points.push([x, box.top - clearance], [x, box.bottom + clearance]);
+  }
+  for (let y = box.top - clearance; y <= box.bottom + clearance; y += step) {
+    points.push([box.left - clearance, y], [box.right + clearance, y]);
+  }
+  return points.some(([x, y]) => {
+    if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) return false;
+    return isControl(document.elementFromPoint(x, y));
+  });
+}
+
 interface Placement {
   /** Distance from the top of the page to the top of the drawing. */
   top: number;
@@ -185,11 +224,21 @@ export const SpaceMascot: React.FC<SpaceMascotProps> = ({ view }) => {
     // offset is measured from the page's trailing edge: the right edge in a
     // left-to-right page, the left edge in Arabic.
     const rtl = window.getComputedStyle(page).direction === 'rtl';
+    const boxTop = regionBottom - inset - size;
+    const inlineEnd = (rtl ? regionLeft - bounds.left : bounds.right - regionRight) + inset;
+    const box = {
+      left: rtl ? regionLeft + inset : regionRight - inset - size,
+      right: rtl ? regionLeft + inset + size : regionRight - inset,
+      top: boxTop,
+      bottom: boxTop + size,
+    };
+    if (controlWithinReach(box, CONTROL_CLEARANCE)) {
+      setPlacement(null);
+      return;
+    }
     setPlacement({
-      top: Math.round(regionBottom - inset - size - bounds.top),
-      insetInlineEnd: Math.round(
-        (rtl ? regionLeft - bounds.left : bounds.right - regionRight) + inset
-      ),
+      top: Math.round(boxTop - bounds.top),
+      insetInlineEnd: Math.round(inlineEnd),
       size,
     });
   }, []);

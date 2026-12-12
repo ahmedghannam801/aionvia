@@ -263,6 +263,21 @@ describe('where the mascot appears', () => {
     }
   });
 
+  it('keeps the second appearance out of reach of a control', () => {
+    const component = read('src/components/ui/SpaceMascot.tsx');
+    assert.match(
+      component,
+      /controlWithinReach/,
+      'the space around the drawing must be checked for controls before it is drawn'
+    );
+    assert.match(
+      component,
+      /CONTROL_CLEARANCE/,
+      'the clearance must be a stated distance, not a guess'
+    );
+    assert.match(component, /isControl/, 'what counts as a control must be named');
+  });
+
   it('shrinks the drawing and its floor on a phone, never the rule', () => {
     const desktop = spaceMascotMetrics(1440);
     const phone = spaceMascotMetrics(390);
