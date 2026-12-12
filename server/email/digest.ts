@@ -16,6 +16,7 @@ import { ROLE_DEFINITION_LIST, findRoleByTitle } from '../../shared/careerRoles.
 import { opportunityFitsCandidate } from '../../shared/opportunityMatching.ts';
 import { searchAllJobs } from '../jobs/feed.ts';
 import { enqueueEmailForUser } from './queue.ts';
+import { arabicCount } from '../../shared/arabicCount.ts';
 import type { EmailPreferencesRow } from './preferences.ts';
 
 export interface DigestItem {
@@ -99,8 +100,15 @@ function labels(locale: 'en' | 'ar') {
         preheaderWeekly: 'حصيلة أسبوعك وفرص الأسبوع القادم.',
         messageDaily: 'اخترنا لك عدداً صغيراً من العناصر المناسبة لهدفك المهني.',
         messageWeekly: 'هذا ما تحرك هذا الأسبوع، وما يستحق أن تبدأ به الأسبوع القادم.',
+        // The number decides the noun's form; the same helper the public pages
+        // use, so the two cannot drift apart.
         progressLine: (completed: number, progress: number) =>
-          `أكملت ${completed} عنصراً، ولديك ${progress} قيد التقدم.`,
+          `أكملت ${arabicCount(completed, {
+            one: 'عنصر واحد',
+            dual: 'عنصران',
+            plural: 'عناصر',
+            accusative: 'عنصرًا',
+          })}، ولديك ${progress} قيد التقدم.`,
       }
     : {
         jobs: 'New jobs',

@@ -33,7 +33,7 @@ export async function sendEventEmail(input: EventEmailInput): Promise<void> {
 
 export async function sendSecurityAlert(
   userId: string,
-  input: { event: string; title: string; message: string; detail?: string },
+  input: { event: string; line: 'security.password_changed' | 'security.email_changed'; detail?: string },
 ): Promise<void> {
   await sendEventEmail({
     userId,
@@ -41,12 +41,13 @@ export async function sendSecurityAlert(
     category: 'security',
     idempotencyKey: `security:${input.event}:${userId}:${new Date().toISOString().slice(0, 13)}`,
     payload: {
-      title: input.title,
-      message: input.message,
+      // A line key, not a sentence: the words are chosen when the email is
+      // rendered, in the reader's language.
+      line: { key: input.line },
       detail: input.detail,
       occurredAt: new Date().toISOString(),
       actionUrl: 'https://aionvia.site/#/settings?tab=security',
-      actionLabel: 'Review account security',
+      action: 'security',
     },
   });
 }
@@ -61,12 +62,14 @@ export async function sendAssessmentResult(
     category: 'assessment_updates',
     idempotencyKey: `assessment:${userId}:${input.resultId ?? input.skillName}:${input.score}`,
     payload: {
-      title: `${input.skillName}: ${input.score}%`,
-      message: `Your assessment for ${input.skillName} was recorded.`,
+      line: {
+        key: 'assessment.recorded',
+        vars: { skill: input.skillName, score: input.score },
+      },
       score: `${input.score}%`,
       nextStep: input.nextStep ?? 'Review the skill evidence and pick the next learning step.',
       actionUrl: 'https://aionvia.site/#/skills',
-      actionLabel: 'View skill evidence',
+      action: 'evidence',
     },
   });
 }
@@ -88,7 +91,14 @@ export async function sendApplicationUpdate(
     category: 'application_updates',
     idempotencyKey: `application:${input.applicationId}:${input.stage}`,
     payload: {
-      title: `${input.role || 'Application'} at ${input.company || 'a company'} — ${input.stage}`,
+      line: {
+        key: 'application.stage_changed',
+        vars: {
+          role: input.role || '',
+          company: input.company || '',
+          stage: input.stage,
+        },
+      },
       message:
         input.previousStage && input.previousStage !== input.stage
           ? `Your application moved from ${input.previousStage} to ${input.stage}.`
@@ -98,7 +108,7 @@ export async function sendApplicationUpdate(
       stage: input.stage,
       nextStep: input.nextStep,
       actionUrl: 'https://aionvia.site/#/applications',
-      actionLabel: 'Open applications',
+      action: 'applications',
     },
   });
 }
@@ -115,10 +125,10 @@ export async function sendLearningCompleted(
     payload: {
       subject: `You completed ${input.courseTitle}`,
       title: input.courseTitle,
-      message: 'Nice work. The completion is recorded in your learning progress and can be used as evidence.',
+      line: { key: 'learning.completed' },
       provider: input.provider,
       actionUrl: 'https://aionvia.site/#/learning',
-      actionLabel: 'Open learning hub',
+      action: 'learning',
     },
   });
 }
@@ -139,14 +149,14 @@ export async function sendInterviewFeedback(
     category: 'interview_updates',
     idempotencyKey: `interview:${input.kind}:${input.sessionId}`,
     payload: {
-      title: input.role ? `Interview feedback: ${input.role}` : 'Your interview feedback is ready',
+      line: { key: 'interview.feedback', vars: { role: input.role ?? '' } },
       message:
         input.summary ??
         'Your interview has been evaluated. Open the feedback to see what to keep and what to practise next.',
       role: input.role,
       score: input.score === undefined ? undefined : `${Math.round(input.score)}%`,
       actionUrl: 'https://aionvia.site/#/interviews',
-      actionLabel: 'View feedback',
+      action: 'feedback',
     },
   });
 }
@@ -156,8 +166,6 @@ export async function sendRoadmapUpdate(
   input: {
     roadmapId?: string;
     taskId?: string;
-    title: string;
-    message: string;
     progress?: string;
   },
 ): Promise<void> {
@@ -165,13 +173,12 @@ export async function sendRoadmapUpdate(
     userId,
     template: 'roadmap_update',
     category: 'roadmap_updates',
-    idempotencyKey: `roadmap:${input.roadmapId ?? userId}:${input.taskId ?? input.title}`,
+    idempotencyKey: `roadmap:${input.roadmapId ?? userId}:${input.taskId ?? 'update'}`,
     payload: {
-      title: input.title,
-      message: input.message,
+      line: { key: 'roadmap.task_completed' },
       progress: input.progress,
       actionUrl: 'https://aionvia.site/#/roadmap',
-      actionLabel: 'Open roadmap',
+      action: 'roadmap',
     },
   });
 }
@@ -186,10 +193,9 @@ export async function sendProjectUpdate(
     category: 'project_updates',
     idempotencyKey: `project:${input.projectId}:${input.title}`,
     payload: {
-      title: input.title,
-      message: input.message,
+      line: { key: 'project.updated', vars: { title: input.title, message: input.message } },
       actionUrl: 'https://aionvia.site/#/projects',
-      actionLabel: 'Open projects',
+      action: 'projects',
     },
   });
 }
@@ -236,10 +242,14 @@ export async function sendBillingEmail(input: {
       amount: input.amount,
       reference: input.reference,
       reason: input.reason,
-      message: input.message,
+      // The line is chosen per template and per language; a caller's own words
+      // win only when it has something specific to say.
+      ...(input.message
+        ? { message: input.message }
+        : { line: { key: `billing.${input.template}`, vars: { planName: input.planName ?? '' } } }),
       date: new Date().toISOString().slice(0, 10),
       actionUrl: 'https://aionvia.site/#/settings?tab=subscription',
-      actionLabel: 'Open subscription',
+      action: 'subscription',
     },
   });
 }

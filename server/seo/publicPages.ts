@@ -23,6 +23,7 @@
  */
 
 import { CAREER_DOMAINS, getCareerDomain } from '../../shared/careerDomains.ts';
+import { hasPlaceLabelAr, placeLabelAr } from '../../shared/emailLabels.ts';
 import {
   BUSINESS_CONTACT,
   BUSINESS_EMAIL,
@@ -538,73 +539,9 @@ const OPPORTUNITY_TYPE_AR: Record<string, string> = {
   engineering: 'هندسة',
 };
 
-/** The Arabic names of the places the catalogue records. */
-const OPPORTUNITY_PLACE_AR: Record<string, string> = {
-  Egypt: 'مصر',
-  Worldwide: 'حول العالم',
-  Global: 'عالميًا',
-  'Cairo, Egypt': 'القاهرة، مصر',
-  'Giza, Egypt': 'الجيزة، مصر',
-  'Sheikh Zayed City, Egypt': 'مدينة الشيخ زايد، مصر',
-  'United States': 'الولايات المتحدة',
-  Online: 'عبر الإنترنت',
-  Remote: 'عن بُعد',
-  'Egypt / Global': 'مصر / عالميًا',
-  'University campuses': 'حرم الجامعات',
-  'University campuses / Online': 'حرم الجامعات / عبر الإنترنت',
-  // Countries, which the record pages print on their own line.
-  'United Kingdom': 'المملكة المتحدة',
-  'United Arab Emirates': 'الإمارات',
-  'Saudi Arabia': 'السعودية',
-  Jordan: 'الأردن',
-  Lebanon: 'لبنان',
-  Morocco: 'المغرب',
-  Tunisia: 'تونس',
-  Turkey: 'تركيا',
-  Germany: 'ألمانيا',
-  France: 'فرنسا',
-  Kenya: 'كينيا',
-  'South Africa': 'جنوب أفريقيا',
-  India: 'الهند',
-  Canada: 'كندا',
-  Australia: 'أستراليا',
-  Netherlands: 'هولندا',
-  Spain: 'إسبانيا',
-  Italy: 'إيطاليا',
-  Sweden: 'السويد',
-  Norway: 'النرويج',
-  Denmark: 'الدنمارك',
-  Switzerland: 'سويسرا',
-  Belgium: 'بلجيكا',
-  Austria: 'النمسا',
-  Ireland: 'أيرلندا',
-  Poland: 'بولندا',
-  Portugal: 'البرتغال',
-  Greece: 'اليونان',
-  Nigeria: 'نيجيريا',
-  Ghana: 'غانا',
-  Uganda: 'أوغندا',
-  Rwanda: 'رواندا',
-  Ethiopia: 'إثيوبيا',
-  Pakistan: 'باكستان',
-  Bangladesh: 'بنغلاديش',
-  Indonesia: 'إندونيسيا',
-  Malaysia: 'ماليزيا',
-  Singapore: 'سنغافورة',
-  Japan: 'اليابان',
-  China: 'الصين',
-  Brazil: 'البرازيل',
-  Mexico: 'المكسيك',
-  Argentina: 'الأرجنتين',
-  Chile: 'تشيلي',
-  Colombia: 'كولومبيا',
-  Peru: 'بيرو',
-  'United States of America': 'الولايات المتحدة',
-};
-
 /** A place, in the page's language. A place the map does not know keeps its name. */
 function opportunityPlaceLabel(place: string, language: Language = 'en'): string {
-  return language === 'ar' ? (OPPORTUNITY_PLACE_AR[place] ?? place) : place;
+  return language === 'ar' ? placeLabelAr(place) : place;
 }
 
 /** An opportunity type, in the page's language. */
@@ -2332,8 +2269,8 @@ function buildOpportunityPage(
         ],
         // A country the map does not know is left off rather than printed in
         // English on an Arabic page.
-        ...(opportunity.country && OPPORTUNITY_PLACE_AR[opportunity.country]
-          ? [['الدولة', OPPORTUNITY_PLACE_AR[opportunity.country]] as [string, string]]
+        ...(opportunity.country && hasPlaceLabelAr(opportunity.country)
+          ? [['الدولة', placeLabelAr(opportunity.country)] as [string, string]]
           : []),
       ]
     : [

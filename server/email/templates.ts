@@ -17,6 +17,7 @@
  */
 
 import { BRAND_HOST, BRAND_ORIGIN } from '../../shared/brand';
+import { applicationStageAr, placeLabelAr } from '../../shared/emailLabels.ts';
 
 export type EmailLocale = 'en' | 'ar';
 
@@ -166,12 +167,43 @@ function localisedDate(value: string, locale: EmailLocale): string {
   }
   if (!parsed) return text;
   try {
-    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    // Western digits, because the whole product writes them: an Arabic email
+    // that prints ٢٠ ديسمبر ٢٠٢٦ is a second number system for the reader to
+    // decode.
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
       timeZone: 'UTC',
     }).format(parsed);
+  } catch {
+    return text;
+  }
+}
+
+/**
+ * A moment, in the reader's language.
+ *
+ * The security templates print when something happened. An ISO string is not a
+ * date a person reads, so it is formatted, in UTC and labelled as such: the
+ * reader may be anywhere, and an unlabelled local time would be a guess.
+ */
+function localisedDateTime(value: string, locale: EmailLocale): string {
+  const text = value.trim();
+  if (!text) return text;
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return text;
+  try {
+    const formatted = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'UTC',
+      hour12: false,
+    }).format(parsed);
+    return `${formatted} UTC`;
   } catch {
     return text;
   }
@@ -561,6 +593,192 @@ function htmlToText(html: string): string {
     .trim();
 }
 
+/**
+ * The sentences the payload used to carry in English.
+ *
+ * The event functions name a line and pass the values; the sentence is chosen
+ * here, in the reader's language, at the moment the email is rendered. That is
+ * the difference between an Arabic email and Arabic chrome around an English
+ * sentence: the sentence itself never exists in one language only.
+ */
+export type EmailLineKey =
+  | 'security.password_changed'
+  | 'security.email_changed'
+  | 'assessment.recorded'
+  | 'application.stage_changed'
+  | 'learning.completed'
+  | 'interview.feedback'
+  | 'roadmap.task_completed'
+  | 'project.updated'
+  | 'billing.subscription_activated'
+  | 'billing.subscription_expired'
+  | 'billing.payment_confirmed'
+  | 'billing.payment_failed';
+
+type LineVars = Record<string, string | number | undefined>;
+
+interface LineCopy {
+  title: string;
+  message: string;
+}
+
+const LINE_COPY: Record<EmailLineKey, Record<EmailLocale, (vars: LineVars) => LineCopy>> = {
+  'security.password_changed': {
+    en: () => ({
+      title: 'Your password was changed',
+      message: 'Your Aionvia password was changed. If this was not you, reset it immediately.',
+    }),
+    ar: () => ({
+      title: 'تم تغيير كلمة المرور',
+      message: 'تم تغيير كلمة مرور Aionvia. إذا لم تكن أنت من فعل ذلك، أعد تعيينها فورًا.',
+    }),
+  },
+  'security.email_changed': {
+    en: () => ({
+      title: 'Your sign-in email was changed',
+      message:
+        'The email address used to sign in to Aionvia was changed. If this was not you, contact support immediately.',
+    }),
+    ar: () => ({
+      title: 'تم تغيير بريد الدخول',
+      message: 'تم تغيير البريد المستخدم للدخول إلى Aionvia. إذا لم تكن أنت من فعل ذلك، تواصل مع الدعم فورًا.',
+    }),
+  },
+  'assessment.recorded': {
+    en: (v) => ({
+      title: `${v.skill ?? ''}: ${v.score ?? ''}%`,
+      message: `Your assessment for ${v.skill ?? ''} was recorded.`,
+    }),
+    ar: (v) => ({
+      title: `${v.skill ?? ''}: ${v.score ?? ''}%`,
+      message: `تم تسجيل تقييمك في ${v.skill ?? ''}.`,
+    }),
+  },
+  'application.stage_changed': {
+    en: (v) => ({
+      title: `${v.role ?? 'Application'} at ${v.company ?? 'a company'} — ${v.stage ?? ''}`,
+      message: `Your application moved to the ${v.stage ?? ''} stage.`,
+    }),
+    ar: (v) => ({
+      title: `${v.role ?? 'طلب'} في ${v.company ?? 'جهة'} — ${applicationStageAr(String(v.stage ?? ''))}`,
+      message: `انتقل طلبك إلى مرحلة ${applicationStageAr(String(v.stage ?? ''))}.`,
+    }),
+  },
+  'learning.completed': {
+    en: () => ({
+      title: '',
+      message:
+        'Nice work. The completion is recorded in your learning progress and can be used as evidence.',
+    }),
+    ar: () => ({
+      title: '',
+      message: 'أحسنت. أُضيف الإتمام إلى تقدّمك في التعلّم ويمكن استخدامه دليلًا.',
+    }),
+  },
+  'interview.feedback': {
+    en: (v) => ({
+      title: v.role ? `Interview feedback: ${v.role}` : 'Your interview feedback is ready',
+      message: 'The feedback from your practice interview is ready to read.',
+    }),
+    ar: (v) => ({
+      title: v.role ? `ملاحظات المقابلة: ${v.role}` : 'ملاحظات مقابلتك جاهزة',
+      message: 'ملاحظات مقابلتك التدريبية جاهزة للقراءة.',
+    }),
+  },
+  'roadmap.task_completed': {
+    en: () => ({
+      title: 'A roadmap task is complete',
+      message: 'One task is done. The roadmap has been updated with the new progress.',
+    }),
+    ar: () => ({
+      title: 'أُنجزت مهمة في خارطة الطريق',
+      message: 'أُنجزت مهمة واحدة، وحُدِّثت خارطة الطريق بالتقدّم الجديد.',
+    }),
+  },
+  'project.updated': {
+    en: (v) => ({
+      title: String(v.title ?? ''),
+      message: String(v.message ?? ''),
+    }),
+    ar: (v) => ({
+      title: String(v.titleAr ?? v.title ?? ''),
+      message: String(v.messageAr ?? v.message ?? ''),
+    }),
+  },
+  'billing.subscription_activated': {
+    en: (v) => ({
+      title: 'Your subscription is active',
+      message: `Your ${v.planName ?? 'subscription'} plan is active.`,
+    }),
+    ar: (v) => ({
+      title: 'اشتراكك مُفعَّل',
+      message: `خطة ${v.planName ?? 'الاشتراك'} مُفعَّلة الآن.`,
+    }),
+  },
+  'billing.subscription_expired': {
+    en: (v) => ({
+      title: 'Your subscription has ended',
+      message: `Your ${v.planName ?? 'subscription'} plan has ended. You can renew it at any time.`,
+    }),
+    ar: (v) => ({
+      title: 'انتهى اشتراكك',
+      message: `انتهت خطة ${v.planName ?? 'الاشتراك'}. يمكنك تجديدها في أي وقت.`,
+    }),
+  },
+  'billing.payment_confirmed': {
+    en: () => ({ title: '', message: 'Your payment was received.' }),
+    ar: () => ({ title: '', message: 'تم استلام دفعتك.' }),
+  },
+  'billing.payment_failed': {
+    en: () => ({
+      title: '',
+      message: 'The payment did not go through. Nothing was charged to your account.',
+    }),
+    ar: () => ({
+      title: '',
+      message: 'لم تكتمل عملية الدفع. لم يُخصم أي مبلغ من حسابك.',
+    }),
+  },
+};
+
+/** The button's words, by what the button does rather than by its English text. */
+const ACTION_LABELS: Record<EmailLocale, Record<string, string>> = {
+  en: {
+    security: 'Review account security',
+    evidence: 'View skill evidence',
+    applications: 'Open applications',
+    learning: 'Open learning hub',
+    feedback: 'View feedback',
+    roadmap: 'Open roadmap',
+    projects: 'Open projects',
+    subscription: 'Open subscription',
+  },
+  ar: {
+    security: 'راجع أمان حسابك',
+    evidence: 'اطّلع على أدلة المهارة',
+    applications: 'افتح طلبات التقديم',
+    learning: 'افتح مركز التعلّم',
+    feedback: 'اطّلع على الملاحظات',
+    roadmap: 'افتح خارطة الطريق',
+    projects: 'افتح المشاريع',
+    subscription: 'افتح الاشتراك',
+  },
+};
+
+/** The line a payload names, in the reader's language. */
+function resolveLine(value: unknown, locale: EmailLocale): LineCopy | null {
+  if (!value || typeof value !== 'object') return null;
+  const entry = value as { key?: unknown; vars?: unknown };
+  const key = typeof entry.key === 'string' ? entry.key : '';
+  if (!(key in LINE_COPY)) return null;
+  const vars = (entry.vars && typeof entry.vars === 'object' ? entry.vars : {}) as LineVars;
+  try {
+    return LINE_COPY[key as EmailLineKey][locale](vars);
+  } catch {
+    return null;
+  }
+}
+
 function isTemplateId(value: string): value is EmailTemplateId {
   return value in SUBJECTS;
 }
@@ -594,13 +812,17 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
   const transactional = input.transactional ?? transactions.has(template);
 
   const name = asText(payload.name ?? payload.fullName, 120);
-  const title = asText(payload.title, 200);
-  const message = asText(payload.message, 4000);
+  const line = resolveLine(payload.line, locale);
+  const title = asText(payload.title, 200) || line?.title || '';
+  const message = asText(payload.message, 4000) || line?.message || '';
   const actionUrl = safeUrl(
     payload.actionUrl ?? payload.url ?? payload.ctaUrl,
     input.preferencesUrl,
   );
-  const actionLabel = asText(payload.actionLabel ?? payload.ctaText, 80);
+  const actionKey = typeof payload.action === 'string' ? payload.action : '';
+  const actionLabel =
+    asText(payload.actionLabel ?? payload.ctaText, 80) ||
+    (actionKey ? ACTION_LABELS[locale][actionKey] ?? '' : '');
   const greeting = paragraph(escapeHtml(copy.greeting(name)), copy);
 
   let content = '';
@@ -697,7 +919,10 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
           detailRow(copy.labels.summary, asText(payload.detail, 400), copy),
           detailRow(
             locale === 'ar' ? 'الوقت' : 'Time',
-            asText(payload.occurredAt, 80) || new Date().toISOString().slice(0, 16).replace('T', ' '),
+            localisedDateTime(
+              asText(payload.occurredAt, 80) || new Date().toISOString(),
+              locale,
+            ),
             copy,
           ),
         ]) +
@@ -716,7 +941,11 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
         detailTable([
           detailRow(locale === 'ar' ? 'الخطة' : 'Plan', asText(payload.planName, 80), copy),
           detailRow(locale === 'ar' ? 'الدورة' : 'Billing cycle', asText(payload.billingCycle, 40), copy),
-          detailRow(locale === 'ar' ? 'ينتهي في' : 'Renews / ends', asText(payload.periodEnd, 80), copy),
+          detailRow(
+            locale === 'ar' ? 'ينتهي في' : 'Renews / ends',
+            localisedDate(asText(payload.periodEnd, 80), locale),
+            copy,
+          ),
         ]) +
         button(actionUrl, actionLabel || copy.labels.viewAll, copy);
       break;
@@ -773,7 +1002,11 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
         paragraph(escapeHtml(message || org), copy) +
         detailTable([
           detailRow(copy.labels.organization, org, copy),
-          detailRow(copy.labels.location, asText(payload.location, 120), copy),
+          detailRow(
+            copy.labels.location,
+            locale === 'ar' ? placeLabelAr(asText(payload.location, 120)) : asText(payload.location, 120),
+            copy,
+          ),
           detailRow(copy.labels.deadline, localisedDate(asText(payload.deadline, 80), locale), copy),
         ]) +
         button(actionUrl, actionLabel || (locale === 'ar' ? 'عرض الفرصة' : 'View opportunity'), copy);
@@ -801,7 +1034,8 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
     case 'assessment_result': {
       content =
         greeting +
-        badge(copy.labels.score, copy) +
+        // The score appears in the heading and in the table; a badge above them
+        // printed the same word a third time.
         `<h1 class="email-title" style="margin:14px 0 12px 0;font-family:${copy.font};font-size:27px;line-height:1.28;color:${TEXT};">${escapeHtml(title || SUBJECTS.assessment_result[locale])}</h1>` +
         paragraph(escapeHtml(message), copy) +
         detailTable([
@@ -820,7 +1054,11 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
         detailTable([
           detailRow(copy.labels.company, asText(payload.company, 120), copy),
           detailRow(copy.labels.role, asText(payload.role, 140), copy),
-          detailRow(copy.labels.stage, asText(payload.stage, 80), copy),
+          detailRow(
+            copy.labels.stage,
+            locale === 'ar' ? applicationStageAr(asText(payload.stage, 80)) : asText(payload.stage, 80),
+            copy,
+          ),
           detailRow(copy.labels.nextStep, asText(payload.nextStep, 240), copy),
         ]) +
         button(actionUrl, actionLabel || copy.labels.viewAll, copy);

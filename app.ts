@@ -3570,8 +3570,7 @@ app.post('/api/account/change-password', requireAuth, accountRateLimit, async (r
 
     void sendSecurityAlert(req.authUser!.id, {
       event: 'password-changed',
-      title: 'Your password was changed',
-      message: 'Your Aionvia password was changed. If this was not you, reset it immediately.',
+      line: 'security.password_changed',
     });
 
     return res.json({ success: true, message: 'Password changed successfully' });
@@ -3598,8 +3597,7 @@ app.post('/api/account/change-email', requireAuth, accountRateLimit, async (req:
 
     void sendSecurityAlert(req.authUser!.id, {
       event: 'email-changed',
-      title: 'Your sign-in email was changed',
-      message: 'The email address used to sign in to Aionvia was changed. If this was not you, contact support immediately.',
+      line: 'security.email_changed',
       detail: newEmail.toLowerCase(),
     });
 
@@ -6122,8 +6120,6 @@ app.patch('/api/roadmap/tasks/:taskId', requireAuth, async (req: Request, res: R
     if (status === 'completed') {
       void sendRoadmapUpdate(req.authUser!.id, {
         taskId: req.params.taskId,
-        title: 'A roadmap task is complete',
-        message: 'One task is done. The roadmap has been updated with the new progress.',
       });
     }
     const roadmaps = await listRoadmaps(req.authUser!.id);
