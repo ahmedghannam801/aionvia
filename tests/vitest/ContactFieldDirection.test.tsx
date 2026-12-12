@@ -52,7 +52,7 @@ describe('the direction a contact field is written in', () => {
     const cv = { ...sample, phone };
     const { container } = render(
       <div dir="rtl">
-        <CvTemplateRenderer cv={cv} language="ar" templateId={cv.templateId} />
+        <CvTemplateRenderer cv={cv} language="ar" />
       </div>
     );
 
@@ -74,7 +74,7 @@ describe('the direction a contact field is written in', () => {
     const cv = { ...sample, phone: arabicIndicPhone };
     const { container } = render(
       <div dir="rtl">
-        <CvTemplateRenderer cv={cv} language="ar" templateId={cv.templateId} />
+        <CvTemplateRenderer cv={cv} language="ar" />
       </div>
     );
 

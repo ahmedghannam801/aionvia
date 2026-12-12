@@ -56,7 +56,7 @@ describe('the CV paper', () => {
 
     const { container } = render(
       <div>
-        <CvTemplateRenderer cv={cv} language="en" templateId={cv.templateId} />
+        <CvTemplateRenderer cv={cv} language="en" />
       </div>
     );
     expect(container.textContent).not.toContain('0000 000 0000');
@@ -72,7 +72,7 @@ describe('the CV paper', () => {
 
     const { container } = render(
       <div>
-        <CvTemplateRenderer cv={cv} language="en" templateId={cv.templateId} />
+        <CvTemplateRenderer cv={cv} language="en" />
       </div>
     );
     expect(container.textContent).toContain('Ahmed Ebrahim');

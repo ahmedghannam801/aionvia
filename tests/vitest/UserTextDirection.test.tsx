@@ -55,7 +55,7 @@ describe('user text on a page that reads right to left', () => {
     };
     const { container } = render(
       <div dir="rtl">
-        <CvTemplateRenderer cv={cv} language="ar" templateId={cv.templateId} />
+        <CvTemplateRenderer cv={cv} language="ar" />
       </div>
     );
 
