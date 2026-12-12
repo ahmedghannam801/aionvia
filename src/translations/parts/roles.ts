@@ -2496,7 +2496,7 @@ export const rolesAr: Record<string, string> = {
   'Electrical safety practice on a live site':
     'ممارسة السلامة الكهربائية في موقع قائم',
   'Designing for maintainability rather than only for cost':
-    'التصميم لقابلية الصيانة لا للتكلفة وحدها',
+    'التصميم بحيث يسهل صيانته، لا بأقل تكلفة فقط',
   'Complete an accredited electrical engineering degree':
     'أكمل شهادة هندسة كهربائية معتمدة',
   'Work in maintenance or design on electrical systems':
@@ -2945,7 +2945,7 @@ export const rolesAr: Record<string, string> = {
   'Define the ideal customer profile and the proof points that support it':
     'يحدّد ملف العميل الأمثل ونقاط الإثبات التي تسنده',
   'Repositioning a product that was not selling':
-    'إعادة تموضع منتج لم يكن يُباع',
+    'إعادة تموضع منتج لم يكن ينجح في السوق',
   'Explaining a product to a customer in one sentence':
     'شرح منتج لعميل في جملة واحدة',
   'A launch that missed its target and what you learned':
@@ -2970,7 +2970,7 @@ export const rolesAr: Record<string, string> = {
   'Pharmacy Technician Registration (mandatory)':
     'تسجيل فني الصيدلة (إلزامي)',
   'Teaching registration (mandatory)':
-    'تسجيل المعلمين (إلزامي)',
+    'التسجيل المهني للمعلمين (إلزامي)',
   'Safeguarding & Child Protection':
     'حماية الطفل والوقاية من الأذى',
   'First Aid':
