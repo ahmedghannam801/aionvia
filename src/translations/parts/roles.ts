@@ -50,7 +50,7 @@ export const rolesAr: Record<string, string> = {
   'Communicating technical data nuances to non-technical stakeholders':
     'شرح تفاصيل البيانات التقنية لغير المتخصصين',
   'Dashboard layout principles and choosing optimal chart encodings':
-    'مبادئ تصميم لوحات المعلومات واختيار نوع الرسم البياني الأنسب',
+    'كيف تُصمَّم لوحة المعلومات وكيف تختار الرسم البياني المناسب',
   'Junior Data Analyst': 'محلّل بيانات مبتدئ',
   'Senior Data Analyst': 'محلّل بيانات أول',
   'Analytics Lead': 'قائد تحليلات',
@@ -656,6 +656,592 @@ export const rolesAr: Record<string, string> = {
   'Build the engineering career ladder and hiring standards':
     'ابنِ سلّم المسار الوظيفي الهندسي ومعايير التوظيف',
 
+  // --- Business Analyst, below the fold ----------------------------------
+  'Elicit and clarify requirements from stakeholders across the business':
+    'يستخرج المتطلبات من فرق العمل في أنحاء الشركة ويوضّحها',
+  'Map current and future process flows, documenting pain points and gaps':
+    'يرسم خرائط العمليات الحالية والمستقبلية ويوثّق نقاط الألم والفجوات',
+  'Analyse data and options to recommend a course of action with a cost':
+    'يحلّل البيانات والخيارات ليوصي بمسار عمل مع تكلفته',
+  'Write functional specifications, user stories and acceptance criteria':
+    'يكتب المواصفات الوظيفية وقصص المستخدم ومعايير القبول',
+  'Validate delivered work against the agreed requirements and definitions':
+    'يتحقق من العمل المُسلَّم مقابل المتطلبات والتعريفات المتفق عليها',
+  'Resolving a requirement that two stakeholders want differently':
+    'حلّ متطلب يريده طرفان بشكل مختلف',
+  'Prioritising when everything is labelled business critical':
+    'ترتيب الأولويات حين يُوصف كل شيء بأنه حرج للعمل',
+  'Testing your understanding of a process you were dropped into':
+    'اختبار فهمك لعملية دخلت فيها دون معرفة سابقة',
+  'Writing an acceptance criterion that removes ambiguity':
+    'كتابة معيار قبول يزيل الغموض',
+  'Document and improve a real process you work in':
+    'وثّق عملية حقيقية تعمل داخلها وحسّنها',
+  'Build a case study mapping a process from problem to outcome':
+    'ابنِ دراسة حالة ترسم عملية من المشكلة إلى النتيجة',
+  'Own requirements for a workstream end to end':
+    'تولَّ متطلبات مسار عمل من طرف إلى طرف',
+  'Introduce or improve the analysis practice on your team':
+    'أدخل ممارسة التحليل في فريقك أو حسّنها',
+  'Lead a portfolio of business change initiatives':
+    'قُد مجموعة مبادرات لتغيير العمل',
+  'Set the analysis standards across the organisation':
+    'ضع معايير التحليل على مستوى المؤسسة',
+
+  // --- Graphic Designer, below the fold ----------------------------------
+  'Develop visual concepts from a brief and present options to clients or stakeholders':
+    'يطوّر أفكاراً بصرية من موجز الطلب ويعرض خيارات على العملاء أو فرق العمل',
+  'Prepare production-ready artwork for print, packaging, signage and large format':
+    'يجهّز تصاميم جاهزة للإنتاج للطباعة والتغليف واللوحات والمقاسات الكبيرة',
+  'Apply brand systems consistently across a range of formats and channels':
+    'يطبّق أنظمة العلامة باتساق على مختلف الصيغ والقنوات',
+  'Prepare files for print and manage colour, resolution and prepress requirements':
+    'يجهّز الملفات للطباعة ويدير الألوان والدقة ومتطلبات ما قبل الطباعة',
+  'Incorporate feedback and iterate without losing the original intent':
+    'يستوعب الملاحظات ويعدّل دون أن يفقد الفكرة الأصلية',
+  'Walking through a piece of your work and the constraints behind it':
+    'شرح عمل من أعمالك والقيود التي كانت وراءه',
+  'Choosing type for a difficult format such as a poster or a book cover':
+    'اختيار الخط لمقاس صعب مثل ملصق أو غلاف كتاب',
+  'Handling a brief you disagree with':
+    'التعامل مع موجز طلب لا توافق عليه',
+  'Preparing a file for print and what you check before sending it':
+    'تجهيز ملف للطباعة وما تراجعه قبل إرساله',
+  'Design three briefs per week and build a portfolio from them':
+    'صمّم ثلاثة موجزات أسبوعياً وابنِ منها ملف أعمال',
+  'Learn one production tool deeply rather than five shallowly':
+    'تعلّم أداة إنتاج واحدة بعمق بدلاً من خمس بشكل سطحي',
+  'Own visual identity for a client or product line':
+    'تولَّ الهوية البصرية لعميل أو خط منتجات',
+  'Build templates that speed up production without flattening the work':
+    'ابنِ قوالب تسرّع الإنتاج دون أن تُسطّح العمل',
+  'Set art direction across campaigns and channels':
+    'ضع الإدارة الفنية للحملات والقنوات',
+  'Lead a creative team and its client relationships':
+    'قُد فريقاً إبداعياً وعلاقاته مع العملاء',
+
+  // --- Technology and data, below the fold ------------------------------
+  'Virtual DOM and React reconciliation lifecycle':
+    'Virtual DOM ودورة حياة المطابقة في React',
+  'JavaScript event loop, closures, and asynchronous concurrency':
+    'حلقة الأحداث في JavaScript والإغلاقات والتزامن غير المتزامن',
+  'Browser rendering path and Core Web Vitals optimization':
+    'مسار عرض الصفحة في المتصفح وتحسين Core Web Vitals',
+  'Component state architecture and performance memoization':
+    'بنية حالة المكوّنات وحفظ النتائج مؤقتاً لتحسين الأداء',
+  'STAR behavioral stories on resolving cross-functional trade-offs':
+    'قصص سلوكية بأسلوب STAR عن حل مقايضات بين فرق متعددة',
+  'Ship small client-side features end to end, from data fetch to rendered UI':
+    'أطلق ميزات صغيرة في الواجهة من طرف إلى طرف، من جلب البيانات إلى عرضها',
+  'Build a personal project and publish it with a live URL':
+    'ابنِ مشروعاً شخصياً وانشره على رابط يعمل',
+  'Own a product area end to end and mentor junior engineers':
+    'تولَّ منطقة منتج من طرف إلى طرف ووجّه المهندسين الجدد',
+  'Lead accessibility and performance standards for a codebase':
+    'قُد معايير الوصول والأداء لقاعدة كود',
+  'Define the frontend platform strategy across multiple teams':
+    'حدّد استراتيجية منصة الواجهة الأمامية عبر عدة فرق',
+  'Grow engineers through coaching and technical review leadership':
+    'طوّر المهندسين بالتدريب وقيادة المراجعة التقنية',
+  'Relational vs NoSQL schema design trade-offs and indexing':
+    'المقايضة بين تصميم قواعد البيانات العلائقية وNoSQL والفهرسة',
+  'Authentication architectures (JWT, OAuth2, Session cookies)':
+    'بنى المصادقة (JWT وOAuth2 وكوكيز الجلسة)',
+  'Horizontal scalability, load balancers, and cache invalidation strategies':
+    'التوسّع الأفقي وموازنات الحمل واستراتيجيات إبطال الذاكرة المؤقتة',
+  'REST vs GraphQL vs gRPC comparison and use-case analysis':
+    'مقارنة REST وGraphQL وgRPC وتحليل حالات الاستخدام',
+  'Build a small CRUD application with a real database behind it':
+    'ابنِ تطبيق CRUD صغيراً بقاعدة بيانات حقيقية خلفه',
+  'Deploy it to a free-tier host and document the API':
+    'انشره على استضافة مجانية ووثّق واجهة البرمجة',
+  'Own a complete user journey across frontend and backend':
+    'تولَّ رحلة مستخدم كاملة عبر الواجهة والخلفية',
+  'Introduce testing and monitoring into an existing service':
+    'أدخل الاختبار والمراقبة في خدمة قائمة',
+  'Design the multi-service architecture for a new product line':
+    'صمّم بنية متعددة الخدمات لخط منتجات جديد',
+  'Lead incident reviews and reliability standards across teams':
+    'قُد مراجعات الحوادث ومعايير الموثوقية عبر الفرق',
+  'Mobile memory management and performance profiling':
+    'إدارة الذاكرة في الجوال وقياس الأداء',
+  'Offline-first data design and conflict resolution':
+    'تصميم بيانات يعمل دون اتصال أولاً وحل التعارضات',
+  'App store review rejection reasons and how to avoid them':
+    'أسباب رفض متاجر التطبيقات وكيف تتجنبها',
+  'Designing an accessible mobile interface':
+    'تصميم واجهة جوال متاحة للجميع',
+  'Ship one small app to a store and iterate on its reviews':
+    'أطلق تطبيقاً صغيراً على متجر وطوّره بناءً على تقييماته',
+  'Rebuild a feature of an app you use and publish it':
+    'أعد بناء ميزة من تطبيق تستخدمه وانشرها',
+  'Own a mobile surface across both platforms':
+    'تولَّ واجهة جوال على المنصتين',
+  'Reduce crash and startup metrics for the whole app':
+    'قلّل الأعطال وزمن البدء في التطبيق كله',
+  'Define the shared mobile platform and release process':
+    'حدّد منصة الجوال المشتركة وعملية الإصدار',
+  'Lead mobile architecture across multiple product teams':
+    'قُد معمارية الجوال عبر عدة فرق منتج',
+  'Designing test cases for an untestable, ambiguous requirement':
+    'تصميم حالات اختبار لمتطلب غامض يصعب اختباره',
+  'Deciding what to automate and what to leave to exploratory testing':
+    'تحديد ما يُؤتمت وما يُترك للاختبار الاستكشافي',
+  'Explaining a flaky test and how you stabilised it':
+    'شرح اختبار غير مستقر وكيف ثبّتته',
+  'Differentiating severity from priority in defect triage':
+    'التمييز بين الخطورة والأولوية في فرز العيوب',
+  'Write manual test cases for a real product and log real bugs':
+    'اكتب حالات اختبار يدوية لمنتج حقيقي وسجّل عيوباً حقيقية',
+  'Automate a small suite and show the coverage gain':
+    'أتمت مجموعة صغيرة وأظهر ما أضافته للتغطية',
+  'Own automated regression for a whole product area':
+    'تولَّ اختبارات الانحدار الآلية لمنطقة منتج كاملة',
+  'Introduce quality gates into the release pipeline':
+    'أدخل بوابات الجودة في خط الإصدار',
+  'Define the organisation-wide quality strategy':
+    'حدّد استراتيجية الجودة على مستوى المؤسسة',
+  'Build and lead a quality engineering team':
+    'ابنِ فريق هندسة جودة وقُده',
+  'Defining an SLO for a service with no historical data':
+    'تحديد هدف مستوى خدمة لخدمة بلا بيانات تاريخية',
+  'Walking through a real incident, what you saw and what you changed':
+    'شرح حادث حقيقي: ما رأيته وما غيّرته',
+  'Eliminating a source of toil without hiding necessary work':
+    'إزالة مصدر للعمل اليدوي المتكرر دون إخفاء عمل ضروري',
+  'Capacity planning ahead of a known demand event':
+    'تخطيط السعة قبل حدث طلب معروف',
+  'Run infrastructure in production and carry the pager for a small service':
+    'شغّل بنية تحتية في الإنتاج واحمل نوبة الاستدعاء لخدمة صغيرة',
+  'Automate one recurring manual operation end to end':
+    'أتمت عملية يدوية متكررة من طرف إلى طرف',
+  'Own reliability for a service with real customer traffic':
+    'تولَّ موثوقية خدمة عليها حركة عملاء حقيقية',
+  'Lead incident response for a critical service':
+    'قُد الاستجابة للحوادث في خدمة حرجة',
+  'Define reliability standards across the company':
+    'حدّد معايير الموثوقية على مستوى الشركة',
+  'Build and lead the reliability engineering function':
+    'ابنِ وظيفة هندسة الموثوقية وقُدها',
+  'Bias-variance tradeoff, regularization, and gradient descent mechanics':
+    'المقايضة بين الانحياز والتباين والتنظيم وآلية الانحدار التدريجي',
+  'Attention mechanism, Transformer architecture, and tokenization':
+    'آلية الانتباه ومعمارية Transformer والتقطيع إلى رموز',
+  'Evaluating generative outputs: hallucination mitigation and retrieval metrics':
+    'تقييم المخرجات التوليدية: تقليل الهلوسة ومقاييس الاسترجاع',
+  'Serving ML models at scale with low latency and batching':
+    'تقديم نماذج التعلّم الآلي على نطاق واسع بزمن استجابة منخفض ودُفعات',
+  'Build a complete Kaggle-style project with proper validation':
+    'ابنِ مشروعاً كاملاً على نمط Kaggle مع تحقق سليم',
+  'Ship a small model behind an API others can call':
+    'أطلق نموذجاً صغيراً خلف واجهة برمجة يمكن للآخرين استدعاؤها',
+  'Own a model in production including its evaluation pipeline':
+    'تولَّ نموذجاً في الإنتاج بما فيه خط تقييمه',
+  'Improve inference cost and latency for a live system':
+    'حسّن تكلفة الاستدلال وزمنه في نظام يعمل',
+  'Define the model and platform strategy for the organisation':
+    'حدّد استراتيجية النماذج والمنصة للمؤسسة',
+  'Build the applied research team and its evaluation standards':
+    'ابنِ فريق البحث التطبيقي ومعايير تقييمه',
+  'Immutable infrastructure and state management in Terraform':
+    'البنية التحتية غير القابلة للتغيير وإدارة الحالة في Terraform',
+  'Container lifecycle, pod scheduling, and ingress in Kubernetes':
+    'دورة حياة الحاويات وجدولة الحزم والدخول في Kubernetes',
+  'Incident management post-mortems and site reliability engineering principles':
+    'تحليلات ما بعد الحوادث ومبادئ هندسة الموثوقية',
+  'Designing zero-trust network topologies and automated secret rotation':
+    'تصميم شبكات بثقة معدومة وتدوير آلي للأسرار',
+  'Deploy a real application with a scripted, repeatable pipeline':
+    'انشر تطبيقاً حقيقياً بخط إصدار مكتوب وقابل للتكرار',
+  'Automate an entire environment from a single command':
+    'أتمت بيئة كاملة بأمر واحد',
+  'Own infrastructure for a service with production traffic':
+    'تولَّ البنية التحتية لخدمة عليها حركة إنتاج',
+  'Build a self-service deployment path for developers':
+    'ابنِ مسار نشر جاهزاً يستخدمه المطوّرون بنفسهم',
+  'Define the cloud platform strategy across teams':
+    'حدّد استراتيجية المنصة السحابية عبر الفرق',
+  'Lead multi-region reliability and cost governance':
+    'قُد الموثوقية في مناطق متعددة وضبط التكاليف',
+  'Designing an experiment with a difficult metric or a small sample':
+    'تصميم تجربة بمقياس صعب أو بعينة صغيرة',
+  'Explaining when a correlation is not causal':
+    'شرح متى لا يعني الارتباط سببية',
+  'Validating a model without leaking future information':
+    'التحقق من نموذج دون تسريب معلومات مستقبلية',
+  'Communicating a null or negative result to a business audience':
+    'عرض نتيجة سلبية أو بلا أثر لجمهور من غير المتخصصين',
+  'Complete a statistics-for-applied-work course and reproduce one published study':
+    'أكمل دورة إحصاء للعمل التطبيقي وأعد إنتاج دراسة منشورة',
+  'Publish two analyses or modelling projects with rigorous write-ups':
+    'انشر تحليلين أو مشروعي نمذجة بتقارير دقيقة',
+  'Own an analytical question that influences a business decision':
+    'تولَّ سؤالاً تحليلياً يؤثر في قرار عمل',
+  'Build the data pipeline your models depend on':
+    'ابنِ خط البيانات الذي تعتمد عليه نماذجك',
+  'Define the data science roadmap and review standards':
+    'حدّد خارطة طريق علوم البيانات ومعايير المراجعة',
+  'Lead a team of scientists and set research direction':
+    'قُد فريقاً من العلماء وحدّد اتجاه البحث',
+  'Modelling a slowly changing dimension correctly':
+    'نمذجة البُعد بطيء التغيّر بشكل صحيح',
+  'Designing tests that catch meaningful data problems, not noise':
+    'تصميم اختبارات تكشف مشكلات البيانات الحقيقية لا الضجيج',
+  'Resolving a disagreement about metric definitions between teams':
+    'حلّ خلاف بين الفرق حول تعريفات المقاييس',
+  'Tracing a wrong number in a report back to its source':
+    'تتبّع رقم خاطئ في تقرير حتى مصدره',
+  'Build a dbt project on a public dataset with documented metrics':
+    'ابنِ مشروع dbt على مجموعة بيانات عامة بمقاييس موثّقة',
+  'Take ownership of one team metric definition':
+    'تولَّ تعريف مقياس واحد للفريق',
+  'Own the modelled layer for a business domain':
+    'تولَّ طبقة النمذجة لمجال عمل',
+  'Introduce testing and documentation standards':
+    'أدخل معايير الاختبار والتوثيق',
+  'Define the company-wide data architecture and metric governance':
+    'حدّد معمارية البيانات على مستوى الشركة وحوكمة المقاييس',
+  'Lead the analytics engineering function and hiring':
+    'قُد وظيفة هندسة التحليلات والتوظيف فيها',
+  'Designing a scorecard for a business with no existing metric definitions':
+    'تصميم بطاقة أداء لعمل بلا تعريفات مقاييس قائمة',
+  'Explaining a variance between two reconciled sources':
+    'شرح فرق بين مصدرين مطابَقين',
+  'Choosing between a table, a line chart and a KPI tile':
+    'الاختيار بين جدول ورسم خطي وبطاقة مؤشر',
+  'Handling a stakeholder who wants a number the data does not support':
+    'التعامل مع مسؤول يطلب رقماً لا تدعمه البيانات',
+  'Build one dashboard for a real organisation or a public dataset':
+    'ابنِ لوحة معلومات لمؤسسة حقيقية أو مجموعة بيانات عامة',
+  'Document every metric you use and why it is correct':
+    'وثّق كل مقياس تستخدمه وسبب صحته',
+  'Own the reporting for a business area':
+    'تولَّ التقارير لمنطقة عمل',
+  'Build the semantic model that the dashboards sit on':
+    'ابنِ النموذج الدلالي الذي تقوم عليه لوحات المعلومات',
+  'Define the reporting and insight strategy across the company':
+    'حدّد استراتيجية التقارير والرؤى على مستوى الشركة',
+  'Lead the BI team and the data governance model':
+    'قُد فريق ذكاء الأعمال ونموذج حوكمة البيانات',
+  // --- Design, below the fold -------------------------------------------
+  'Conduct generative and evaluative user research to uncover pain points':
+    'يجري بحثاً مع المستخدمين استكشافياً وتقييمياً لكشف نقاط الألم',
+  'Design wireframes, high-fidelity prototypes, and design system components in Figma':
+    'يصمّم مخططات أولية ونماذج عالية الدقة ومكوّنات نظام تصميم في Figma',
+  'Collaborate with engineers to ensure pixel-perfect, accessible component delivery':
+    'يعمل مع المهندسين لضمان تسليم مكوّنات دقيقة ومتاحة للجميع',
+  'Design accessible interfaces compliant with WCAG 2.1 AA standards':
+    'يصمّم واجهات متاحة للجميع مطابقة لمعايير WCAG 2.1 AA',
+  'Create interactive motion prototypes explaining state transitions':
+    'ينشئ نماذج حركة تفاعلية تشرح انتقالات الحالة',
+  'Portfolio walkthrough: trade-offs, constraints, research iterations, and final outcomes':
+    'عرض ملف الأعمال: المقايضات والقيود ودورات البحث والنتائج النهائية',
+  'Design system governance: component tokens, versioning, and deprecation':
+    'حوكمة نظام التصميم: رموز المكوّنات وإدارة الإصدارات وإيقاف الاستخدام',
+  'Handling critical stakeholder feedback that contradicts user research data':
+    'التعامل مع ملاحظات نقدية تخالف بيانات بحث المستخدمين',
+  'Accessibility best practices for color contrast, keyboard focus, and screen readers':
+    'أفضل ممارسات الوصول: تباين الألوان وتركيز لوحة المفاتيح وقارئات الشاشة',
+  'Redesign three real screens and document the reasoning':
+    'أعد تصميم ثلاث شاشات حقيقية ووثّق أسبابك',
+  'Run five moderated usability tests and write the findings':
+    'أجرِ خمسة اختبارات استخدام بإشراف واكتب النتائج',
+  'Own the end-to-end design of a product area':
+    'تولَّ تصميم منطقة منتج من طرف إلى طرف',
+  'Establish and govern a design system':
+    'أنشئ نظام تصميم واحكمه',
+  'Define the design vision and standards across products':
+    'حدّد رؤية التصميم ومعاييره عبر المنتجات',
+  'Build and lead the design team and its craft bar':
+    'ابنِ فريق التصميم وقُده وارفع سقف جودته',
+  'Frame product problems with research and turn them into design opportunities':
+    'يحدّد مشكلات المنتج بالبحث ويحوّلها إلى فرص تصميم',
+  'Design flows, wireframes and high-fidelity prototypes for new features':
+    'يصمّم مسارات ومخططات أولية ونماذج عالية الدقة للميزات الجديدة',
+  'Run usability testing and iterate on the design based on what you find':
+    'يجري اختبارات استخدام ويعدّل التصميم بناءً على النتائج',
+  'Work with engineers through implementation and review the shipped result':
+    'يعمل مع المهندسين أثناء التنفيذ ويراجع ما أُطلق',
+  'Maintain and evolve the design system as the product grows':
+    'يحافظ على نظام التصميم ويطوّره مع نمو المنتج',
+  'Walk through a product you designed end to end and the decisions you made':
+    'اشرح منتجاً صمّمته من طرف إلى طرف والقرارات التي اتخذتها',
+  'How you decide what to leave out of a design':
+    'كيف تقرر ما تُسقطه من التصميم',
+  'Researching a problem you are not allowed to change':
+    'البحث في مشكلة لا يُسمح لك بتغييرها',
+  'Shipping a design that engineering pushed back on':
+    'إطلاق تصميم اعترض عليه فريق الهندسة',
+  'Redesign a real product flow and document the research behind it':
+    'أعد تصميم مسار منتج حقيقي ووثّق البحث وراءه',
+  'Ship a small side project and write up the design decisions':
+    'أطلق مشروعاً جانبياً صغيراً واكتب قرارات التصميم',
+  'Own a product area from discovery to release':
+    'تولَّ منطقة منتج من الاكتشاف إلى الإطلاق',
+  'Build and maintain the design system for your area':
+    'ابنِ نظام التصميم لمنطقتك وحافظ عليه',
+  'Set the design language across the product portfolio':
+    'ضع لغة التصميم لمحفظة المنتجات',
+  'Lead the design team and raise the craft bar':
+    'قُد فريق التصميم وارفع سقف الجودة',
+  'Translate brand positioning into a distinctive visual and verbal identity':
+    'يحوّل مكانة العلامة إلى هوية بصرية ولفظية مميّزة',
+  'Design logos, type systems, colour, layout and imagery with genuine craft':
+    'يصمّم الشعارات وأنظمة الخطوط والألوان والتنسيق والصور بإتقان حقيقي',
+  'Write brand guidelines that teams can actually apply without you in the room':
+    'يكتب أدلة علامة تستطيع الفرق تطبيقها دون وجودك',
+  'Roll out and govern the identity across digital, print, packaging and environment':
+    'ينشر الهوية ويحكمها عبر الرقمي والمطبوع والتغليف والبيئة',
+  'Present identity work to clients and creative leadership with clear rationale':
+    'يعرض عمل الهوية على العملاء والقيادة الإبداعية بأسباب واضحة',
+  'Presenting an identity concept and defending the rationale':
+    'عرض فكرة هوية والدفاع عن أسبابها',
+  'Making a brand distinctive without making it unrecognisable':
+    'جعل العلامة مميّزة دون أن تفقد هويتها',
+  'Writing guidelines that survive your involvement':
+    'كتابة أدلة تبقى صالحة بعد انتهاء دورك',
+  'Responding to a client who wants a logo change':
+    'الرد على عميل يريد تغيير الشعار',
+  'Rebrand a local business as a spec project and document it':
+    'أعد بناء علامة عمل محلي كمشروع تدريبي ووثّقه',
+  'Study identity systems and recreate them precisely':
+    'ادرس أنظمة الهوية وأعد إنتاجها بدقة',
+  'Own identity projects from brief to rollout':
+    'تولَّ مشاريع الهوية من الموجز إلى النشر',
+  'Write and defend brand strategy with clients':
+    'اكتب استراتيجية العلامة ودافع عنها مع العملاء',
+  'Set creative direction for a brand portfolio':
+    'ضع الاتجاه الإبداعي لمحفظة علامات',
+  'Lead and mentor a brand studio team':
+    'قُد فريق استوديو علامات ووجّهه',
+  'Storyboard concepts and scripts for short-form and product video':
+    'يرسم لوحات القصة ويطوّر الأفكار والنصوص لفيديوهات قصيرة وفيديوهات المنتج',
+  'Animate 2D and 3D scenes with a strong sense of timing and easing':
+    'يحرّك مشاهد ثنائية وثلاثية الأبعاد بحسّ قوي للتوقيت والتسارع',
+  'Edit and composite footage, sound and graphics into a finished piece':
+    'يحرّر ويدمج اللقطات والصوت والرسوم في عمل نهائي',
+  'Deliver animation that matches a brand system and a technical specification':
+    'يسلّم حركة تطابق نظام العلامة والمواصفات التقنية',
+  'Work with engineers to build interactive or in-product motion':
+    'يعمل مع المهندسين لبناء حركة تفاعلية أو داخل المنتج',
+  'Explaining the timing and easing choices in a piece you made':
+    'شرح اختيارات التوقيت والتسارع في عمل صنعته',
+  'How you handle a voiceover that does not match the script':
+    'كيف تتعامل مع تعليق صوتي لا يطابق النص',
+  'Rendering and exporting for different platforms':
+    'التصيير والتصدير لمختلف المنصات',
+  'Making motion accessible rather than decorative':
+    'جعل الحركة متاحة للجميع لا مجرد زينة',
+  'Recreate a well-known commercial frame by frame as a study':
+    'أعد إنتاج إعلان معروف إطاراً بإطار كدراسة',
+  'Publish a showreel of five pieces with sound design':
+    'انشر شريط أعمال من خمسة أعمال بتصميم صوتي',
+  'Own animation for a product or campaign':
+    'تولَّ الحركة لمنتج أو حملة',
+  'Build motion components that other designers reuse':
+    'ابنِ مكوّنات حركة يعيد المصممون الآخرون استخدامها',
+  'Define the motion language for a brand':
+    'حدّد لغة الحركة لعلامة',
+  'Lead a motion team and production pipeline':
+    'قُد فريق حركة وخط إنتاج',
+  // --- Business, below the fold -----------------------------------------
+  'Structure ambiguous problems into testable hypotheses':
+    'يرتّب المشكلات الغامضة في فرضيات قابلة للاختبار',
+  'Gather and analyse primary data — interviews, data, benchmarks — quickly':
+    'يجمع البيانات الأولية ويحلّلها بسرعة: مقابلات وبيانات ومقارنات مرجعية',
+  'Synthesise findings into prioritised, quantified recommendations':
+    'يجمع النتائج في توصيات مرتّبة بالأولوية ومحدّدة بالأرقام',
+  'Build the client’s capability so the change sticks after you leave':
+    'يبني قدرة العميل ليبقى التغيير بعد رحيلك',
+  'Deliver executive presentations that make the decision obvious':
+    'يقدّم عروضاً للإدارة تجعل القرار واضحاً',
+  'A case with a messy prompt and an ambiguous answer':
+    'حالة بسؤال غير مرتّب وإجابة غامضة',
+  'How you would structure a problem with no data':
+    'كيف ترتّب مشكلة بلا بيانات',
+  'Delivering a conclusion your client does not want to hear':
+    'تقديم نتيجة لا يريد العميل سماعها',
+  'Building credibility with a sceptical executive in ten minutes':
+    'بناء الثقة مع مسؤول متشكّك في عشر دقائق',
+  'Work in a consulting or corporate strategy team and support a live engagement':
+    'اعمل في فريق استشارات أو استراتيجية مؤسسية وادعم مهمة قائمة',
+  'Do a rigorous case study on a public company':
+    'أعدّ دراسة حالة دقيقة لشركة مدرجة',
+  'Own a workstream and present its findings':
+    'تولَّ مسار عمل واعرض نتائجه',
+  'Lead a small team on an engagement':
+    'قُد فريقاً صغيراً في مهمة',
+  'Own an engagement and the client relationship':
+    'تولَّ المهمة وعلاقة العميل',
+  'Develop the practice and win new work':
+    'طوّر الممارسة واكسب أعمالاً جديدة',
+  'Own service levels, throughput and cost for an operational area':
+    'يتولّى مستويات الخدمة والإنتاجية والتكلفة لمنطقة تشغيلية',
+  'Design and improve processes, removing duplication and waiting time':
+    'يصمّم العمليات ويحسّنها بإزالة التكرار ووقت الانتظار',
+  'Plan capacity against forecast demand and budget':
+    'يخطّط السعة مقابل الطلب المتوقع والميزانية',
+  'Lead and develop the operational team, including shift scheduling':
+    'يقود الفريق التشغيلي ويطوّره، بما في ذلك جدولة الورديات',
+  'Report on performance and lead continuous improvement in the area':
+    'يقدّم تقارير الأداء ويقود التحسين المستمر في المنطقة',
+  'A service failure you had to manage and communicate':
+    'فشل في الخدمة اضطررت لإدارته والحديث عنه',
+  'How you balanced cost against service quality':
+    'كيف وازنت بين التكلفة وجودة الخدمة',
+  'Leading a team through a difficult change':
+    'قيادة فريق عبر تغيير صعب',
+  'Using data to find the real bottleneck in a process':
+    'استخدام البيانات لكشف عنق الزجاجة الحقيقي في عملية',
+  'Take responsibility for one operational metric and improve it':
+    'تحمّل مسؤولية مقياس تشغيلي واحد وحسّنه',
+  'Join an operations team and lead one improvement cycle':
+    'انضم لفريق عمليات وقُد دورة تحسين واحدة',
+  'Own an operational area and its budget and team':
+    'تولَّ منطقة تشغيلية بميزانيتها وفريقها',
+  'Run a continuous improvement programme':
+    'أدر برنامج تحسين مستمر',
+  'Own operations for a region or business unit':
+    'تولَّ العمليات لمنطقة أو وحدة أعمال',
+  'Set the operating model and standards across sites':
+    'ضع نموذج التشغيل ومعاييره عبر المواقع',
+  'Own the project plan, scope, budget, schedule and risk register':
+    'يتولّى خطة المشروع ونطاقه وميزانيته وجدوله وسجل مخاطره',
+  'Coordinate cross-functional contributors and hold them to commitments':
+    'ينسّق المساهمين من فرق متعددة ويلزمهم بالتزاماتهم',
+  'Manage dependencies and unblock teams quickly when they stall':
+    'يدير الاعتماديات ويزيل عوائق الفرق بسرعة حين تتعطّل',
+  'Communicate status, risk and trade-offs to stakeholders at every level':
+    'يوصل الحالة والمخاطر والمقايضات إلى المسؤولين في كل مستوى',
+  'Close out the project properly, capturing what was learned':
+    'يغلق المشروع كما ينبغي ويوثّق ما تعلّمه الفريق',
+  'A project that slipped and what you did about it':
+    'مشروع تأخر وما فعلته بشأنه',
+  'Managing a stakeholder who wanted a different scope':
+    'إدارة مسؤول أراد نطاقاً مختلفاً',
+  'Escalating: when and how you would':
+    'التصعيد: متى وكيف تفعله',
+  'Closing a project and reporting on its actual benefit':
+    'إغلاق مشروع وتقديم تقرير عن فائدته الفعلية',
+  'Coordinate a small project with a real deadline and budget':
+    'نسّق مشروعاً صغيراً بموعد وميزانية حقيقيين',
+  'Get certified and volunteer to run a team project':
+    'احصل على شهادة وتطوّع لإدارة مشروع لفريق',
+  'Own a project end to end including risk and reporting':
+    'تولَّ مشروعاً من طرف إلى طرف بما فيه المخاطر والتقارير',
+  'Standardise the delivery practices on your team':
+    'وحّد ممارسات التسليم في فريقك',
+  'Lead a portfolio of projects and the methodology':
+    'قُد محفظة مشاريع ومنهجيتها',
+  'Coach and develop project managers across the business':
+    'درّب مديري المشاريع وطوّرهم في أنحاء الشركة',
+  'Map new markets, partnerships and revenue opportunities and size them':
+    'يرسم خرائط الأسواق والشراكات وفرص الإيراد الجديدة ويقدّر حجمها',
+  'Build business cases and commercial models for proposals':
+    'يبني دراسات جدوى ونماذج تجارية للعروض',
+  'Negotiate partnership and supplier agreements':
+    'يتفاوض على اتفاقات الشراكات والمورّدين',
+  'Own a pipeline of opportunities from introduction through to signature':
+    'يتولّى سلسلة فرص من التعريف حتى التوقيع',
+  'Review performance of existing commercial relationships':
+    'يراجع أداء العلاقات التجارية القائمة',
+  'A deal you lost and the post-mortem you ran':
+    'صفقة خسرتها والمراجعة التي أجريتها بعدها',
+  'Structuring a partnership where incentives misaligned':
+    'بناء شراكة تتعارض فيها الحوافز',
+  'Sizing a market with imperfect data':
+    'تقدير حجم سوق ببيانات ناقصة',
+  'Building credibility with a partner who does not know you':
+    'بناء الثقة مع شريك لا يعرفك',
+  'Own a revenue number for a product line or territory':
+    'تولَّ رقم إيراد لخط منتجات أو منطقة',
+  'Build and pitch a small partnership proposal':
+    'ابنِ عرض شراكة صغيراً واعرضه',
+  'Own a commercial pipeline with real revenue attached':
+    'تولَّ سلسلة فرص تجارية بإيراد حقيقي',
+  'Negotiate and manage commercial agreements independently':
+    'تفاوض على الاتفاقات التجارية وأدرها باستقلال',
+  'Own commercial strategy and the partnerships that deliver it':
+    'تولَّ الاستراتيجية التجارية والشراكات التي تنفّذها',
+  'Build the business development function':
+    'ابنِ وظيفة تطوير الأعمال',
+  'Identify and validate a market opportunity worth pursuing':
+    'يحدّد فرصة سوقية تستحق السعي ويتحقق منها',
+  'Build and test a business model with real customers':
+    'يبني نموذج عمل ويختبره مع عملاء حقيقيين',
+  'Lead hiring, culture, finance and operations as the team grows':
+    'يقود التوظيف والثقافة والمالية والعمليات مع نمو الفريق',
+  'Manage cash flow, funding and commercial risk personally':
+    'يدير التدفق النقدي والتمويل والمخاطر التجارية بنفسه',
+  'Decide where the next hour and the next dollar should go':
+    'يقرر أين تذهب الساعة القادمة والدولار القادم',
+  'A business decision you got wrong and what it cost':
+    'قرار عمل أخطأت فيه وما كلّفك',
+  'How you knew an idea was not going to work':
+    'كيف عرفت أن فكرة لن تنجح',
+  'Managing cash flow when revenue is lumpy':
+    'إدارة التدفق النقدي حين تكون الإيرادات متقطعة',
+  'Hiring your first employee and what you learned':
+    'توظيف أول موظف وما تعلّمته',
+  'Sell one service or product to a paying customer':
+    'بِع خدمة أو منتجاً لعميل يدفع',
+  'Run a small freelance business for six months':
+    'أدر عملاً حراً صغيراً لستة أشهر',
+  'Grow past founder-only delivery with a small team':
+    'تجاوز التسليم بالمؤسس وحده بفريق صغير',
+  'Build repeatable processes you can hand over':
+    'ابنِ عمليات قابلة للتكرار يمكنك تسليمها',
+  'Own multiple revenue streams or an investment portfolio':
+    'تولَّ مصادر إيراد متعددة أو محفظة استثمارية',
+  'Mentor other founders and invest in the ecosystem':
+    'وجّه مؤسسين آخرين واستثمر في المنظومة',
+  'Identify, assess and prioritise risks across the organisation':
+    'يحدّد المخاطر في المؤسسة ويقيّمها ويرتّبها',
+  'Maintain the risk register and keep it honest and current':
+    'يحافظ على سجل المخاطر صادقاً ومحدّثاً',
+  'Model likelihood and impact, including scenario and stress testing':
+    'ينمذج الاحتمال والأثر، بما في ذلك تحليل السيناريوهات واختبار الضغط',
+  'Coordinate risk mitigation plans with accountable owners':
+    'ينسّق خطط معالجة المخاطر مع مسؤولين محددين',
+  'Report the risk position to leadership and the board':
+    'يقدّم تقرير وضع المخاطر إلى القيادة ومجلس الإدارة',
+  'A risk you identified that others had missed':
+    'خطر كشفته ولم يلحظه غيرك',
+  'How you scored likelihood and impact and defended it':
+    'كيف قدّرت الاحتمال والأثر ودافعت عن تقديرك',
+  'A risk that was accepted and what happened':
+    'خطر قُبلت مخاطره وما حدث بعدها',
+  'Communicating risk to a board without alarming them':
+    'شرح المخاطر لمجلس الإدارة دون إثارة قلقهم',
+  'Work in credit risk, assurance or a risk team':
+    'اعمل في مخاطر الائتمان أو الضمان أو فريق مخاطر',
+  'Complete an FRM or risk qualification and work in the function':
+    'أكمل شهادة FRM أو مؤهلاً في المخاطر واعمل في المجال',
+  'Own a risk domain and its register':
+    'تولَّ مجال مخاطر وسجله',
+  'Run scenario testing and reporting':
+    'أدر اختبار السيناريوهات وتقاريرها',
+  'Own the enterprise risk framework':
+    'تولَّ إطار مخاطر المؤسسة',
+  'Advise the board and the executive on risk appetite':
+    'انصح مجلس الإدارة والإدارة التنفيذية في شهية المخاطر',
+  // --- Certification notes: the name stays Latin, the gloss is Arabic ----
+  'MBA (optional but common)':
+    'ماجستير إدارة أعمال (اختياري لكنه شائع)',
+  'SBA Small Business Development Program advisor (optional)':
+    'مستشار في برنامج تطوير الأعمال الصغيرة SBA (اختياري)',
+  'SCORE mentoring (as mentee)':
+    'إرشاد SCORE (بصفتك متلقّياً للإرشاد)',
+  'PMP (Project Management Professional)':
+    'PMP (محترف إدارة المشاريع)',
+  'FRM (Financial Risk Manager)':
+    'FRM (مدير مخاطر مالي)',
+  'PRM (Professional Risk Manager)':
+    'PRM (مدير مخاطر محترف)',
+  'Certified Kubernetes Administrator (CKA)':
+    'CKA (مسؤول Kubernetes معتمد)',
+  'IRMA certification':
+    'شهادة IRMA',
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
   'Core skills': 'المهارات الأساسية',
