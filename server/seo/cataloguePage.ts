@@ -92,14 +92,31 @@ export const ENGLISH_CATALOGUE_LABELS: CatalogueBrowserLabels = {
   mascotAlt: "Aionvia's cartoon character with a hand on his chin, thinking",
 };
 
-/** The three forms an Arabic count needs, for the noun a catalogue counts. */
+/** The forms an Arabic count needs, for the noun a catalogue counts. */
 export interface ArabicCounts {
   /** "دور واحد" — one, spelled out. */
   one: string;
-  /** "دورًا" — the accusative singular used after 11 to 99. */
-  accusative: string;
-  /** "أدوار" — the plural used for none and in headings. */
+  /** "دوران" — two. */
+  dual: string;
+  /** "أدوار" — the plural, used for three to ten. */
   plural: string;
+  /** "دورًا" — the accusative singular, used from eleven up. */
+  accusative: string;
+}
+
+/**
+ * A count with its noun, following the Arabic agreement rules.
+ *
+ * Arabic changes the noun's form with the number: one has its own word, two a
+ * dual, three to ten the plural, and eleven and above the accusative singular.
+ * "9 مصدرًا" reads wrong to an Arabic reader in a way "9 sources" does not in
+ * English, so the number decides the form here rather than the caller.
+ */
+export function arabicCount(count: number, forms: ArabicCounts): string {
+  if (count === 1) return forms.one;
+  if (count === 2) return forms.dual;
+  if (count >= 3 && count <= 10) return `${count} ${forms.plural}`;
+  return `${count} ${forms.accusative}`;
 }
 
 /**
@@ -117,7 +134,7 @@ export function arabicCatalogueLabels(counts: ArabicCounts): CatalogueBrowserLab
         ? `لا توجد ${nounPlural} تطابق${quoted}`
         : matched === 1
           ? `${counts.one} يطابق${quoted}`
-          : `${matched} ${counts.accusative} تطابق${quoted}`,
+          : `${arabicCount(matched, counts)} تطابق${quoted}`,
     showingAll: (shown, total) => `يعرض ${shown} من ${total} ${counts.accusative}.`,
     activeFilters: (count) => (count === 1 ? 'مرشّح واحد' : `${count} مرشّحات`),
   };
@@ -159,8 +176,9 @@ export const ARABIC_CATALOGUE_LABELS: CatalogueBrowserLabels = {
 /** The Arabic chrome with the career catalogue's noun. */
 export const ARABIC_CAREER_LABELS: CatalogueBrowserLabels = arabicCatalogueLabels({
   one: 'دور واحد',
-  accusative: 'دورًا',
+  dual: 'دوران',
   plural: 'أدوار',
+  accusative: 'دورًا',
 });
 
 /** Everything the browser needs that the view cannot derive. */

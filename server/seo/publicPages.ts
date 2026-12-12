@@ -42,6 +42,7 @@ import {
 import {
   ARABIC_CAREER_LABELS,
   arabicCatalogueLabels,
+  arabicCount,
   renderCatalogueBrowser,
 } from './cataloguePage.ts';
 import { getSupabaseServer } from '../db/supabase.ts';
@@ -1721,9 +1722,12 @@ function buildLearningIndexPage(
         ? `${path}?domain=${encodeURIComponent(category)}`
         : learningCategoryPath(category);
       const count = ar
-        ? list.length === 1
-          ? 'مصدر واحد'
-          : `${list.length} مصدرًا`
+        ? arabicCount(list.length, {
+            one: 'مصدر واحد',
+            dual: 'مصدران',
+            plural: 'مصادر',
+            accusative: 'مصدرًا',
+          })
         : `${list.length} resource${list.length === 1 ? '' : 's'}`;
       return `            <div class="card"><h3><a href="${escapeHtml(
         href
@@ -1738,7 +1742,12 @@ function buildLearningIndexPage(
       basePath: path,
       labels: ar
         ? {
-            ...arabicCatalogueLabels({ one: 'مصدر واحد', accusative: 'مصدرًا', plural: 'مصادر' }),
+            ...arabicCatalogueLabels({
+                one: 'مصدر واحد',
+                dual: 'مصدران',
+                plural: 'مصادر',
+                accusative: 'مصدرًا',
+              }),
             updatingHeading: () => 'يجري تحديث مصادر التعلّم',
           }
         : undefined,
@@ -1854,8 +1863,14 @@ function buildLearningCategoryPage(
   const base = learningCategoryPath(category);
   const path = ar ? `${base}/ar` : base;
   const categoryName = learningCategoryLabel(category, language);
+  const learningCount = arabicCount(courses.length, {
+    one: 'مصدر واحد',
+    dual: 'مصدران',
+    plural: 'مصادر',
+    accusative: 'مصدرًا',
+  });
   const description = ar
-    ? `${courses.length} مصدر تعلّم في ${categoryName} — دورات وقوائم فيديو وشروحات وتوثيق يمكنك البدء فيها اليوم.`
+    ? `${learningCount} في ${categoryName} — دورات وقوائم فيديو وشروحات وتوثيق يمكنك البدء فيها اليوم.`
     : `${courses.length} ${category} learning resources — courses, video playlists, tutorials and documentation you can start with today.`;
 
   // The resource titles are names and stay in Latin; the level and the format
@@ -1907,7 +1922,7 @@ ${cards}
     path,
     ...(ar ? { language, ...arabicNavigation() } : {}),
     title: ar
-      ? `دورات وشروحات ${categoryName} — ${courses.length} مصدرًا | ${SITE_NAME}`
+      ? `دورات وشروحات ${categoryName} — ${learningCount} | ${SITE_NAME}`
       : `${category} Courses & Tutorials — ${courses.length} Resources | ${SITE_NAME}`,
     description,
     body,
@@ -2131,7 +2146,12 @@ function buildOpportunitiesIndexPage(
     {
       basePath: path,
       labels: ar
-        ? arabicCatalogueLabels({ one: 'فرصة واحدة', accusative: 'فرصة', plural: 'فرص' })
+        ? arabicCatalogueLabels({
+            one: 'فرصة واحدة',
+            dual: 'فرصتان',
+            plural: 'فرص',
+            accusative: 'فرصة',
+          })
         : undefined,
       searchHeading: ar
         ? `ابحث في ${opportunities.length} فرصة`
