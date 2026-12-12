@@ -634,6 +634,28 @@ export const rolesAr: Record<string, string> = {
   'Assesses client or organisational security maturity, runs assurance reviews, and translates findings into prioritised remediation plans.':
     'يقيّم نضج الأمن لدى العميل أو المؤسسة، ويجري مراجعات ضمان، ويترجم النتائج إلى خطط معالجة مرتّبة بالأولوية.',
 
+  // --- Software Engineer, below the fold ---------------------------------
+  'Data structure and algorithm selection for a given problem':
+    'اختيار بنية البيانات والخوارزمية المناسبة لمشكلة معينة',
+  'Debugging a failing test and isolating the root cause':
+    'تشخيص اختبار فاشل وعزل السبب الجذري',
+  'Version control branching strategy and code review practice':
+    'استراتيجية الفروع في إدارة الإصدارات وممارسة مراجعة الكود',
+  'Describing a shipped feature end to end, including what went wrong':
+    'وصف ميزة أُطلقت من طرف إلى طرف، بما في ذلك ما لم يسِر كما ينبغي',
+  'Complete a structured programming course and build two small projects':
+    'أكمل دورة برمجة منظمة وابنِ مشروعين صغيرين',
+  'Contribute to an open-source project and get a change merged':
+    'ساهم في مشروع مفتوح المصدر واحصل على دمج تعديل لك',
+  'Own a feature area and write the tests that guard it':
+    'تولَّ منطقة ميزة واكتب الاختبارات التي تحميها',
+  'Improve the developer workflow for the whole team':
+    'حسّن سير عمل المطوّرين للفريق كله',
+  'Lead technical design across multiple squads':
+    'قُد التصميم التقني عبر عدة فرق',
+  'Build the engineering career ladder and hiring standards':
+    'ابنِ سلّم المسار الوظيفي الهندسي ومعايير التوظيف',
+
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
   'Core skills': 'المهارات الأساسية',
