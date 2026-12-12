@@ -494,6 +494,38 @@ export function containsArabicScript(text: string): boolean {
 }
 
 /**
+ * The direction of the first strong character in a piece of text.
+ *
+ * This is the decision a browser makes for `dir="auto"`, and the PDF has to
+ * make the same one: the preview and the file are the same document, and a
+ * candidate who sees a bullet one way on the screen and another way on the
+ * downloaded page has found a bug. Text with no strong character at all —
+ * a row of digits, a date, a dash — has no direction of its own and returns
+ * null, so the caller falls back to the page's direction.
+ */
+export function firstStrongDirection(text: string): 'ltr' | 'rtl' | null {
+  for (const character of text) {
+    const type = bidiClass(character.codePointAt(0) ?? 0);
+    if (type === 'L') return 'ltr';
+    if (type === 'R' || type === 'AL') return 'rtl';
+  }
+  return null;
+}
+
+/**
+ * The direction a paragraph is laid out in, as the screen decides it.
+ *
+ * A paragraph states its own direction through its first strong character, the
+ * way `dir="auto"` does. Only a paragraph with no strong character falls back
+ * to the page.
+ */
+export function paragraphDirectionFor(text: string, baseRtl: boolean): boolean {
+  const own = firstStrongDirection(text);
+  if (own === null) return baseRtl;
+  return own === 'rtl';
+}
+
+/**
  * Whether a line holds any right-to-left character.
  *
  * The renderer uses it to decide whether a line is measured and drawn in a

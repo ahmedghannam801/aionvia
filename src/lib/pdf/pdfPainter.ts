@@ -26,7 +26,7 @@
 /** CSS pixels at 96dpi to PDF points. */
 export const PX_TO_PT = 0.75;
 
-import { bidiRuns, containsArabicScript, mirrorBrackets, type BidiRun } from './bidi.ts';
+import { bidiRuns, containsArabicScript, mirrorBrackets, paragraphDirectionFor, type BidiRun } from './bidi.ts';
 import type { PdfFont, PdfFontFamily, PdfFontRegistry } from './pdfFonts.ts';
 import type { PdfOp } from './pdfWriter.ts';
 
@@ -224,13 +224,11 @@ export class PdfPainter {
    */
   private paragraphDirection(text: string, style: PdfTextStyle): boolean {
     if (style.rtl !== undefined) return style.rtl;
-    // Only one case is taken out of the document's hands: a paragraph with no
-    // right-to-left letter in it at all, on a page that reads right to left.
-    // That is an English paragraph quoted on an Arabic CV. Everything with
-    // Arabic in it keeps the document's direction, so the Arabic text on the
-    // page is laid out exactly as it was before.
-    if (this.baseRtl && /[A-Za-z]/.test(text) && !containsArabicScript(text)) return false;
-    return this.baseRtl;
+    // The same decision the screen makes with dir="auto": the paragraph's own
+    // first strong character decides, and only a paragraph with no strong
+    // character at all — a row of digits, a date — falls back to the page.
+    // The preview and the file have to agree on which end a full stop sits.
+    return paragraphDirectionFor(text, this.baseRtl);
   }
 
   /** One line of text, with its runs resolved. */

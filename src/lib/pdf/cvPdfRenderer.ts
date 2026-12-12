@@ -557,6 +557,12 @@ function buildHeader(
     bold: false,
     size: px(spec.bodySizePx) * 0.94,
     color: CV_INK.secondary,
+    // The contact line is a row of separate fields — an address, a phone, a
+    // link — that the screen draws as separate spans, each reading the way
+    // the page reads. Joining them into one paragraph and letting the first
+    // one decide would put the Arabic phone number in the direction of the
+    // email address beside it, and its digits would come out reversed.
+    rtl: document.direction === 'rtl',
   };
 
   const title = decoration.titleAllCaps ? document.title.toUpperCase() : document.title;
