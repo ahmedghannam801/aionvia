@@ -34,6 +34,7 @@ function rulesFor(selector: string): string {
 describe('the catalogue stylesheet gives a link a target a finger can hit', () => {
   const cases: Array<[string, string]> = [
     ['a link inside a catalogue list row', 'ul.clean li a'],
+    ['the title link of a catalogue card', '.grid .card h3 a'],
     ['a link inside a card paragraph', '.card p a'],
     ['a link in the page metadata', '.meta a'],
     ['a link in the site navigation', '.site-nav a'],

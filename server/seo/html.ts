@@ -197,6 +197,7 @@ ul.clean li:last-child { border-bottom: 0; }
  * 22 pixels tall. The anchor, not the row, has to be the target: it is given
  * the row's height so the whole row is clickable and the text does not move. */
 ul.clean li a,
+.grid .card h3 a,
 .card p a,
 .meta a { display: inline-block; min-height: 24px; padding: 2px 0; }
 .site-nav a { display: inline-block; min-height: 24px; padding: 3px 0; }
