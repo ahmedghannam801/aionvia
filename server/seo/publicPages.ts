@@ -1068,11 +1068,12 @@ function buildCareersIndexPage(params: URLSearchParams, language: Language = 'en
       noun: ar ? 'دور' : 'role',
       nounPlural: ar ? 'أدوار' : 'roles',
       groups,
-      // The related searches are English terms the catalogue matches on, so an
-      // Arabic page offers the domain links instead of English suggestions.
-      relatedSearches: ar
-        ? []
-        : relatedSearchLinks(path, ['data analyst', 'marketing', 'nurse', 'accountant', 'designer']),
+      relatedSearches: relatedSearchLinks(
+        path,
+        ar
+          ? ['محلل بيانات', 'تسويق', 'تمريض', 'محاسب', 'تصميم']
+          : ['data analyst', 'marketing', 'nurse', 'accountant', 'designer']
+      ),
       browseLinks: topBrowseLinks(entries, groups[0], path),
       allHeading: ar
         ? `كل المسارات المهنية (${CAREER_ROLES.length})`
@@ -1103,10 +1104,7 @@ function buildCareersIndexPage(params: URLSearchParams, language: Language = 'en
               )}</p></div>`
           )
           .join('\n');
-        // The domain summaries have no Arabic twin in the catalogue, so the
-        // Arabic index carries the heading and the roles rather than an
-        // English paragraph in the middle of an Arabic page.
-        const summary = ar ? '' : `<p class="meta">${escapeHtml(domain.summary)}</p>`;
+        const summary = `<p class="meta">${escapeHtml(tr(domain.summary))}</p>`;
         return `      <section>
         <h2>${escapeHtml(tr(domain.label))}</h2>
         ${summary}

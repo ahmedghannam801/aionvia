@@ -40,10 +40,8 @@ export interface CatalogueBrowserLabels {
   activeFilters: (count: number) => string;
   /** The heading of the whole catalogue, e.g. "All 81 career roles". */
   allSummary: (total: number, nounPlural: string) => string;
-  /** "“python”" — the query on its own, quoted. */
+  /** "“python”" — the query on its own, quoted. Headings add their own word. */
   quoted: (query: string) => string;
-  /** " for “python”" — the query, appended to a heading. */
-  forQuery: (query: string) => string;
   /** The heading of a narrowed list. */
   narrowedHeading: (matched: number, noun: string, nounPlural: string, quoted: string) => string;
   /** The heading of the empty state, e.g. "No roles match “zzz”". */
@@ -74,9 +72,10 @@ export const ENGLISH_CATALOGUE_LABELS: CatalogueBrowserLabels = {
   activeFilters: (count) => `${count} filter${count === 1 ? '' : 's'}`,
   allSummary: (total, nounPlural) => `All ${total} ${nounPlural}`,
   quoted: (query) => ` \u201c${query}\u201d`,
-  forQuery: (query) => ` for \u201c${query}\u201d`,
   narrowedHeading: (matched, noun, nounPlural, quoted) =>
-    matched === 0 ? `No ${nounPlural}${quoted}` : `${matched} ${matched === 1 ? noun : nounPlural}${quoted}`,
+    matched === 0
+      ? `No ${nounPlural} match${quoted}`
+      : `${matched} ${matched === 1 ? noun : nounPlural} for${quoted}`,
   noMatchHeading: (nounPlural, quoted) => `No ${nounPlural} match${quoted}`,
   showingMatches: (shown, matched, noun, nounPlural) =>
     `Showing ${shown} of ${matched} ${matched === 1 ? noun : nounPlural} that match.`,
@@ -105,9 +104,12 @@ export const ARABIC_CATALOGUE_LABELS: CatalogueBrowserLabels = {
   activeFilters: (count) => (count === 1 ? 'مرشّح واحد' : `${count} مرشّحات`),
   allSummary: (total, nounPlural) => `كل ${nounPlural} (${total})`,
   quoted: (query) => ` \u00ab${query}\u00bb`,
-  forQuery: (query) => ` تطابق \u00ab${query}\u00bb`,
   narrowedHeading: (matched, _noun, nounPlural, quoted) =>
-    matched === 0 ? `لا توجد ${nounPlural}${quoted}` : `${matched} دورًا${quoted}`,
+    matched === 0
+      ? `لا توجد ${nounPlural} تطابق${quoted}`
+      : matched === 1
+        ? `دور واحد يطابق${quoted}`
+        : `${matched} دورًا تطابق${quoted}`,
   noMatchHeading: (nounPlural, quoted) => `لا توجد ${nounPlural} تطابق${quoted}`,
   showingMatches: (shown, matched) => `يعرض ${shown} من ${matched} نتيجة مطابقة.`,
   showingAll: (shown, total, nounPlural) => `يعرض ${shown} من ${total} ${nounPlural}.`,
@@ -262,7 +264,7 @@ function resultsSummary(config: CatalogueBrowserConfig, view: CatalogueView): st
   if (!view.isFiltered) {
     return labels.allSummary(view.total, config.nounPlural);
   }
-  const quoted = view.query ? labels.forQuery(escapeHtml(view.query)) : '';
+  const quoted = view.query ? labels.quoted(escapeHtml(view.query)) : '';
   return labels.narrowedHeading(view.matched, config.noun, config.nounPlural, quoted);
 }
 

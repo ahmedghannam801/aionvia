@@ -123,3 +123,29 @@ describe('the Arabic career index', () => {
     assert.match(english!.html, /<h1>Career roles<\/h1>/);
   });
 });
+
+describe('the Arabic index says something under each domain', () => {
+  test('every domain carries its Arabic summary', async () => {
+    const page = await resolvePublicPage('/careers/ar');
+    const html = page!.html;
+    assert.match(html, /بناء منتجات ومنصات برمجية وتشغيلها\./);
+    assert.match(html, /تحويل البيانات إلى قرارات عبر التحليل والنمذجة والتقارير\./);
+    assert.match(html, /حماية الأنظمة والبيانات والأشخاص من التهديدات ومن المخاطر التنظيمية\./);
+    assert.ok(
+      !html.includes('Building, shipping and operating software products and platforms.'),
+      'an English domain summary is still on the Arabic index'
+    );
+  });
+
+  test('the empty state suggests Arabic searches that find something', async () => {
+    const empty = await resolvePublicPage('/careers/ar', 'q=zzzqqq');
+    assert.match(empty!.html, /href="\/careers\/ar\?q=%D9%85%D8%AD%D9%84%D9%84%20%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA"/);
+    for (const [query, expected] of [
+      ['محلل بيانات', 'دورًا'],
+      ['تمريض', 'دور واحد يطابق'],
+    ] as const) {
+      const page = await resolvePublicPage('/careers/ar', 'q=' + encodeURIComponent(query));
+      assert.ok(page!.html.includes(expected), `${query} did not produce "${expected}"`);
+    }
+  });
+});

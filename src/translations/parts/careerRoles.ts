@@ -129,4 +129,21 @@ export const careerRolesAr: Record<string, string> = {
   Mid: 'متوسط',
   Senior: 'خبير',
   Lead: 'قيادي',
+
+  // --- The catalogue's domain summaries ---
+  'Building, shipping and operating software products and platforms.': 'بناء منتجات ومنصات برمجية وتشغيلها.',
+  'Designing, building and operating physical systems and products.': 'تصميم الأنظمة والمنتجات المادية وبناؤها وتشغيلها.',
+  'Turning data into decisions through analysis, modelling and reporting.': 'تحويل البيانات إلى قرارات عبر التحليل والنمذجة والتقارير.',
+  'Shaping how products, brands and messages look and feel.': 'تشكيل شكل المنتجات والعلامات والرسائل والإحساس الذي تتركه.',
+  'Deciding what to build, prioritising it and shipping it.': 'تحديد ما يُبنى وترتيب أولوياته وإخراجه.',
+  'Running organisations, projects and day-to-day business performance.': 'إدارة المؤسسات والمشاريع وأداء العمل اليومي.',
+  'Moving goods, materials and services reliably and cost-effectively.': 'نقل السلع والمواد والخدمات بموثوقية وبتكلفة مناسبة.',
+  'Planning, recording and reporting on money and performance.': 'تخطيط المال والأداء وتسجيلهما والإبلاغ عنهما.',
+  'Understanding audiences and growing awareness, demand and pipeline.': 'فهم الجمهور وتنمية الوعي والطلب وفرص البيع.',
+  'Winning customers and growing revenue relationships.': 'كسب العملاء وتنمية علاقات الإيراد.',
+  'Hiring, developing and supporting an organisation’s people.': 'توظيف أفراد المؤسسة وتطويرهم ودعمهم.',
+  'Delivering care and improving health outcomes for people.': 'تقديم الرعاية وتحسين النتائج الصحية للناس.',
+  'Teaching, training and developing learning programmes.': 'التدريس والتدريب وتطوير برامج التعلّم.',
+  'Applying law, contracts and regulation to organisational decisions.': 'تطبيق القانون والعقود والتنظيم على قرارات المؤسسة.',
+  'Protecting systems, data and people from threats and regulatory exposure.': 'حماية الأنظمة والبيانات والأشخاص من التهديدات ومن المخاطر التنظيمية.',
 };
