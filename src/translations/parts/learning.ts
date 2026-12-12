@@ -67,6 +67,8 @@ export const learningAr: Record<string, string> = {
   // Course availability labels
   'Free': 'مجاني',
   'Free with limitations': 'مجاني مع قيود',
+  // The cost facet's own wording, which is shorter than the availability label.
+  'Free with limits': 'مجاني مع قيود',
   'Free to audit': 'مجاني للتدقيق',
   'Free on YouTube': 'مجاني على YouTube',
   // The cost of a course at the provider that sells it (a Coursera

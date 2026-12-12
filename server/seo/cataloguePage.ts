@@ -92,6 +92,37 @@ export const ENGLISH_CATALOGUE_LABELS: CatalogueBrowserLabels = {
   mascotAlt: "Aionvia's cartoon character with a hand on his chin, thinking",
 };
 
+/** The three forms an Arabic count needs, for the noun a catalogue counts. */
+export interface ArabicCounts {
+  /** "دور واحد" — one, spelled out. */
+  one: string;
+  /** "دورًا" — the accusative singular used after 11 to 99. */
+  accusative: string;
+  /** "أدوار" — the plural used for none and in headings. */
+  plural: string;
+}
+
+/**
+ * The Arabic chrome, for a catalogue page served in Arabic.
+ *
+ * The counted sentences are built from the noun the page counts, because
+ * Arabic changes the noun's form with the number and each catalogue counts a
+ * different thing.
+ */
+export function arabicCatalogueLabels(counts: ArabicCounts): CatalogueBrowserLabels {
+  return {
+    ...ARABIC_CATALOGUE_LABELS,
+    narrowedHeading: (matched, _noun, nounPlural, quoted) =>
+      matched === 0
+        ? `لا توجد ${nounPlural} تطابق${quoted}`
+        : matched === 1
+          ? `${counts.one} يطابق${quoted}`
+          : `${matched} ${counts.accusative} تطابق${quoted}`,
+    showingAll: (shown, total) => `يعرض ${shown} من ${total} ${counts.accusative}.`,
+    activeFilters: (count) => (count === 1 ? 'مرشّح واحد' : `${count} مرشّحات`),
+  };
+}
+
 /** The Arabic chrome, for a catalogue page served in Arabic. */
 export const ARABIC_CATALOGUE_LABELS: CatalogueBrowserLabels = {
   searchButton: 'ابحث',
@@ -124,6 +155,13 @@ export const ARABIC_CATALOGUE_LABELS: CatalogueBrowserLabels = {
   homePage: 'اذهب إلى الصفحة الرئيسية',
   mascotAlt: 'شخصية Aionvia الكرتونية واضعة يدها على ذقنها تفكّر',
 };
+
+/** The Arabic chrome with the career catalogue's noun. */
+export const ARABIC_CAREER_LABELS: CatalogueBrowserLabels = arabicCatalogueLabels({
+  one: 'دور واحد',
+  accusative: 'دورًا',
+  plural: 'أدوار',
+});
 
 /** Everything the browser needs that the view cannot derive. */
 export interface CatalogueBrowserConfig {

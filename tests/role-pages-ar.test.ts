@@ -149,3 +149,35 @@ describe('the Arabic index says something under each domain', () => {
     }
   });
 });
+
+describe('the Arabic learning index', () => {
+  // This suite runs without a database, so the catalogue is empty here: what
+  // is checked is the chrome, which is the part that would otherwise ship in
+  // English. The cards are checked against the live catalogue.
+  test('is Arabic around the search box and the page furniture', async () => {
+    const page = await resolvePublicPage('/learning/ar');
+    assert.ok(page, 'no page at /learning/ar');
+    const html = page!.html;
+    assert.match(html, /<html lang="ar"/);
+    assert.match(html, /<h1>مصادر التعلّم<\/h1>/);
+    assert.match(html, /<form class="browse-search" method="get" action="\/learning\/ar"/);
+    assert.match(html, /<button class="button" type="submit">ابحث<\/button>/);
+    assert.match(html, /ماذا تريد أن تتعلّم؟/);
+    assert.match(html, /<h2>تعلّم مقابل فجوتك أنت<\/h2>/);
+    assert.match(html, /افتح مركز التعلّم/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/aionvia\.site\/learning\/ar" \/>/);
+  });
+
+  test('its English page is untouched and names its twin', async () => {
+    const english = await resolvePublicPage('/learning');
+    assert.ok(english);
+    assert.match(english!.html, /<h1>Learning resources<\/h1>/);
+    assert.match(english!.html, /<button class="button" type="submit">Search<\/button>/);
+    assert.match(english!.html, new RegExp(`hreflang="ar" href="${SITE}/learning/ar"`));
+    assert.deepEqual(alternatesFor('/learning/ar'), [
+      { hreflang: 'en', path: '/learning' },
+      { hreflang: 'ar', path: '/learning/ar' },
+      { hreflang: 'x-default', path: '/learning' },
+    ]);
+  });
+});

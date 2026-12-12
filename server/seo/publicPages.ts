@@ -39,7 +39,11 @@ import {
   type CatalogueView,
   type FacetGroup,
 } from '../../shared/catalogueSearch.ts';
-import { ARABIC_CATALOGUE_LABELS, renderCatalogueBrowser } from './cataloguePage.ts';
+import {
+  ARABIC_CAREER_LABELS,
+  arabicCatalogueLabels,
+  renderCatalogueBrowser,
+} from './cataloguePage.ts';
 import { getSupabaseServer } from '../db/supabase.ts';
 import { SITE_NAME, clampDescription, slugify } from './config.ts';
 import {
@@ -446,19 +450,48 @@ function distinctValues(values: Array<string | null | undefined>): string[] {
 }
 
 /** A learning resource as a search entry. */
-function courseEntry(course: PublicCourse): CatalogueEntry {
+/** The Arabic name of a learning category, where the catalogue's word is an adjective. */
+const LEARNING_CATEGORY_AR: Record<string, string> = {
+  Legal: 'القانون',
+  People: 'الموارد البشرية',
+};
+
+/** A learning category's name in the page's language. */
+function learningCategoryLabel(category: string, language: Language = 'en'): string {
+  if (language !== 'ar') return category;
+  return LEARNING_CATEGORY_AR[category] ?? translate(category, 'ar');
+}
+
+/**
+ * A course as a search entry.
+ *
+ * The title is a name — the one a reader will search for and see on the
+ * certificate — so it stays in Latin on the Arabic page, the same rule the
+ * interface follows for tools and certifications. Everything around it, the
+ * level, the category, the cost and the duration, reads in Arabic.
+ */
+function courseEntry(course: PublicCourse, language: Language = 'en'): CatalogueEntry {
   const cost = courseCost(course.availability);
+  const ar = language === 'ar';
+  const tr = (value: string) => (ar ? translate(value, 'ar') : value);
+  const category = learningCategoryLabel(course.category, language);
   return {
     id: course.id,
+    // The course pages themselves are English; a card leads to the resource.
     href: coursePath(course.id),
     title: course.title,
-    subtitle: [course.provider, course.level, course.category].filter(Boolean).join(' · '),
-    meta: course.durationHours ? `${course.durationHours} hours` : undefined,
-    chip: COST_LABELS[cost],
+    subtitle: [course.provider, tr(course.level), category].filter(Boolean).join(' · '),
+    meta: course.durationHours
+      ? ar
+        ? `${course.durationHours} ${translate('hours', 'ar')}`
+        : `${course.durationHours} hours`
+      : undefined,
+    chip: tr(COST_LABELS[cost]),
     fields: [
       { value: course.title, weight: 3 },
       { value: course.provider, weight: 2 },
       { value: course.category, weight: 2 },
+      { value: category, weight: 2 },
       { value: course.skills.join(' '), weight: 2 },
       { value: course.description ?? '', weight: 1 },
       { value: course.level, weight: 1 },
@@ -539,42 +572,45 @@ function roleEntry(role: TargetRole, language: Language = 'en'): CatalogueEntry 
 }
 
 /** The facet groups of the learning catalogue. */
-function learningFacetGroups(courses: PublicCourse[]): FacetGroup[] {
+function learningFacetGroups(courses: PublicCourse[], language: Language = 'en'): FacetGroup[] {
+  const ar = language === 'ar';
+  const tr = (value: string) => (ar ? translate(value, 'ar') : value);
   return [
     {
       id: 'domain',
-      label: 'Domain',
+      label: ar ? 'المجال' : 'Domain',
       options: distinctValues(courses.map((course) => course.category)).map((value) => ({
         value,
-        label: value,
+        label: learningCategoryLabel(value, language),
       })),
     },
     {
       id: 'level',
-      label: 'Level',
+      label: ar ? 'المستوى' : 'Level',
       options: LEVEL_ORDER.filter((level) => courses.some((course) => course.level === level)).map(
-        (value) => ({ value, label: value })
+        (value) => ({ value, label: tr(value) })
       ),
     },
     {
       id: 'cost',
-      label: 'Cost',
-      hint: 'What the resource costs to start',
+      label: ar ? 'التكلفة' : 'Cost',
+      hint: ar ? 'تكلفة البدء في المصدر' : 'What the resource costs to start',
       options: COST_ORDER.filter((cost) =>
         courses.some((course) => courseCost(course.availability) === cost)
-      ).map((value) => ({ value, label: COST_LABELS[value] })),
+      ).map((value) => ({ value, label: tr(COST_LABELS[value]) })),
     },
     {
       id: 'language',
-      label: 'Language',
+      label: ar ? 'اللغة' : 'Language',
       options: distinctValues(courses.map((course) => course.language)).map((value) => ({
         value,
-        label: value,
+        label: tr(value),
       })),
     },
     {
+      // Provider names are names: they stay as they are in both languages.
       id: 'provider',
-      label: 'Provider',
+      label: ar ? 'المزوّد' : 'Provider',
       options: distinctValues(courses.map((course) => course.provider)).map((value) => ({
         value,
         label: value,
@@ -1056,7 +1092,7 @@ function buildCareersIndexPage(params: URLSearchParams, language: Language = 'en
   const browser = renderCatalogueBrowser(
     {
       basePath: path,
-      labels: ar ? ARABIC_CATALOGUE_LABELS : undefined,
+      labels: ar ? ARABIC_CAREER_LABELS : undefined,
       searchHeading: ar
         ? `ابحث في ${CAREER_ROLES.length} مسارًا مهنيًا`
         : `Search ${CAREER_ROLES.length} career roles`,
@@ -1385,10 +1421,15 @@ function buildRolePage(role: TargetRole, language: Language = 'en'): PublicPage 
 }
 
 /** The index of the learning catalogue. */
-function buildLearningIndexPage(courses: PublicCourse[], params: URLSearchParams): PublicPage {
-  const path = '/learning';
-  const entries = courses.map((course) => courseEntry(course));
-  const groups = learningFacetGroups(courses);
+function buildLearningIndexPage(
+  courses: PublicCourse[],
+  params: URLSearchParams,
+  language: Language = 'en'
+): PublicPage {
+  const ar = language === 'ar';
+  const path = ar ? '/learning/ar' : '/learning';
+  const entries = courses.map((course) => courseEntry(course, language));
+  const groups = learningFacetGroups(courses, language);
   const view = buildCatalogueView({ basePath: path, entries, groups, params });
 
   const categories = new Map<string, PublicCourse[]>();
@@ -1398,46 +1439,67 @@ function buildLearningIndexPage(courses: PublicCourse[], params: URLSearchParams
     categories.set(course.category, list);
   }
 
-  const description = `A curated catalogue of ${courses.length} free and paid learning resources across ${categories.size} categories — courses, video playlists, tutorials and documentation matched to real career skills.`;
+  const description = ar
+    ? `دليل مختار من ${courses.length} مصدر تعلّم مجاني ومدفوع في ${categories.size} مجالًا: دورات وقوائم فيديو وشروحات وتوثيق مرتبطة بمهارات عمل حقيقية.`
+    : `A curated catalogue of ${courses.length} free and paid learning resources across ${categories.size} categories — courses, video playlists, tutorials and documentation matched to real career skills.`;
 
+  // The Arabic category card narrows the Arabic index rather than sending the
+  // reader to an English category page.
   const categoryLinks = Array.from(categories.entries())
     .sort((a, b) => b[1].length - a[1].length)
-    .map(
-      ([category, list]) =>
-        `            <div class="card"><h3><a href="${escapeHtml(
-          learningCategoryPath(category)
-        )}">${escapeHtml(category)}</a></h3><p class="meta">${list.length} resource${
-          list.length === 1 ? '' : 's'
-        }</p></div>`
-    )
+    .map(([category, list]) => {
+      const href = ar
+        ? `${path}?domain=${encodeURIComponent(category)}`
+        : learningCategoryPath(category);
+      const count = ar
+        ? list.length === 1
+          ? 'مصدر واحد'
+          : `${list.length} مصدرًا`
+        : `${list.length} resource${list.length === 1 ? '' : 's'}`;
+      return `            <div class="card"><h3><a href="${escapeHtml(
+        href
+      )}">${escapeHtml(learningCategoryLabel(category, language))}</a></h3><p class="meta">${escapeHtml(
+        count
+      )}</p></div>`;
+    })
     .join('\n');
 
   const browser = renderCatalogueBrowser(
     {
       basePath: path,
-      searchHeading: `Search ${courses.length} learning resources`,
-      inputLabel: 'What do you want to learn?',
-      placeholder: 'python, تصميم, data analyst',
-      hint: 'Searches titles, providers, skills and descriptions, in English or Arabic. Arabic spelling variants are handled.',
-      noun: 'resource',
-      nounPlural: 'resources',
+      labels: ar
+        ? {
+            ...arabicCatalogueLabels({ one: 'مصدر واحد', accusative: 'مصدرًا', plural: 'مصادر' }),
+            updatingHeading: () => 'يجري تحديث مصادر التعلّم',
+          }
+        : undefined,
+      searchHeading: ar
+        ? `ابحث في ${courses.length} مصدر تعلّم`
+        : `Search ${courses.length} learning resources`,
+      inputLabel: ar ? 'ماذا تريد أن تتعلّم؟' : 'What do you want to learn?',
+      placeholder: ar ? 'python, تصميم, محلل بيانات' : 'python, تصميم, data analyst',
+      hint: ar
+        ? 'يبحث في العناوين والمزوّدين والمهارات والأوصاف، بالعربية أو الإنجليزية. ويستوعب اختلافات الإملاء العربي.'
+        : 'Searches titles, providers, skills and descriptions, in English or Arabic. Arabic spelling variants are handled.',
+      noun: ar ? 'مصدر' : 'resource',
+      nounPlural: ar ? 'مصادر' : 'resources',
       groups,
-      relatedSearches: relatedSearchLinks(path, [
-        'python',
-        'sql',
-        'data analysis',
-        'design',
-        'marketing',
-      ]),
+      relatedSearches: relatedSearchLinks(
+        path,
+        ar ? ['بايثون', 'تحليل بيانات', 'تصميم', 'تسويق', 'الأمن السيبراني'] : ['python', 'sql', 'data analysis', 'design', 'marketing']
+      ),
       browseLinks: topBrowseLinks(entries, groups[0], path),
-      allHeading: `All ${courses.length} learning resources`,
+      allHeading: ar ? `كل مصادر التعلّم (${courses.length})` : `All ${courses.length} learning resources`,
       resultsAlwaysVisible: true,
     },
     view
   );
 
   const body = `      <section class="hero">
-        <h1>Learning resources</h1>
+        <p class="meta"><a href="${ar ? '/learning' : '/learning/ar'}" hreflang="${
+          ar ? 'en' : 'ar'
+        }" lang="${ar ? 'en' : 'ar'}">${ar ? 'English' : 'العربية'}</a></p>
+        <h1>${ar ? 'مصادر التعلّم' : 'Learning resources'}</h1>
         <p class="lede">${escapeHtml(description)}</p>
       </section>
 ${browser.html}
@@ -1445,7 +1507,7 @@ ${
   view.isFiltered
     ? ''
     : `      <section>
-        <h2>Browse by category</h2>
+        <h2>${ar ? 'تصفّح حسب المجال' : 'Browse by category'}</h2>
         <div class="grid">
 ${categoryLinks}
         </div>
@@ -1453,38 +1515,61 @@ ${categoryLinks}
 `
 }
       <section>
-        <h2>Learn against your own gap</h2>
-        <p>The platform ranks these resources against the skills your target role expects and the gaps in your record, so the next course is the one that actually moves you forward.</p>
-        <div class="cta">${appLink('/#/learning', 'Open the Learning Hub')}</div>
+        <h2>${ar ? 'تعلّم مقابل فجوتك أنت' : 'Learn against your own gap'}</h2>
+        <p>${
+          ar
+            ? 'ترتّب المنصة هذه المصادر مقابل المهارات التي يطلبها دورك المستهدف والفجوات في سجلك، فتكون الدورة التالية هي التي تنقلك فعلًا إلى الأمام.'
+            : 'The platform ranks these resources against the skills your target role expects and the gaps in your record, so the next course is the one that actually moves you forward.'
+        }</p>
+        <div class="cta">${appLink('/#/learning', ar ? 'افتح مركز التعلّم' : 'Open the Learning Hub')}</div>
       </section>`;
 
   const items = entries.map((entry) => ({ name: entry.title, path: entry.href }));
+  const home = ar ? 'الرئيسية' : 'Home';
+  const learningLabel = ar ? 'التعلّم' : 'Learning';
 
   return {
     path,
+    language,
+    ...(ar ? arabicNavigation() : {}),
     ...cataloguePageMeta({
       path,
-      title: `Free Learning Resources & Courses — ${courses.length} Curated | ${SITE_NAME}`,
+      title: ar
+        ? `مصادر تعلّم ودورات مجانية — ${courses.length} مصدرًا مختارًا | ${SITE_NAME}`
+        : `Free Learning Resources & Courses — ${courses.length} Curated | ${SITE_NAME}`,
       description,
       view,
-      nounPlural: 'resources',
-      catalogue: 'learning resources',
+      nounPlural: ar ? 'مصادر' : 'resources',
+      catalogue: ar ? 'مصدرًا' : 'learning resources',
+      narrowed: ar
+        ? {
+            title: (focus, matched, total) => `${focus} — ${matched} من ${total} مصدرًا | ${SITE_NAME}`,
+            description: (focus, matched, total, facets) =>
+              `${matched} من ${total} مصدر تعلّم في دليل ${SITE_NAME} تطابق ${focus}. ابحث بكلمة وضيِّق بـ${facets}.`,
+          }
+        : undefined,
     }),
     body,
     jsonLd: [
-      webPageSchema({ name: 'Learning Resources', description, path, hasBreadcrumb: true }),
+      webPageSchema({
+        name: ar ? 'مصادر التعلّم' : 'Learning Resources',
+        description,
+        path,
+        hasBreadcrumb: true,
+        language,
+      }),
       breadcrumbSchema(
         [
-          { name: 'Home', path: '/' },
-          { name: 'Learning', path },
+          { name: home, path: '/' },
+          { name: learningLabel, path },
         ],
         path
       ),
-      itemListSchema('Learning resources', items),
+      itemListSchema(ar ? 'مصادر التعلّم' : 'Learning resources', items),
     ],
     breadcrumb: [
-      { name: 'Home', path: '/' },
-      { name: 'Learning', path: path },
+      { name: home, path: '/' },
+      { name: learningLabel, path },
     ],
   };
 }
@@ -1858,6 +1943,7 @@ ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</st
  */
 const BILINGUAL_PAIRS: Array<[string, string]> = [
   ['/careers', '/careers/ar'],
+  ['/learning', '/learning/ar'],
   ['/contact', '/contact/ar'],
   ['/business-information', '/business-information/ar'],
   ['/refund-policy', '/refund-policy/ar'],
@@ -1965,6 +2051,8 @@ export async function resolvePublicPage(
     const slug = arabic ? rest.slice(0, -'/ar'.length) : rest;
     const role = CAREER_ROLES.find((candidate) => candidate.id === slug);
     if (role) page = buildRolePage(role, arabic ? 'ar' : 'en');
+  } else if (path === '/learning/ar') {
+    page = buildLearningIndexPage(await loadCourses(), params, 'ar');
   } else if (path === '/learning') {
     page = buildLearningIndexPage(await loadCourses(), params);
   } else if (path.startsWith('/learning/course/')) {
