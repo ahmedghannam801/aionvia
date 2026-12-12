@@ -145,8 +145,10 @@ function controlWithinReach(
 interface Placement {
   /** Distance from the top of the page to the top of the drawing. */
   top: number;
-  /** Distance from the page's trailing edge to the drawing's trailing edge. */
-  insetInlineEnd: number;
+  /** Distance from the page's left edge, when the drawing stands there. */
+  left: number | null;
+  /** Distance from the page's right edge, when the drawing stands there. */
+  right: number | null;
   /** The width the drawing is given on this screen. */
   size: number;
 }
@@ -219,28 +221,41 @@ export const SpaceMascot: React.FC<SpaceMascotProps> = ({ view }) => {
 
     const regionLeft = left + region.col * SPACE_MASCOT_CELL;
     const regionRight = left + (region.col + region.cols) * SPACE_MASCOT_CELL;
+    const regionTop = top + region.row * SPACE_MASCOT_CELL;
     const regionBottom = top + (region.row + region.rows) * SPACE_MASCOT_CELL;
-    // The character stands at the trailing corner of the region, so the
-    // offset is measured from the page's trailing edge: the right edge in a
-    // left-to-right page, the left edge in Arabic.
+
+    // The character stands in a corner of the region, and the corner it tries
+    // first is the trailing bottom one, where a reader's eye already rests.
+    // A control within reach of that corner moves it to another corner of the
+    // same measured space rather than losing the appearance entirely.
     const rtl = window.getComputedStyle(page).direction === 'rtl';
-    const boxTop = regionBottom - inset - size;
-    const inlineEnd = (rtl ? regionLeft - bounds.left : bounds.right - regionRight) + inset;
-    const box = {
-      left: rtl ? regionLeft + inset : regionRight - inset - size,
-      right: rtl ? regionLeft + inset + size : regionRight - inset,
-      top: boxTop,
-      bottom: boxTop + size,
-    };
-    if (controlWithinReach(box, CONTROL_CLEARANCE)) {
-      setPlacement(null);
+    const corners: { boxTop: number; atStart: boolean }[] = [
+      { boxTop: regionBottom - inset - size, atStart: false },
+      { boxTop: regionTop + inset, atStart: false },
+      { boxTop: regionBottom - inset - size, atStart: true },
+      { boxTop: regionTop + inset, atStart: true },
+    ];
+    for (const corner of corners) {
+      // "Start" and "end" follow the page's direction: in Arabic the start is
+      // the right edge, so the trailing corner is the left one.
+      const fromLeft = corner.atStart !== rtl;
+      const boxLeft = fromLeft ? regionLeft + inset : regionRight - inset - size;
+      const box = {
+        left: boxLeft,
+        right: boxLeft + size,
+        top: corner.boxTop,
+        bottom: corner.boxTop + size,
+      };
+      if (controlWithinReach(box, CONTROL_CLEARANCE)) continue;
+      setPlacement({
+        top: Math.round(corner.boxTop - bounds.top),
+        left: fromLeft ? Math.round(boxLeft - bounds.left) : null,
+        right: fromLeft ? null : Math.round(bounds.right - box.right),
+        size,
+      });
       return;
     }
-    setPlacement({
-      top: Math.round(boxTop - bounds.top),
-      insetInlineEnd: Math.round(inlineEnd),
-      size,
-    });
+    setPlacement(null);
   }, []);
 
   useEffect(() => {
@@ -295,7 +310,8 @@ export const SpaceMascot: React.FC<SpaceMascotProps> = ({ view }) => {
       className="pointer-events-none absolute z-0 select-none opacity-90"
       style={{
         top: `${placement.top}px`,
-        insetInlineEnd: `${placement.insetInlineEnd}px`,
+        left: placement.left === null ? undefined : `${placement.left}px`,
+        right: placement.right === null ? undefined : `${placement.right}px`,
         width: `${placement.size}px`,
         height: `${placement.size}px`,
       }}
