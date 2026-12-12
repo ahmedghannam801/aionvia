@@ -65,6 +65,15 @@ import {
 /* -------------------------------------------------------------------------- */
 
 /** The site-relative path of a career role page. */
+/** A role id turned back into a readable name. */
+export function humaniseRoleName(id: string): string {
+  return id
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 export function rolePath(role: Pick<TargetRole, 'id'>): string {
   return `/careers/${role.id}`;
 }
@@ -107,6 +116,8 @@ export interface PublicCourse {
   format: string;
   description: string | null;
   skills: string[];
+  /** When the record was added to the catalogue. */
+  createdAt?: string | null;
   updatedAt: string | null;
 }
 
@@ -152,6 +163,22 @@ const opportunityCache: {
  * A failure here must not take the public site down: the catalogue pages fall
  * back to an empty list and the rest of the site keeps working.
  */
+/**
+ * Newest record first.
+ *
+ * The index lists the catalogue as it stands, newest addition first. The order
+ * is applied here rather than left to the database so a page built from a
+ * cached list and one built from a fresh read show the same order.
+ */
+export function sortCoursesNewestFirst(courses: PublicCourse[]): PublicCourse[] {
+  return [...courses].sort((a, b) => {
+    const left = a.createdAt ?? a.updatedAt ?? '';
+    const right = b.createdAt ?? b.updatedAt ?? '';
+    if (left === right) return a.title.localeCompare(b.title);
+    return left < right ? 1 : -1;
+  });
+}
+
 export async function loadCourses(): Promise<PublicCourse[]> {
   const now = Date.now();
   if (courseCache.entry && courseCache.entry.expiresAt > now) {
@@ -164,9 +191,12 @@ export async function loadCourses(): Promise<PublicCourse[]> {
       supabase
         .from('courses')
         .select(
-          'id, title, provider, provider_url, category, level, duration_hours, language, url, availability, availability_note, format, description, updated_at'
+          'id, title, provider, provider_url, category, level, duration_hours, language, url, availability, availability_note, format, description, created_at, updated_at'
         )
-        .order('title', { ascending: true }),
+        // Newest first. The list used to come back in title order, so the
+        // "recently catalogued" index opened on "1.8: Obstetrics" and "10
+        // Usability Heuristics": alphabetical order dressed up as recency.
+        .order('created_at', { ascending: false }),
       supabase.from('course_skills').select('course_id, skill_name, importance'),
     ]);
 
@@ -200,12 +230,14 @@ export async function loadCourses(): Promise<PublicCourse[]> {
         format: String(row.format ?? 'course'),
         description: (row.description as string | null) ?? null,
         skills: skillsByCourse.get(String(row.id)) ?? [],
+        createdAt: (row.created_at as string | null) ?? null,
         updatedAt: (row.updated_at as string | null) ?? null,
       })
     );
 
-    courseCache.entry = { value: courses, expiresAt: now + CACHE_TTL_MS };
-    return courses;
+    const ordered = sortCoursesNewestFirst(courses);
+    courseCache.entry = { value: ordered, expiresAt: now + CACHE_TTL_MS };
+    return ordered;
   } catch (error) {
     console.error('SEO: could not read the learning catalogue:', error);
     return courseCache.entry?.value ?? [];
@@ -1070,14 +1102,22 @@ function buildRolePage(role: TargetRole): PublicPage {
     `${role.title} career guide: responsibilities, core skills, tools, salary range, interview topics and the projects that make a strong portfolio for this role.`
   );
 
+  // `relatedRoles` holds role ids, not titles. Matching on the title alone
+  // never hit, so every related role printed its raw id — "data-scientist" as
+  // a piece of text where a reader expects a role name and a link to it.
   const related = role.relatedRoles
     .map((name) => {
+      const key = name.toLowerCase();
       const match = CAREER_ROLES.find(
-        (candidate) => candidate.title.toLowerCase() === name.toLowerCase()
+        (candidate) =>
+          candidate.id.toLowerCase() === key || candidate.title.toLowerCase() === key
       );
-      return match
-        ? `<li><a href="${escapeHtml(rolePath(match))}">${escapeHtml(match.title)}</a></li>`
-        : `<li>${escapeHtml(name)}</li>`;
+      if (match) {
+        return `<li><a href="${escapeHtml(rolePath(match))}">${escapeHtml(match.title)}</a></li>`;
+      }
+      // A role that has left the catalogue still reads as a name rather than
+      // as an id.
+      return `<li>${escapeHtml(humaniseRoleName(name))}</li>`;
     })
     .join('');
 
