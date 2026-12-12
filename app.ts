@@ -8524,6 +8524,9 @@ app.get('/careers/:slug', publicPageHandler);
 // follows an /ar link should not meet a bare Express 404.
 app.get('/careers/:slug/ar', publicPageHandler);
 app.get('/learning', publicPageHandler);
+// The Arabic learning index, a two-segment path the catalogue pattern above
+// does not match.
+app.get('/learning/ar', publicPageHandler);
 app.get('/learning/course/:id', publicPageHandler);
 app.get('/learning/category/:slug', publicPageHandler);
 app.get('/opportunities', publicPageHandler);

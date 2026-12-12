@@ -72,6 +72,9 @@ describe('the route to it', () => {
     const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
     const source = readFileSync(resolve(root, 'app.ts'), 'utf8');
     assert.match(source, /app\.get\('\/careers\/:slug\/ar', publicPageHandler\)/);
+    // The same trap twice: /learning/ar matches none of the one-segment
+    // patterns, and a page nobody routes to is a page nobody reads.
+    assert.match(source, /app\.get\('\/learning\/ar', publicPageHandler\)/);
   });
 });
 
