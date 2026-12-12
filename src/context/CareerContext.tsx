@@ -82,6 +82,7 @@ import { getBrowserSupabase, getAccessToken, isSupabaseConfigured } from '../lib
 import { trackEvent } from '../lib/analytics';
 import { apiUrl } from '../lib/native';
 import { mergeCanonicalCvDocument } from '../../shared/cvProjection';
+import { cacheSettings } from '../lib/settingsCache';
 import { isSkillSectionHeader, normalizeSkillKey } from '../../shared/cvDedupe';
 import {
   DEFAULT_RESUME_LANGUAGE,
@@ -6455,7 +6456,16 @@ Skills: ${activeCV.skillsList.join(', ')}
   };
 
   const updateSettings = (updates: Partial<UserSettings>) => {
-    setSettings(prev => ({ ...prev, ...updates }));
+    setSettings(prev => {
+      const next = { ...prev, ...updates };
+      // A visitor has no account to persist to, and the cache effect below
+      // waits for account hydration that never arrives for them, so their
+      // language and theme were lost on every reload. The choice is written
+      // here for them; an account's settings are mirrored from the database
+      // by the effect instead.
+      if (!currentUser) cacheSettings(next);
+      return next;
+    });
     // The theme, the interface language and the resume language belong to the
     // ACCOUNT, so they follow the user to another device. The remaining
     // settings (the reminder toggles, the AI personalisation controls) are
