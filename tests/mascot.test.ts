@@ -15,6 +15,7 @@ import { describe, it } from 'node:test';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { largestFreeRect } from '../src/lib/emptySpace.ts';
 import {
   AUTH_POSES,
   MASCOT_POSES,
@@ -192,6 +193,98 @@ describe('where the mascot appears', () => {
     assert.match(header, /<ScreenMascot view=\{currentView\}/, 'the accent must sit in the top bar');
     const main = shell.slice(shell.indexOf('<main'), shell.indexOf('</main>'));
     assert.doesNotMatch(main, /<ScreenMascot|<Mascot\b/, 'the character must never sit over the page');
+  });
+
+  it('allows the second appearance only from the measured page, never from the chrome', () => {
+    const shell = read('src/components/layout/AppShell.tsx');
+    assert.equal(
+      (shell.match(/<SpaceMascot\b/g) ?? []).length,
+      1,
+      'the shell must mount exactly one measured character, or a screen gets three'
+    );
+    const main = shell.slice(shell.indexOf('<main'), shell.indexOf('</main>'));
+    assert.match(
+      main,
+      /<SpaceMascot view=\{currentView\}/,
+      'the second appearance belongs to the page, inside the page element'
+    );
+    const header = shell.slice(shell.indexOf('<header'), shell.indexOf('</header>'));
+    assert.doesNotMatch(header, /<SpaceMascot/, 'the chrome carries one mark, never two');
+  });
+
+  it('measures the rendered page before it draws the second appearance', () => {
+    const component = read('src/components/ui/SpaceMascot.tsx');
+    assert.match(
+      component,
+      /document\.elementFromPoint/,
+      'the empty region must be sampled from the page as it rendered, not guessed'
+    );
+    assert.match(
+      component,
+      /largestFreeRect/,
+      'the region must be the largest free rectangle, not a hand-picked spot'
+    );
+    assert.match(
+      component,
+      /SPACE_MASCOT_MIN_REGION/,
+      'a region too small to hold the drawing with air around it must be refused'
+    );
+    assert.match(
+      component,
+      /SPACE_MASCOT_CELL/,
+      'the measurement grid comes from the shared rule, not a number in the component'
+    );
+    assert.match(
+      component,
+      /setPlacement\(null\)/,
+      'the character must go when the page stops qualifying'
+    );
+  });
+
+  it('never lets the second appearance push the layout, take a click, or stand on a page in flight', () => {
+    const component = read('src/components/ui/SpaceMascot.tsx');
+    assert.match(component, /absolute/, 'the character must be positioned, not laid out in the page');
+    assert.match(component, /pointer-events-none/, 'the character must never take a click');
+    assert.match(component, /aria-busy/, 'a page still arriving must not be measured as empty');
+    assert.match(component, /role="status"/, 'a loading surface is not empty space');
+    assert.match(component, /role="dialog"/, 'a page with a dialog over it is not empty space');
+    assert.match(component, /animate-pulse/, 'a skeleton is not empty space');
+    for (const forbidden of ['<button', '<input', '<form', '<label', '<a ', 'onClick', 'href=']) {
+      assert.ok(
+        !component.includes(forbidden),
+        `the second appearance contains ${forbidden}, so it is something to press or fill`
+      );
+    }
+  });
+
+  it('finds the largest free rectangle, not a box around two empty corners', () => {
+    assert.equal(largestFreeRect([]), null);
+    assert.equal(largestFreeRect([[false, false]]), null);
+    assert.deepEqual(largestFreeRect([[true, true], [true, true]]), {
+      col: 0,
+      row: 0,
+      cols: 2,
+      rows: 2,
+    });
+    // Free above and below with a taken row between: one band, never the box
+    // that would cover the taken row.
+    assert.deepEqual(
+      largestFreeRect([
+        [true, true, true, true],
+        [false, false, false, false],
+        [true, true, true, true],
+      ]),
+      { col: 0, row: 0, cols: 4, rows: 1 }
+    );
+    // A tall narrow column beats a wide short band when it holds more area.
+    assert.deepEqual(
+      largestFreeRect([
+        [false, true, false],
+        [false, true, false],
+        [false, true, false],
+      ]),
+      { col: 1, row: 0, cols: 1, rows: 3 }
+    );
   });
 
   it('leaves the views themselves drawing nothing', () => {
