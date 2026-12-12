@@ -193,8 +193,15 @@ export const FirstRunGuide: React.FC<FirstRunGuideProps> = ({ open, onClose }) =
  * which is the one case where the server's answer is missing rather than
  * "not seen".
  */
-export const FirstRunGuideHost: React.FC = () => {
+export const FirstRunGuideHost: React.FC<{ onOpenChange?: (open: boolean) => void }> = ({
+  onOpenChange,
+}) => {
   const [open, setOpen] = useState(false);
+
+  // The screen tours wait for this: one thing on screen at a time.
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
 
   useEffect(() => {
     let cancelled = false;

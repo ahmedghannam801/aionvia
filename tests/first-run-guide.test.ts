@@ -131,7 +131,7 @@ describe('the guidance that was removed', () => {
 
   it('mounts the guide in the app, in place of the tour', () => {
     const app = read('src/App.tsx');
-    assert.match(app, /<FirstRunGuideHost \/>/);
+    assert.match(app, /<FirstRunGuideHost onOpenChange=\{setIntroOpen\} \/>/);
     assert.doesNotMatch(app, /InteractiveTourModal|GuidedTourHost/);
     assert.doesNotMatch(app, /product_tour/);
   });

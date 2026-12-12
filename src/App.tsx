@@ -17,6 +17,7 @@ import { Logo } from './components/brand/Logo';
 import { Skeleton } from './components/ui/Skeleton';
 import { ViewErrorBoundary } from './components/ui/ViewErrorBoundary';
 import { FirstRunGuideHost } from './components/onboarding/FirstRunGuide';
+import { ScreenTourHost } from './components/onboarding/ScreenTour';
 import { buildRouteHash, isKnownRoute, parseRouteHash, resolveRouteAlias, resolveRouteId } from './lib/routing';
 import { refreshRoute } from './lib/useRouteParams';
 import { analyticsPathForRoute, trackPageView } from './lib/analytics';
@@ -101,6 +102,7 @@ function AppRoutes() {
     consentError,
     setAuthModalOpen,
     setCopilotOpen, t,} = useCareer();
+  const [introOpen, setIntroOpen] = useState(false);
   const [currentView, setCurrentView] = useState<string>(() => {
     // A deep link has to survive a refresh, so the hash is resolved against
     // the known routes on the very first render — before the session has
@@ -437,7 +439,9 @@ function AppRoutes() {
       {/* The first-run guide. It is mounted outside the shell so it can sit
           over the whole application, it decides for itself whether this
           account has already seen it, and the answer is kept on the server. */}
-      <FirstRunGuideHost />
+      <FirstRunGuideHost onOpenChange={setIntroOpen} />
+      {/* The two-step tour of the screen in front of them, after the intro. */}
+      <ScreenTourHost currentView={currentView} suppressed={introOpen} />
       {/* The contextual feedback invitation. It decides for itself whether
           this view and this account are eligible, and it never opens over a
           dialog. */}

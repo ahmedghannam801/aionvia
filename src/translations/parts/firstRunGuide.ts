@@ -65,4 +65,31 @@ export const firstRunGuideAr: Record<string, string> = {
   'Send Reset Link': 'ابعت لينك الاستعادة',
   "Don't have an account yet?": 'لسه معندكش حساب؟',
   'Already registered?': 'عندك حساب بالفعل؟',
+
+  // The two-step screen tours
+  'Got it': 'تمام',
+  'What you are missing': 'الناقص عليك',
+  'Every skill your role needs, sorted by how much it is holding you back.':
+    'كل مهارة الوظيفة محتاجاها، مرتبة حسب اللي مأخّرك أكتر.',
+  'Start here today': 'ابدأ من هنا النهاردة',
+  'The one step worth doing today; the rest can wait.':
+    'الخطوة الوحيدة اللي تستاهل النهاردة، والباقي يستنى.',
+  'Your plan, in order': 'خطتك بالترتيب',
+  'The phases come from the role you picked, and the steps from the skills you are missing.':
+    'المراحل جاية من الوظيفة اللي اخترتها، والخطوات من المهارات اللي ناقصة عليك.',
+  'One task at a time': 'مهمة واحدة في المرة',
+  'Each task says which skill it closes, how long it takes, and what to do.':
+    'كل مهمة بتقول بتقفل أنهي مهارة، بتاخد وقت قد إيه، وبتعمل إيه.',
+  'Why this course': 'الكورس ده ليه',
+  'Every course here closes a gap in your own profile, and says which one.':
+    'كل كورس هنا بيقفل فجوة في ملفك انت، وبيقول هي أنهي فجوة.',
+  'Take it, then rate yourself': 'خده وقيّم نفسك بعده',
+  'Finish it, rate the skill, and your readiness moves.':
+    'خلّصه، قيّم المهارة، وجاهزيتك هتتحرك.',
+  'Your CV, from your data': 'سيرتك من بياناتك',
+  'Assembled from what you entered: experience, skills, projects, courses.':
+    'بتتبني من اللي انت دخّلته: خبرات ومهارات ومشاريع وكورسات.',
+  'One CV per job': 'سيرة لكل وظيفة',
+  'Tailor a copy for a role without ever overwriting the original.':
+    'ظبّط نسخة لوظيفة معينة من غير ما تلمس الأصل.',
 };

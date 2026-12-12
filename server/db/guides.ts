@@ -23,7 +23,13 @@ export interface GuideDismissal {
  * were removed, and their keys with them, so a stale key cannot be written
  * again. Rows already stored under those keys are inert: nothing reads them.
  */
-export const GUIDE_KEYS = ['first_run'] as const;
+export const GUIDE_KEYS = [
+  'first_run',
+  'tour_dashboard',
+  'tour_roadmap',
+  'tour_learning',
+  'tour_cv',
+] as const;
 
 export type GuideKey = (typeof GUIDE_KEYS)[number];
 
