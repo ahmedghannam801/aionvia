@@ -73,6 +73,10 @@ const sampleEn = cvTemplateSample('en');
 const sampleAr = cvTemplateSample('ar');
 
 function renderTemplate(template: CvTemplateDefinition, language: 'en' | 'ar'): string {
+  // The paper holds a number's groups together with non-breaking spaces so the
+  // browser cannot lay them out in reverse. These tests read the document the
+  // way a person does, so the spaces are normalised before anything is
+  // compared; the paper itself is untouched.
   return renderToStaticMarkup(
     React.createElement(CvTemplateRenderer, {
       cv: language === 'ar' ? sampleAr : sampleEn,
@@ -80,7 +84,7 @@ function renderTemplate(template: CvTemplateDefinition, language: 'en' | 'ar'): 
       template,
       printable: false,
     })
-  );
+  ).replace(/\u00A0/g, ' ');
 }
 
 const hash = (value: string): string =>
@@ -573,7 +577,7 @@ describe('switching the template', () => {
           template,
           printable: false,
         })
-      );
+      ).replace(/\u00A0/g, ' ');
       const missing = facts.filter((fact) => !html.includes(fact));
       assert.deepEqual(
         missing,
