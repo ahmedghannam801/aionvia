@@ -1910,7 +1910,7 @@ function buildCoursePage(course: PublicCourse, language: Language = 'en'): Publi
       </section>
 
       <section>
-        <h2>${ar ? 'عن هذا المصدر' : 'About this resource'}</h2>
+        <h2>${ar ? 'التفاصيل' : 'About this resource'}</h2>
         <ul class="clean">
 ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</li>`).join('\n')}
         </ul>
