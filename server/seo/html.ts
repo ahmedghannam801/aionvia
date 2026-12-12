@@ -116,7 +116,7 @@ export interface PublicPage {
 }
 
 /** The stylesheet shared by every public page. */
-const PAGE_STYLES = `
+export const PAGE_STYLES = `
 :root {
   --bg: #F5F0E8;
   --surface: #FFFFFF;
@@ -192,6 +192,14 @@ section { margin-top: 40px; }
 ul.clean { list-style: none; padding: 0; margin: 12px 0 0; }
 ul.clean li { padding: 7px 0; border-bottom: 1px solid var(--border); }
 ul.clean li:last-child { border-bottom: 0; }
+/* A finger needs a target it can hit. WCAG 2.2 asks for 24 by 24 CSS pixels,
+ * and a catalogue row of 15px text with a 1.5 line height gives a link about
+ * 22 pixels tall. The anchor, not the row, has to be the target: it is given
+ * the row's height so the whole row is clickable and the text does not move. */
+ul.clean li a,
+.card p a,
+.meta a { display: inline-block; min-height: 24px; padding: 2px 0; }
+.site-nav a { display: inline-block; min-height: 24px; padding: 3px 0; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .tag { font-size: 0.8rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; color: var(--text-2); }
 .cta { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
