@@ -145,3 +145,20 @@ describe('the guidance that was removed', () => {
     assert.doesNotMatch(shell, /Interactive Product Tour/);
   });
 });
+
+describe('the first-run path speaks the language the visitor chose', () => {
+  it('carries the interface language into a brand new account', () => {
+    const context = read('src/context/CareerContext.tsx');
+    assert.match(
+      context,
+      /carryInterfaceLanguageIntoNewAccount/,
+      'signup must carry the visitor’s language into the account'
+    );
+    // Both success paths of register — a session straight away, and a session
+    // after the confirmation — have to carry it, or half the signups land in
+    // English.
+    const calls = context.match(/await carryInterfaceLanguageIntoNewAccount\(\);/g) ?? [];
+    assert.equal(calls.length, 2, 'both register success paths must carry the language');
+    assert.match(context, /patchPreferences\(\{ language: 'ar' \}\)/);
+  });
+});

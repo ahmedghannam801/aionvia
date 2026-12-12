@@ -3591,6 +3591,30 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
    * checks the versions against the current release, so a stale or forged
    * value simply leaves the platform gated.
    */
+  /**
+   * Carries the visitor's interface language into the account they just made.
+   *
+   * A visitor reads the landing page in the language they chose — Arabic, for
+   * an Egyptian audience — and the account then took the server's default,
+   * which is English. The first thing that person saw after signing up was
+   * an English setup flow, in a product that had just been introduced to them
+   * in Arabic.
+   *
+   * The choice is written to the account once, at signup, and only when the
+   * visitor actually chose Arabic: an English visitor is left on the default,
+   * and an existing account is never touched.
+   */
+  const carryInterfaceLanguageIntoNewAccount = async () => {
+    if (settings.language !== 'ar') return;
+    try {
+      await patchPreferences({ language: 'ar' });
+      setSettings((prev) => ({ ...prev, language: 'ar' }));
+    } catch {
+      // A failed write leaves the account on the default. The setup flow is
+      // still usable, and the language can be changed in Settings.
+    }
+  };
+
   const register = async (
     name: string,
     email: string,
@@ -3647,6 +3671,7 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         setAuthToken(data.session.access_token);
         if (data.user) setCurrentUser(toUserAccount(data.user, data.session.access_token));
         setProfile(prev => ({ ...prev, name, email }));
+        await carryInterfaceLanguageIntoNewAccount();
         return { success: true };
       }
 
@@ -3662,6 +3687,7 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         setAuthToken(signIn.data.session.access_token);
         setCurrentUser(toUserAccount(signIn.data.user, signIn.data.session.access_token));
         setProfile(prev => ({ ...prev, name, email }));
+        await carryInterfaceLanguageIntoNewAccount();
         return { success: true };
       }
 
