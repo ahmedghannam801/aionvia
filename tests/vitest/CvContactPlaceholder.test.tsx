@@ -76,6 +76,9 @@ describe('the CV paper', () => {
       </div>
     );
     expect(container.textContent).toContain('Ahmed Ebrahim');
-    expect(container.textContent).toContain('+20 102 705 3876');
+    // The paper holds a number's groups together with non-breaking spaces so
+    // the browser cannot reorder them; the assertion reads the text the way a
+    // person does, with ordinary spaces.
+    expect(container.textContent?.replace(/\u00A0/g, ' ')).toContain('+20 102 705 3876');
   });
 });
