@@ -344,8 +344,9 @@ const navLinks = [
                 {t('Career decisions are fragmented.')}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                Everything that shapes your career lives somewhere different, so no single
-                view ever tells you whether you are actually getting closer.
+                {t(
+                  'Everything that shapes your career lives somewhere different, so no single view ever tells you whether you are actually getting closer.'
+                )}
               </p>
             </div>
           </Reveal>
@@ -548,9 +549,9 @@ const navLinks = [
                   {t('Guidance grounded in your career, not generic advice.')}
                 </h2>
                 <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
-                  Aionvia recommends based on the goals you set, the skills you have,
-                  the progress you have made and the courses you have taken — and it shows
-                  its reasoning, so you can judge the advice for yourself.
+                  {t(
+                    'Aionvia recommends based on the goals you set, the skills you have, the progress you have made and the courses you have taken — and it shows its reasoning, so you can judge the advice for yourself.'
+                  )}
                 </p>
               </Reveal>
             </div>
@@ -582,8 +583,7 @@ const navLinks = [
                 {t('Tailored for every career stage')}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                Aionvia adapts its priorities, recommendations and roadmaps to where
-                you are starting from.
+                {t('Aionvia adapts its priorities, recommendations and roadmaps to where you are starting from.')}
               </p>
             </div>
           </Reveal>

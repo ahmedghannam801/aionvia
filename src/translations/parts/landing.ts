@@ -361,4 +361,12 @@ export const landingAr: Record<string, string> = {
   'Verified outcomes': 'نتائج موثّقة',
   'Role-targeted proof': 'دليل موجّه للوظيفة',
   'Applications and interviews': 'التقديمات والمقابلات',
+  // The three landing paragraphs that were still plain English inside the
+  // Arabic page: the problem statement, the AI promise and the personal note.
+  'Everything that shapes your career lives somewhere different, so no single view ever tells you whether you are actually getting closer.':
+    'كل ما يشكّل مسارك المهني موزّع في أماكن مختلفة، فلا تمنحك أي شاشة واحدة صورة صادقة عن مدى اقترابك فعليًا من هدفك.',
+  'Aionvia recommends based on the goals you set, the skills you have, the progress you have made and the courses you have taken — and it shows its reasoning, so you can judge the advice for yourself.':
+    'توصي Aionvia بناءً على الأهداف التي وضعتها، والمهارات التي تملكها، والتقدم الذي أحرزته، والدورات التي أكملتها — وتعرض أسباب توصيتها، لتحكم على النصيحة بنفسك.',
+  'Aionvia adapts its priorities, recommendations and roadmaps to where you are starting from.':
+    'تكيّف Aionvia أولوياتها وتوصياتها وخرائط طريقها بحسب النقطة التي تنطلق منها.',
 };
