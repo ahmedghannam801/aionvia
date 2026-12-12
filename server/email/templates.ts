@@ -129,6 +129,54 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * A value that must not reorder the sentence around it.
+ *
+ * An Arabic sentence that carries a Latin value — an organisation name, a
+ * date written the English way, a mixed URL — lets the bidi algorithm decide
+ * where the pieces go, and it can put a date's day after its year. `dir="auto"`
+ * takes the value's own direction from its first strong character, and
+ * `unicode-bidi:isolate` keeps it from reaching into the text beside it.
+ */
+function isolated(value: string): string {
+  return `<span dir="auto" style="unicode-bidi:isolate;">${value}</span>`;
+}
+
+/**
+ * A deadline in the reader's own language.
+ *
+ * The catalogue stores deadlines as the source wrote them ("20 December
+ * 2026"). Printing that inside an Arabic sentence is what made the date read
+ * backwards, so a parseable date is re-rendered in the reader's language and
+ * only an unparseable one is passed through as it stands.
+ */
+function localisedDate(value: string, locale: EmailLocale): string {
+  const text = value.trim();
+  if (!text) return text;
+  let parsed: Date | null = null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(text)) {
+    const candidate = new Date(text);
+    if (!Number.isNaN(candidate.getTime())) parsed = candidate;
+  } else {
+    const match = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/.exec(text);
+    if (match) {
+      const candidate = new Date(`${match[2]} ${match[1]}, ${match[3]} UTC`);
+      if (!Number.isNaN(candidate.getTime())) parsed = candidate;
+    }
+  }
+  if (!parsed) return text;
+  try {
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(parsed);
+  } catch {
+    return text;
+  }
+}
+
 /** Escapes a value for a URL query string without throwing on bad input. */
 function safeUrl(value: unknown, fallback: string): string {
   const text = typeof value === 'string' ? value.trim() : '';
@@ -343,7 +391,8 @@ function button(href: string, label: string, copy: Copy): string {
 }
 
 function paragraph(text: string, copy: Copy, muted = false): string {
-  return `<p style="margin:0 0 14px 0;font-family:${copy.font};font-size:15px;line-height:1.7;color:${muted ? MUTED : TEXT};">${text}</p>`;
+  const body = copy.dir === 'rtl' ? isolated(text) : text;
+  return `<p style="margin:0 0 14px 0;font-family:${copy.font};font-size:15px;line-height:1.7;color:${muted ? MUTED : TEXT};">${body}</p>`;
 }
 
 function detailRow(label: string, value: string, copy: Copy): string {
@@ -351,7 +400,7 @@ function detailRow(label: string, value: string, copy: Copy): string {
   return `
     <tr>
       <td style="padding:9px 0;border-bottom:1px solid ${BORDER};font-family:${copy.font};font-size:12px;font-weight:700;color:${MUTED};width:38%;vertical-align:top;">${escapeHtml(label)}</td>
-      <td style="padding:9px 0;border-bottom:1px solid ${BORDER};font-family:${copy.font};font-size:14px;color:${TEXT};vertical-align:top;">${escapeHtml(value)}</td>
+      <td style="padding:9px 0;border-bottom:1px solid ${BORDER};font-family:${copy.font};font-size:14px;color:${TEXT};vertical-align:top;">${copy.dir === 'rtl' ? isolated(escapeHtml(value)) : escapeHtml(value)}</td>
     </tr>`;
 }
 
@@ -371,8 +420,10 @@ function itemList(
   const rows = items
     .slice(0, 8)
     .map((item) => {
-      const title = escapeHtml(asText(item.title ?? item.name, 180));
-      const meta = escapeHtml(asText(item.meta ?? item.organization ?? item.provider ?? item.company, 160));
+      const rawTitle = escapeHtml(asText(item.title ?? item.name, 180));
+      const rawMeta = escapeHtml(asText(item.meta ?? item.organization ?? item.provider ?? item.company, 160));
+      const title = copy.dir === 'rtl' ? isolated(rawTitle) : rawTitle;
+      const meta = copy.dir === 'rtl' ? isolated(rawMeta) : rawMeta;
       const href = safeUrl(item[hrefKey] ?? item.url, '');
       const link = href
         ? `<a href="${escapeHtml(href)}" target="_blank" style="font-family:${copy.font};font-size:14px;font-weight:700;color:${ACCENT_DARK};text-decoration:none;">${title}</a>`
@@ -723,7 +774,7 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
         detailTable([
           detailRow(copy.labels.organization, org, copy),
           detailRow(copy.labels.location, asText(payload.location, 120), copy),
-          detailRow(copy.labels.deadline, asText(payload.deadline, 80), copy),
+          detailRow(copy.labels.deadline, localisedDate(asText(payload.deadline, 80), locale), copy),
         ]) +
         button(actionUrl, actionLabel || (locale === 'ar' ? 'عرض الفرصة' : 'View opportunity'), copy);
       break;
