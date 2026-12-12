@@ -351,4 +351,14 @@ export const landingAr: Record<string, string> = {
     'تبدأ المعاينة دون أي مهارة مسجّلة، فهنا تبدأ كل رحلة.',
   'Switch the interface to English': 'بدّل الواجهة إلى الإنجليزية',
   'Switch the interface to Arabic': 'بدّل الواجهة إلى العربية',
+  // The journey visual's second line. The labels above it were already
+  // translated; these were not, so the diagram read half in English.
+  'Target role and goals': 'الوظيفة المستهدفة والأهداف',
+  'What to close first': 'ما يجب إغلاقه أولًا',
+  'Phased, actionable steps': 'خطوات مرحلية قابلة للتنفيذ',
+  'Courses matched to gaps': 'دورات مطابقة للفجوات',
+  'Proof of skill': 'إثبات المهارة',
+  'Verified outcomes': 'نتائج موثّقة',
+  'Role-targeted proof': 'دليل موجّه للوظيفة',
+  'Applications and interviews': 'التقديمات والمقابلات',
 };

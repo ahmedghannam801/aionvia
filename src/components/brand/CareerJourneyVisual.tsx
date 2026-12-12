@@ -223,10 +223,10 @@ export const CareerJourneyVisual: React.FC<CareerJourneyVisualProps> = ({
                       : 'text-[var(--text-secondary)]'
                   }`}
                 >
-                  {step.label}
+                  {t(step.label)}
                 </span>
                 <span className="mt-0.5 block text-[11px] leading-snug text-[var(--text-muted)]">
-                  {step.detail}
+                  {t(step.detail)}
                 </span>
               </span>
 
