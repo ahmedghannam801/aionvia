@@ -341,9 +341,40 @@ export async function recordAssessmentForSkill(
   }
 
   const recalculation = await recalculateSkillDependents(profileId);
-  const { skill, row } = await readStoredSkill(profileId, assessmentRow.skill_id);
 
-  return { skill, row, recalculation, evidence };
+  // The write is the fact; reading it back is a convenience.
+  //
+  // The read used to be able to fail the whole request after the level had
+  // already been stored. The candidate then read "the assessment could not be
+  // saved" while their profile held the new level, and the readiness figure on
+  // the result screen never moved, so the one screen that should show the
+  // reward showed a failure instead. A write that landed is never reported as
+  // a failure: the error is logged and the answer carries the row that was
+  // written.
+  try {
+    const { skill, row } = await readStoredSkill(profileId, assessmentRow.skill_id);
+    return { skill, row, recalculation, evidence };
+  } catch (readError) {
+    console.error('Failed to read the skill back after an assessment:', readError);
+    const fallback: StoredSkill = {
+      skillId: assessmentRow.skill_id,
+      name: canonicalName,
+      category: input.category?.trim() || 'technical',
+      selfReportedLevel: existingRow?.proficiency ?? null,
+      assessedLevel: assessmentRow.assessed_level ?? level,
+      assessmentScore: assessmentRow.assessment_score ?? score,
+      assessmentAt: assessmentRow.assessment_at ?? new Date().toISOString(),
+      evidenceSources: ['diagnostic_assessment'],
+      effectiveLevel: Math.max(assessmentRow.assessed_level ?? level, existingRow?.proficiency ?? 0),
+      evidenceLevel,
+      source: resolveSkillSource({
+        selfReportedLevel: existingRow?.proficiency ?? null,
+        assessedLevel: assessmentRow.assessed_level ?? level,
+        evidenceSources: ['diagnostic_assessment'],
+      }),
+    };
+    return { skill: fallback, row: assessmentRow, recalculation, evidence };
+  }
 }
 
 /**

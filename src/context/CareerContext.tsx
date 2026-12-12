@@ -4710,6 +4710,31 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       return true;
     } catch (error) {
       console.error('Failed to record the skill assessment:', error);
+      // A failed answer is not proof that nothing was stored: the request can
+      // break after the level has landed. The profile is the source of truth,
+      // so read the skill back before telling the candidate their result was
+      // lost — a save that happened must never be reported as a failure.
+      try {
+        const rows = await fetchUserSkills();
+        const row = rows.find(
+          (entry) => (entry.skill?.name ?? '').trim().toLowerCase() === key
+        );
+        if (row && typeof row.assessed_level === 'number' && row.assessed_level === input.level) {
+          applyStoredSkill({
+            name: row.skill?.name ?? input.name,
+            category: row.skill?.category ?? input.category ?? 'technical',
+            selfReportedLevel: row.proficiency ?? null,
+            assessedLevel: row.assessed_level,
+            assessmentScore: row.assessment_score ?? input.score,
+            assessmentAt: row.assessment_at ?? new Date().toISOString(),
+            evidenceSources: row.evidence_sources ?? ['diagnostic_assessment'],
+          });
+          roadmapRevisionRef.current += 1;
+          return true;
+        }
+      } catch {
+        // The read-back failed too; the original failure stands.
+      }
       return false;
     }
   };
