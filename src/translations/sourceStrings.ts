@@ -54,6 +54,7 @@ import { subscriptionsAr } from './parts/subscriptions.ts';
 import { notificationsAr } from './parts/notifications.ts';
 import { emailAr } from './parts/email.ts';
 import { mascotAr } from './parts/mascot.ts';
+import { rolesAr } from './parts/roles.ts';
 
 /** The Arabic catalogue, keyed by the English source string. */
 export const AR_STRINGS: Record<string, string> = {
@@ -95,6 +96,7 @@ export const AR_STRINGS: Record<string, string> = {
   ...notificationsAr,
   ...emailAr,
   ...mascotAr,
+  ...rolesAr,
 };
 
 /**
