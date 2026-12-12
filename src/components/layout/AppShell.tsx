@@ -39,6 +39,7 @@ import { FEEDBACK_FORM_URL } from '../../../shared/feedback';
 import { Logo } from '../brand/Logo';
 import { AiMascot } from '../copilot/AiMascot';
 import { ScreenMascot } from '../ui/Mascot';
+import { SpaceMascot } from '../ui/SpaceMascot';
 import { backdropVariants, drawerLeftVariants, drawerVariants } from '../../lib/motion';
 import { useRouteParam } from '../../lib/useRouteParams';
 import { AionviaAvatar } from '../ui/AionviaAvatars';
@@ -411,11 +412,11 @@ export const AppShell: React.FC<AppShellProps> = ({ currentView, onNavigate, chi
               </span>
             </div>
 
-            {/* One character per screen, in the same place on every screen:
-                the end of the page-name trail in the top bar. It is the only
-                mascot the signed-in application draws — the views themselves
-                never draw one, so no screen can end up with two, and it sits
-                in the chrome above the content rather than over it. */}
+            {/* The accent, in the same place on every screen: the end of the
+                page-name trail in the top bar. The views themselves never
+                draw the character, so the only other appearance is the one
+                `SpaceMascot` measures inside the page, and the chrome never
+                carries more than this one mark. */}
             <ScreenMascot view={currentView} className="ms-0.5" />
           </div>
 
@@ -566,8 +567,12 @@ export const AppShell: React.FC<AppShellProps> = ({ currentView, onNavigate, chi
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 w-full min-w-0 max-w-7xl mx-auto p-4 sm:p-6 lg:p-8"
+          className="relative flex-1 w-full min-w-0 max-w-7xl mx-auto p-4 sm:p-6 lg:p-8"
         >
+          {/* The second appearance, for a page that leaves genuine space: it
+              measures the rendered page and stands the character in the
+              largest empty region, or draws nothing. */}
+          <SpaceMascot view={currentView} />
           {children}
         </main>
 
