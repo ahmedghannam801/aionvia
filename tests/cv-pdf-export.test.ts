@@ -268,10 +268,30 @@ describe('every template exports', () => {
       );
     }
 
-    // The digits of the phone number keep their order too: a number is read
-    // the same way in every language, and it must not be reversed with the
-    // sentence around it.
-    assert.ok(text.includes('٠١٠٠ ٠٠٠ ٠٠٠٠'), 'the Arabic phone number keeps its order');
+    // The phone number keeps its own direction too: a number is read the same
+    // way in every language, and the groups of it must not be reversed with
+    // the sentence around it.
+    //
+    // Checked on the page, not on the extracted text. A reader that applies
+    // the bidi algorithm to the text it pulls out of a file returns the groups
+    // of an Arabic-Indic number in reverse whatever the file says, so the
+    // extraction cannot answer this question; the place of the country code's
+    // plus on the line can. The sample writes it last, so on the page it sits
+    // after the digits it belongs to. Laid out with the page's direction it
+    // would jump to the other end.
+    const pdf = await getDocumentProxy(buildPdf(template, 'ar').bytes);
+    const items = await readItems(pdf, 1);
+    const email = items.find((item) => item.text.includes('@'));
+    assert.ok(email, 'the contact line is on the page');
+    const line = items.filter((item) => Math.abs(item.y - email!.y) < 2);
+    const plus = line.find((item) => item.text.includes('+'));
+    const digitGroups = line.filter((item) => /[٠-٩]/.test(item.text) && !item.text.includes('+'));
+    assert.ok(plus, 'the country code is on the page');
+    assert.ok(digitGroups.length > 0, 'the digits are on the page');
+    assert.ok(
+      plus!.x > Math.max(...digitGroups.map((group) => group.x)),
+      'the plus sits after the digits it belongs to, the way the number is written'
+    );
   });
 
   test('without a blank page', async () => {

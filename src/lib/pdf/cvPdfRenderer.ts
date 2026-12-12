@@ -39,6 +39,7 @@ import type {
   CvDocumentSection,
 } from '../../../shared/cvTemplateDocument.ts';
 import { containsArabicScript } from './bidi.ts';
+import { hasArabicLetters } from '../../../shared/aiLanguages.ts';
 import {
   PdfPainter,
   PX_TO_PT,
@@ -588,6 +589,100 @@ function buildHeader(
    * a few of those gaps under-counted itself and the first sheet overflowed
    * its own margin.
    */
+  /**
+   * The contact line, drawn field by field.
+   *
+   * WHY NOT ONE PARAGRAPH
+   * The line is an address, a phone number and a link. Joined into one
+   * right-to-left paragraph, the phone number's own direction is decided by
+   * the paragraph, and a number written as groups of digits — +20 102 705
+   * 3876 — comes out with its groups in reverse: the last group first. A
+   * wrong phone number on a CV is the worst thing on the page.
+   *
+   * So each field is drawn in its own direction: a field with no Arabic
+   * letter in it is laid out left to right, exactly as the screen lays it out
+   * with dir="ltr", and a field in Arabic is laid out in the page's direction.
+   * The fields keep their reading order and the page keeps its alignment.
+   *
+   * When the row does not fit on one line, it falls back to the wrapped
+   * paragraph it used to be, because a contact line that runs off the sheet is
+   * worse than one whose numbers wrap.
+   */
+  const contactRow = (
+    style: PdfTextStyle,
+    x: number,
+    y: number,
+    width: number,
+    textAlign: PdfAlign = align,
+    gapBefore = 0
+  ): number => {
+    if (document.headerContact.length === 0) return 0;
+    const rowLineHeight = lineHeight(style);
+    const pageRtl = document.direction === 'rtl';
+    const fields = document.headerContact.map((value) => ({
+      value,
+      rtl: hasArabicLetters(value),
+    }));
+    const separatorStyle: PdfTextStyle = { ...style, rtl: pageRtl };
+    const separatorWidth = painter.measure(' · ', separatorStyle);
+    const rowWidth =
+      fields.reduce(
+        (total, field) => total + painter.measure(field.value, { ...style, rtl: field.rtl }),
+        0
+      ) + separatorWidth * Math.max(0, fields.length - 1);
+
+    if (rowWidth > width) {
+      const painted = painter.paintParagraph(
+        contactText,
+        style,
+        x,
+        y + gapBefore,
+        width,
+        rowLineHeight,
+        textAlign
+      );
+      ops.push(...painted.ops);
+      return painted.height;
+    }
+
+    // The page is authored left to right and mirrored at the end, so the
+    // pieces are placed in reading order from the left edge. The mirror turns
+    // that into a right-to-left row, with the first field on the right,
+    // exactly as the screen lays the same line out.
+    const startX =
+      textAlign === 'center'
+        ? x + (width - rowWidth) / 2
+        : textAlign === 'start'
+          ? x
+          : x + width - rowWidth;
+
+    const pieces: Array<{ value: string; rtl: boolean; separator: boolean }> = [];
+    fields.forEach((field, index) => {
+      if (index > 0) pieces.push({ value: ' · ', rtl: pageRtl, separator: true });
+      pieces.push({ value: field.value, rtl: field.rtl, separator: false });
+    });
+
+    let cursor = startX;
+    for (const piece of pieces) {
+      const pieceStyle: PdfTextStyle = piece.separator
+        ? separatorStyle
+        : { ...style, rtl: piece.rtl };
+      const pieceWidth = painter.measure(piece.value, pieceStyle);
+      const painted = painter.paintParagraph(
+        piece.value,
+        pieceStyle,
+        cursor,
+        y + gapBefore,
+        pieceWidth + 2,
+        rowLineHeight,
+        'start'
+      );
+      ops.push(...painted.ops);
+      cursor += pieceWidth;
+    }
+    return rowLineHeight;
+  };
+
   const text = (
     value: string,
     style: PdfTextStyle,
@@ -658,17 +753,7 @@ function buildHeader(
       }
 
       if (contactText) {
-        const contactPainted = painter.paintParagraph(
-          contactText,
-          { ...contactStyle, color: '#ffffff' },
-          padding,
-          innerY,
-          inner,
-          lineHeight(contactStyle),
-          align
-        );
-        ops.push(...contactPainted.ops);
-        innerY += contactPainted.height;
+        innerY += contactRow({ ...contactStyle, color: '#ffffff' }, padding, innerY, inner, align);
       }
 
       y = bandHeight + px(spec.metrics.gap);
@@ -689,16 +774,7 @@ function buildHeader(
         ? heightOf(contactText, contactStyle, contactWidth)
         : 0;
       if (contactText) {
-        const painted = painter.paintParagraph(
-          contactText,
-          contactStyle,
-          rightX,
-          y,
-          contactWidth,
-          lineHeight(contactStyle),
-          'end'
-        );
-        ops.push(...painted.ops);
+        contactRow(contactStyle, rightX, y, contactWidth, 'end');
       }
       y = Math.max(leftY, y + contactHeight) + px(10);
       ops.push({
@@ -755,7 +831,7 @@ function buildHeader(
         innerY += text(title, titleStyle, textX, innerY, textWidth, 'start');
       }
       if (contactText) {
-        innerY += text(contactText, contactStyle, textX, innerY, textWidth, 'start');
+        innerY += contactRow(contactStyle, textX, innerY, textWidth, 'start');
       }
       y = Math.max(y + badge, innerY) + px(spec.metrics.gap);
       break;
@@ -773,7 +849,7 @@ function buildHeader(
       y += px(5) + px(9);
       y += text(document.fullName, nameStyle, margin, y, contentWidth);
       if (document.title) y += text(title, titleStyle, margin, y, contentWidth);
-      if (contactText) y += text(contactText, contactStyle, margin, y, contentWidth);
+      if (contactText) y += contactRow(contactStyle, margin, y, contentWidth);
       y += px(spec.metrics.gap);
       break;
     }
@@ -803,7 +879,7 @@ function buildHeader(
         );
       }
       if (contactText) {
-        y += text(contactText, contactStyle, margin, y, contentWidth, align, px(7));
+        y += contactRow(contactStyle, margin, y, contentWidth, align, px(7));
       }
       y += px(9);
       ops.push({
@@ -842,7 +918,7 @@ function buildHeader(
         ops.push(...painted.ops);
       }
       if (contactText) {
-        y += text(contactText, contactStyle, margin, y, contentWidth, align, px(3));
+        y += contactRow(contactStyle, margin, y, contentWidth, align, px(3));
       }
       y += px(6);
       ops.push({
@@ -863,7 +939,7 @@ function buildHeader(
         y += text(document.fullName, nameStyle, margin, y, contentWidth, 'start');
         if (document.title) y += text(title, titleStyle, margin, y, contentWidth, 'start');
         if (contactText) {
-          y += text(contactText, contactStyle, margin, y, contentWidth, 'start', px(6));
+          y += contactRow(contactStyle, margin, y, contentWidth, 'start', px(6));
         }
         y += px(9);
         ops.push({
@@ -879,7 +955,7 @@ function buildHeader(
         y += text(document.fullName, nameStyle, margin, y, contentWidth, 'center');
         if (document.title) y += text(title, titleStyle, margin, y, contentWidth, 'center');
         if (contactText) {
-          y += text(contactText, contactStyle, margin, y, contentWidth, 'center', px(5));
+          y += contactRow(contactStyle, margin, y, contentWidth, 'center', px(5));
         }
         y += px(9);
         ops.push({

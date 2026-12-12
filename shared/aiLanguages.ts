@@ -139,6 +139,41 @@ export function containsArabicScript(text: unknown): boolean {
 }
 
 /**
+ * Whether a piece of text is written in Arabic letters.
+ *
+ * DIFFERENT FROM containsArabicScript ON PURPOSE
+ * The Arabic-Indic digits ٠١٢٣ sit in the Arabic block, so a phone number
+ * written with them counts as Arabic script. It does not read as Arabic
+ * though: a number is read in its own order, the way a number is read in every
+ * language. A contact field that holds only digits and punctuation — a phone
+ * number, a postcode — must therefore be laid out left to right even on an
+ * Arabic page, or its groups come out in reverse and the number is wrong.
+ */
+export function hasArabicLetters(text: unknown): boolean {
+  if (typeof text !== 'string' || !text) return false;
+  return /[\u0621-\u063A\u0641-\u064A\u066E-\u06D3\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(
+    text
+  );
+}
+
+/**
+ * A number, held together.
+ *
+ * The browser's own bidirectional algorithm splits a number written as groups
+ * of digits at the spaces between them: in Arabic-Indic digits the groups are
+ * then laid out in reverse, so +٢٠ ١٠٢ ٧٠٥ ٣٨٧٦ is drawn as +٣٨٧٦ ٧٠٥ ١٠٢ ٢٠
+ * even inside an element that declares itself left to right. A non-breaking
+ * space is not a plain separator to that algorithm, so the number stays one
+ * run and keeps the order it was written in.
+ *
+ * Used only for display of contact fields: the stored value is untouched, and
+ * the PDF draws the same order without it.
+ */
+export function keepNumberTogether(text: string): string {
+  return text.replace(/ /g, '\u00A0');
+}
+
+/**
  * The language an answer must be written in.
  *
  * The candidate's own words decide it. Someone whose interface is English who

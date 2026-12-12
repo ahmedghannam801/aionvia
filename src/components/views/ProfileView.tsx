@@ -47,6 +47,7 @@ import { aiButtonLabel } from '../../lib/aiTokenCosts';
 import { CareerGoalRolePanel } from '../career/CareerGoalRolePanel';
 import { ReferralPanel } from '../referral/ReferralPanel';
 import { resolveTimezone } from '../../lib/timezone';
+import { keepNumberTogether } from '../../../shared/aiLanguages';
 
 /** The sections of the profile, in the order they are read. */
 const PROFILE_SECTION_LINKS: Array<{ id: (typeof PROFILE_SECTIONS)[number]; label: string }> = [
@@ -819,12 +820,15 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Mail className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                  {profile.email}
+                  {/* An address and a number read left to right even on an
+                      Arabic page; letting the page decide reverses the groups
+                      of a phone number. */}
+                  <span dir="ltr">{keepNumberTogether(profile.email)}</span>
                 </span>
                 {profile.phone && (
                   <span className="flex items-center gap-1.5">
                     <Phone className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                    {profile.phone}
+                    <span dir="ltr">{keepNumberTogether(profile.phone)}</span>
                   </span>
                 )}
               </div>
@@ -2309,7 +2313,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                     {profile.headline || profile.currentTitle}
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    {profile.location} • {profile.email}
+                    {profile.location} • <span dir="ltr">{profile.email}</span>
                   </p>
                 </div>
               </div>

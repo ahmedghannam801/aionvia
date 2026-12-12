@@ -15,6 +15,7 @@
 import React, { useMemo } from 'react';
 import type { CVProfile } from '../../../types/career';
 import type { ResumeLanguage } from '../../../../shared/resumeLanguage';
+import { hasArabicLetters, keepNumberTogether } from '../../../../shared/aiLanguages';
 import {
   type CvSectionKey,
   type CvTemplateDefinition,
@@ -683,7 +684,16 @@ function ContactLine({
       {contact.map((value, index) => (
         <span key={`${value}-${index}`} style={{ display: 'inline-flex', gap: 6 }}>
           {index > 0 && <span aria-hidden="true">·</span>}
-          {value}
+          {/*
+            Each field reads in its own direction. A phone number or an email
+            is written left to right even on an Arabic page, and letting the
+            page decide turns +20 102 705 3876 into 3876 705 102 20+: the
+            groups of the number come out in reverse. A field with Arabic in
+            it keeps the page's direction.
+          */}
+          <span dir={hasArabicLetters(value) ? 'auto' : 'ltr'}>
+            {hasArabicLetters(value) ? value : keepNumberTogether(value)}
+          </span>
         </span>
       ))}
     </div>
