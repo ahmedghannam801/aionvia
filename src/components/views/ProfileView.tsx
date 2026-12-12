@@ -815,7 +815,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-secondary)]">
                 <span className="flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                  {profile.location || 'Not set yet'}
+                  {profile.location || t('Not set yet')}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Mail className="w-3.5 h-3.5 text-[var(--text-muted)]" />
@@ -1015,7 +1015,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
               {t('Who You Are')}
             </span>
             <p className="font-semibold text-[var(--text-primary)]">
-              {profile.careerIdentity?.whoYouAre || careerIdentity.currentStatusLabel}
+              {profile.careerIdentity?.whoYouAre || t(careerIdentity.currentStatusLabel)}
             </p>
           </div>
 
@@ -1033,7 +1033,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
               {t('Why (Career Goal)')}
             </span>
             <p className="font-semibold text-[var(--text-primary)]">
-              {profile.careerIdentity?.why || careerIdentity.careerGoalLabel}
+              {profile.careerIdentity?.why || t(careerIdentity.careerGoalLabel)}
             </p>
           </div>
 
@@ -1042,7 +1042,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
               {t('What You\'re Missing')}
             </span>
             <p className="font-semibold text-[var(--text-primary)]">
-              {profile.careerIdentity?.whatYoureMissing || 'Not set yet'}
+              {profile.careerIdentity?.whatYoureMissing || t('Not set yet')}
             </p>
           </div>
 
@@ -1051,7 +1051,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
               {t('What You\'re Building')}
             </span>
             <p className="font-semibold text-[var(--text-primary)]">
-              {profile.careerIdentity?.whatYoureBuilding || 'Not set yet'}
+              {profile.careerIdentity?.whatYoureBuilding || t('Not set yet')}
             </p>
           </div>
 
@@ -1063,7 +1063,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
               {profile.careerIdentity?.whereApplying ||
                 (applications.length > 0
                   ? applications.map(a => a.company).join(', ')
-                  : 'No applications yet')}
+                  : t('No applications yet'))}
             </p>
           </div>
         </div>

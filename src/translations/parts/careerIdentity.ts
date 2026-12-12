@@ -81,4 +81,16 @@ export const careerIdentityAr: Record<string, string> = {
   'Last checked: {time}': 'آخر فحص: {time}',
   'Current level {current} of 5. Target level {target} of 5.':
     'المستوى الحالي {current} من 5. المستوى المطلوب {target} من 5.',
+  // The identity matrix on Profile shows values that come from the shared
+  // career label maps. Those maps are English by design, because the same
+  // values are stored and compared against the database, so every screen has
+  // to translate them where it displays them. The rest of the app did; this
+  // screen printed them raw, so an Arabic profile read "Student" and
+  // "Get promoted" between Arabic cards.
+  'No applications yet': 'لا توجد طلبات توظيف بعد',
+  'Fresh graduate': 'خريج جديد',
+  Employed: 'موظف شغّال',
+  'Career switcher': 'بغيّر مجالي',
+  'Full-Time Entry-Level': 'دوام كامل — مستوى مبتدئ',
+  Both: 'الاثنان معًا',
 };
