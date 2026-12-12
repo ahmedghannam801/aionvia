@@ -8512,6 +8512,9 @@ app.get('/faq', publicPageHandler);
 app.get('/faq/ar', publicPageHandler);
 app.get('/terms', publicPageHandler);
 app.get('/privacy', publicPageHandler);
+// The Arabic privacy page has been served by the resolver all along, but the
+// route list never had it, so the address answered 404 on the live site.
+app.get('/privacy/ar', publicPageHandler);
 app.get('/contact', publicPageHandler);
 app.get('/contact/ar', publicPageHandler);
 app.get('/business-information', publicPageHandler);

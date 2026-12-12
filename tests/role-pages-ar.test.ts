@@ -258,3 +258,40 @@ describe('the Arabic about page', () => {
     assert.match(english!.html, /hreflang="ar" href="https:\/\/aionvia\.site\/about\/ar"/);
   });
 });
+
+describe('every Arabic public address reaches the handler', () => {
+  // Three times now a page rendered, its alternates were right, and the
+  // address answered Express's bare 404 because the route list had no entry
+  // for a second segment. This walks every Arabic public path and checks that
+  // an Express pattern matches it, exactly or through a parameter.
+  const ARABIC_PATHS = [
+    '/about/ar',
+    '/privacy/ar',
+    '/contact/ar',
+    '/business-information/ar',
+    '/refund-policy/ar',
+    '/answers/ar',
+    '/faq/ar',
+    '/careers/ar',
+    '/careers/software-engineer/ar',
+    '/learning/ar',
+    '/learning/course/abc/ar',
+    '/opportunities/ar',
+    '/opportunities/opp-1/ar',
+  ];
+
+  test('each one matches a registered route', () => {
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+    const source = readFileSync(resolve(root, 'app.ts'), 'utf8');
+    const patterns = [...source.matchAll(/app\.get\('([^']+)', publicPageHandler\)/g)].map(
+      (match) => match[1]
+    );
+    assert.ok(patterns.length > 10, 'no public routes found in app.ts');
+    for (const path of ARABIC_PATHS) {
+      const matched = patterns.some((pattern) =>
+        new RegExp(`^${pattern.replace(/:[a-zA-Z]+/g, '[^/]+')}$`).test(path)
+      );
+      assert.ok(matched, `no route serves ${path}`);
+    }
+  });
+});
