@@ -535,6 +535,63 @@ export const rolesAr: Record<string, string> = {
   'Keeps customers achieving the outcomes they bought, which is what makes them stay and expand.':
     'يحافظ على تحقيق العملاء للنتائج التي دفعوا مقابلها، وهذا ما يجعلهم يبقون ويوسّعون.',
 
+  'Recruiter / Talent Acquisition Specialist': 'مسؤول توظيف / استقطاب مواهب',
+  'Finds and secures the people an organisation needs, from defining the right profile to closing the offer and onboarding the hire.':
+    'يجد الأشخاص الذين تحتاجهم المؤسسة ويضمن انضمامهم، من تحديد الملف المناسب إلى إتمام العرض وإدخال الموظف الجديد.',
+  'Talent Acquisition Specialist': 'أخصائي استقطاب مواهب',
+  'Owns the hiring pipeline design and the candidate journey, making sure the process finds the right people and treats them well.':
+    'يتولّى تصميم مسار التوظيف ورحلة المرشّح، ويضمن أن تجد العملية الأشخاص المناسبين وأن تعاملهم جيداً.',
+  'HR Specialist': 'أخصائي موارد بشرية',
+  'Runs the day-to-day people operations — policies, records, employee relations and the practical support that keeps people working well.':
+    'يدير العمل اليومي للموارد البشرية: السياسات والسجلات وعلاقات الموظفين والدعم العملي الذي يجعل العمل يسير جيداً.',
+  'HR Business Partner': 'شريك موارد بشرية للأعمال',
+  'Partners with a business unit as a strategic people adviser, shaping workforce plans, performance and culture alongside the leaders.':
+    'يعمل شريكاً لوحدة أعمال مستشاراً استراتيجياً في شؤون الأفراد، ويشارك القادة في تشكيل خطط القوى العاملة والأداء والثقافة.',
+  'Learning & Development Specialist': 'أخصائي تعلّم وتطوير',
+  'Designs and delivers learning that changes behaviour — needs analysis, programme design, facilitation and measuring transfer.':
+    'يصمّم تعلّماً يغيّر السلوك وينفّذه: تحليل الاحتياجات وتصميم البرامج وتيسيرها وقياس أثر التعلّم في العمل.',
+  'Compensation & Benefits Analyst': 'محلّل تعويضات ومزايا',
+  'Designs and administers pay and benefits so the organisation can attract, retain and treat people fairly and within budget.':
+    'يصمّم الرواتب والمزايا ويديرها، حتى تجذب المؤسسة الناس وتحتفظ بهم وتنصفهم داخل ميزانيتها.',
+  'People Operations Specialist': 'أخصائي عمليات الأفراد',
+  'Makes the people systems work — payroll, contracts, systems, reporting and the operational backbone of the employee experience.':
+    'يشغّل أنظمة الأفراد: الرواتب والعقود والأنظمة والتقارير، وهو العمود التشغيلي لتجربة الموظف.',
+  'HR Analyst': 'محلّل موارد بشرية',
+  'Turns people data into decisions about headcount, performance, engagement and where the organisation needs to change.':
+    'يحوّل بيانات الأفراد إلى قرارات عن أعداد الموظفين والأداء والاندماج وأين تحتاج المؤسسة إلى التغيير.',
+
+  'Registered Nurse': 'ممرض مسجّل',
+  'Delivers direct clinical care, assesses patients and coordinates their treatment alongside the wider care team.':
+    'يقدّم الرعاية السريرية المباشرة، ويقيّم المرضى، وينسّق علاجهم مع فريق الرعاية الأوسع.',
+  'Medical Assistant': 'مساعد طبي',
+  'Supports clinical teams day to day by preparing patients, keeping records accurate and keeping the practice running smoothly.':
+    'يدعم الفرق السريرية يومياً بتهيئة المرضى والحفاظ على دقة السجلات وسير العيادة بسلاسة.',
+  'Healthcare Administrator': 'إداري رعاية صحية',
+  'Keeps a healthcare service running well — scheduling, records, compliance, quality and the operational detail behind care.':
+    'يحافظ على سير خدمة الرعاية الصحية جيداً: الجدولة والسجلات والامتثال والجودة والتفاصيل التشغيلية وراء الرعاية.',
+  'Pharmacy Technician': 'فني صيدلة',
+  'Supports the dispensing and supply side of pharmacy work, handling prescriptions, stock and patient interaction accurately.':
+    'يدعم جانب الصرف والتوريد في عمل الصيدلية، ويتعامل بدقة مع الوصفات والمخزون وتفاعل المرضى.',
+  'Public Health Analyst': 'محلّل صحة عامة',
+  'Studies population health data to find the patterns behind outcomes and design interventions that actually improve them.':
+    'يدرس بيانات صحة السكان ليكشف الأنماط وراء النتائج، ويصمّم تدخّلات تحسّنها فعلاً.',
+
+  'Teacher': 'معلّم',
+  'Teaches a curriculum to learners, plans lessons, assesses progress and creates the conditions in which people can succeed.':
+    'يدرّس منهجاً للمتعلّمين، ويخطّط الدروس، ويقيّم التقدم، ويهيّئ الظروف التي يستطيع فيها الناس النجاح.',
+  'Secondary School Teacher': 'معلّم مرحلة ثانوية',
+  'Teaches a specialist subject to students aged 11-18, preparing them for examinations and for life beyond school.':
+    'يدرّس مادة تخصصية لطلاب بين 11 و18 عاماً، ويجهّزهم للامتحانات وللحياة بعد المدرسة.',
+  'Special Education Teacher': 'معلّم تربية خاصة',
+  'Teaches and supports learners with additional needs, adapting provision so that every learner can access the curriculum.':
+    'يدرّس المتعلّمين من ذوي الاحتياجات الإضافية ويدعمهم، ويكيّف التدريس حتى يصل كل متعلّم إلى المنهج.',
+  'Curriculum Designer': 'مصمم مناهج',
+  'Designs coherent learning journeys that sequence knowledge and skills deliberately across a course or programme.':
+    'يصمّم رحلات تعلّم مترابطة ترتّب المعرفة والمهارات بوعي عبر مقرر أو برنامج.',
+  'Training Specialist': 'أخصائي تدريب',
+  'Delivers practical training that helps people do their jobs better, whether in a classroom, on the floor or online.':
+    'يقدّم تدريباً عملياً يساعد الناس على أداء عملهم بشكل أفضل، في قاعة أو في موقع العمل أو عبر الإنترنت.',
+
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
   'Core skills': 'المهارات الأساسية',
