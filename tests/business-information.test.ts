@@ -101,24 +101,25 @@ test('the contact page is public, carries the location and links to the business
   assert.match(html, /<html lang="en" dir="ltr">/);
 });
 
-test('the refund policy page is public and explains how a refund is asked for', () => {
+test('the refund policy page describes the free product, not a paid one', () => {
   assert.equal(REFUND_POLICY.approved, true);
   assert.ok(REFUND_POLICY.sections.length > 0);
 
   const html = renderPublicPage(buildRefundPolicyPage('en'));
 
   assert.match(html, /Refund Policy/);
-  // The three things a reader has to be able to find.
-  assert.match(html, /Cancelling a subscription/);
-  assert.match(html, /Your right to request a refund/);
-  assert.match(html, /Billing disputes and payment issues/);
-  // The address the request is sent to.
+  // What a reader has to find today: the service is free, and there is a
+  // route for a payment made before the paid option was withdrawn.
+  assert.match(html, /free to use/i);
+  assert.match(html, /If you paid before 9 December 2026/);
+  assert.match(html, /A charge you do not recognise/);
   assert.match(html, /aionvia09@gmail\.com/);
-  // The digital-service conditions.
-  assert.match(html, /digital/);
   assert.match(html, /href="\/business-information"/);
   assert.match(html, /href="\/terms"/);
   assert.match(html, /<html lang="en" dir="ltr">/);
+  // Nothing may offer a plan or a credit pack that can no longer be bought.
+  assert.doesNotMatch(html, /Cancelling a subscription/);
+  assert.doesNotMatch(html, /An AI credit pack is sold/);
 });
 
 test('the Arabic refund policy is RTL and publishes the Arabic sections', () => {
@@ -126,8 +127,9 @@ test('the Arabic refund policy is RTL and publishes the Arabic sections', () => 
 
   assert.match(html, /<html lang="ar" dir="rtl">/);
   assert.match(html, /سياسة الاسترداد/);
-  assert.match(html, /إلغاء الاشتراك/);
-  assert.match(html, /حقك في طلب الاسترداد/);
+  assert.match(html, /استخدام Aionvia مجاني/);
+  assert.match(html, /إذا دفعت قبل 9 ديسمبر 2026/);
+  assert.match(html, /خصم لا تتعرف عليه/);
   assert.match(html, /aionvia09@gmail\.com/);
   assert.match(html, /href="\/contact\/ar"/);
 });

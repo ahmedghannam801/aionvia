@@ -262,17 +262,16 @@ export function hasApprovedTerms(): boolean {
  * refund request is reviewed, how an approved refund is paid, and which
  * statutory rights are unaffected.
  *
- * It is written against the way the platform actually sells: a subscription
- * period and a credit pack are each one charge for a fixed term, delivered
- * online, and are not renewed automatically. It deliberately does not invent a
- * fixed cooling-off period or a processing time: those are owner decisions and
- * are governed by the applicable consumer-protection rules.
+ * The platform stopped selling on 9 December 2026: subscriptions and AI credit
+ * packs were withdrawn and everything is free. The policy therefore describes
+ * a free service rather than a way of selling, keeps a route for anyone who
+ * paid before that date, and does not promise a refund it cannot pay.
  *
  * The contact address and the business location are interpolated from
  * `shared/contact.ts`, so the policy can never name an address the business
  * does not publish.
  */
-export const REFUND_POLICY_VERSION = '2026-11-25';
+export const REFUND_POLICY_VERSION = '2026-12-12';
 
 export const REFUND_POLICY: {
   approved: boolean;
@@ -281,187 +280,99 @@ export const REFUND_POLICY: {
   sectionsAr: ReadonlyArray<{ heading: string; body: string }>;
 } = {
   approved: true,
-  updated: 'November 25, 2026',
+  updated: 'December 12, 2026',
   sections: [
     {
       heading: 'Scope',
-      body: `This Refund Policy applies to paid subscriptions and AI credit packs bought through Aionvia's online checkout at ${businessLocation()}.
+      body: `Aionvia is free to use. There is no paid plan, no credit pack and no checkout, so there is nothing on the platform to pay for and nothing to refund.
 
-It does not replace your statutory rights under the applicable consumer-protection law. Where those rights give you a stronger remedy than this policy, those rights apply.`,
+This page exists because paid subscriptions and AI credit packs were sold until 9 December 2026. It says what that means for anyone who paid before then, and how to reach us about a charge you do not recognise.
+
+It does not replace your statutory rights under the applicable consumer-protection law. Where those rights give you a stronger remedy than this page describes, those rights apply.`,
     },
     {
-      heading: 'How Aionvia is sold',
-      body: `Aionvia is an online career development SaaS platform. Everything you buy is a digital service that is delivered to your account online.
+      heading: 'What Aionvia costs today',
+      body: `Everything on Aionvia is included at no charge: the roadmap, the skills and evidence tracking, the CV studio, the interview practice, the learning and opportunity catalogues and the AI guidance.
 
-• A subscription plan is sold as one charge for one period — a month or a year, depending on what you chose. The period is not renewed automatically: when it ends, your access ends and your account returns to the free tier unless you buy another period.
-• An AI credit pack is sold as one charge for a fixed number of AI credits, added to your account as soon as the payment is confirmed.
+• There is no subscription to buy and none to cancel.
+• There are no AI credit packs. AI features are part of the free service.
+• No card details are collected, and no payment method is stored for you.
+• Nothing renews, because there is no charge to renew.
 
-Because nothing renews on its own, you are never charged again without a new purchase.`,
+A charge cannot arise from using the platform.`,
     },
     {
-      heading: 'Cancelling a subscription',
-      body: `You can cancel a subscription at any time by writing to ${BUSINESS_EMAIL} from the email address on your Aionvia account.
+      heading: 'If you paid before 9 December 2026',
+      body: `Paid subscriptions and AI credit packs were sold through XPay until 9 December 2026. Records of those purchases are kept, so we can identify a payment you made.
 
-When you cancel:
+If you bought a subscription or a credit pack before that date and you want the matter looked at, write to ${BUSINESS_EMAIL} from the email address on your Aionvia account and tell us the date and the amount. If you have the XPay payment or order reference, include it: it makes the payment easier to find. We will look at the purchase and answer you.
 
-• the subscription is marked as cancelled and it is not renewed;
-• your access to the paid plan continues until the end of the period you have already paid for;
-• the unused part of the period is not paid back automatically — if you want the remainder considered for a refund, say so in the same message and the request is reviewed under "Your right to request a refund" below.
+Do not send a full card number or a password. We do not ask for new card details in order to look at a past payment.
 
-Cancelling a subscription does not delete your account or the documents you have already created and stored in it.`,
+Your statutory rights are unaffected by anything on this page, and they do not expire because the paid option has been withdrawn.`,
     },
     {
-      heading: 'Your right to request a refund',
-      body: `You may contact us to request a refund if:
+      heading: 'A charge you do not recognise',
+      body: `If a charge appears that names Aionvia or XPay and you do not recognise it, write to ${BUSINESS_EMAIL} with the date and the amount so we can identify it and tell you what it is.
 
-• you were charged more than once for the same purchase;
-• you were charged for a purchase you did not authorise;
-• the paid service was not made available to your account and we could not resolve it;
-• the purchase was made in error and you have not used the service; or
-• you believe you are entitled to a refund under the applicable consumer-protection law.
+Raising a dispute with your bank or card issuer does not prevent you from contacting us, and contacting us does not limit your right to dispute a charge.
 
-A request is reviewed using the account, the payment reference and the records of what was delivered.`,
-    },
-    {
-      heading: 'Purchases that are generally not refundable',
-      body: `Because the service is digital and is consumed as it is used, we may decline a refund where:
-
-• the subscription period or the credit pack has already been used in full;
-• the AI credits have already been spent on generated content;
-• the request relates to a change of mind after the service has been substantially used;
-• the account was closed for a breach of the Terms & Conditions; or
-• the request is made long after the purchase and the service has been delivered and used in the meantime.
-
-Nothing in this section removes a right that applicable law says cannot be excluded.`,
-    },
-    {
-      heading: 'How to request a refund',
-      body: `Email ${BUSINESS_EMAIL} with the subject "Refund request" and tell us what happened. You can also use the contact details published on the Business Information page.
-
-Please include:
-
-• the email address on your Aionvia account;
-• the date of payment;
-• the XPay payment or order reference, if you have it;
-• the amount you paid; and
-• a short description of the problem.
-
-We may ask for additional information needed to identify the payment. Never send a full card number or your password.`,
-    },
-    {
-      heading: 'How an approved refund is paid',
-      body: `An approved refund is returned through the original payment method, using the payment provider that processed the purchase. Aionvia does not ask for new card details in order to pay a refund.
-
-The time it takes for the money to appear depends on the payment provider and your bank. We will tell you when the refund has been submitted.`,
-    },
-    {
-      heading: 'Billing disputes and payment issues',
-      body: `If you think a charge is wrong, please contact us first so we can identify the payment and respond. This covers a charge for a purchase you do not recognise, a duplicate charge, a payment that went through twice, a wrong amount, and a payment that left your account without giving you access.
-
-Raising a chargeback does not prevent you from contacting us, and contacting us does not limit your right to dispute a charge with your bank or card issuer.`,
-    },
-    {
-      heading: 'If we decline a request',
-      body: `If we decline a refund request, we tell you why and, where we can, what would change the outcome — for example a payment we cannot identify, or a service that has already been used. If you disagree, you can reply and ask for a review, and you can raise the matter with your bank or card issuer at any time.`,
+No new charge can come from Aionvia after 9 December 2026: the platform has no payment step left.`,
     },
     {
       heading: 'Contact',
       body: `The business behind Aionvia is located in ${businessLocation()}.
 
-The business email address is ${BUSINESS_EMAIL}, and it is the address that handles refund requests, billing disputes and privacy requests.
+The business email address is ${BUSINESS_EMAIL}, and it handles questions about past payments, billing disputes and privacy requests.
 
-The Business Information page, the Terms & Conditions and this Refund Policy are public and can be read without creating an account.`,
+The Business Information page, the Terms & Conditions and this page are public and can be read without creating an account.`,
     },
   ],
   sectionsAr: [
     {
-      heading: 'نطاق السياسة',
-      body: `تنطبق سياسة الاسترداد هذه على الاشتراكات المدفوعة وحزم رصيد الذكاء الاصطناعي التي تُشترى عبر الدفع الإلكتروني في Aionvia من ${businessLocation()}.
+      heading: 'نطاق هذه الصفحة',
+      body: `استخدام Aionvia مجاني. لا توجد باقة مدفوعة ولا حزمة رصيد ولا صفحة دفع، فلا شيء يُدفع مقابله على المنصة ولا شيء يُرد.
 
-لا تحل هذه السياسة محل حقوقك القانونية بموجب قانون حماية المستهلك المعمول به. وإذا منحتك تلك الحقوق علاجًا أقوى من هذه السياسة، فإن تلك الحقوق هي التي تُطبق.`,
+هذه الصفحة موجودة لأن الاشتراكات المدفوعة وحزم رصيد الذكاء الاصطناعي كانت تُباع حتى 9 ديسمبر 2026. وهي توضح ما يعنيه ذلك لمن دفع قبل هذا التاريخ، وكيف يصل إلينا بشأن خصم لا يتعرف عليه.
+
+ولا تحل هذه الصفحة محل حقوقك القانونية بموجب قانون حماية المستهلك المعمول به. وإذا منحتك تلك الحقوق علاجًا أقوى مما هو مذكور هنا، فإن تلك الحقوق هي التي تُطبق.`,
     },
     {
-      heading: 'كيف تُباع Aionvia',
-      body: `Aionvia منصة برمجية مهنية عبر الإنترنت (SaaS) لتطوير المسار المهني. كل ما تشتريه خدمة رقمية تُسلَّم إلى حسابك عبر الإنترنت.
+      heading: 'ما تكلفته Aionvia اليوم',
+      body: `كل ما في Aionvia متاح دون مقابل: خارطة الطريق، ومتابعة المهارات والأدلة، واستوديو السيرة الذاتية، والتدريب على المقابلات، وكتالوجا التعلّم والفرص، والإرشاد بالذكاء الاصطناعي.
 
-• تُباع باقة الاشتراك دفعة واحدة تغطي فترة واحدة — شهر أو سنة حسب اختيارك. لا تتجدد الفترة تلقائيًا: عند انتهائها تنتهي صلاحية الوصول ويعود حسابك إلى المستوى المجاني ما لم تشترِ فترة أخرى.
-• تُباع حزمة رصيد الذكاء الاصطناعي دفعة واحدة مقابل عدد محدد من الأرصدة، وتُضاف إلى حسابك فور تأكيد الدفع.
+• لا يوجد اشتراك تشتريه ولا اشتراك تلغيه.
+• لا توجد حزم رصيد للذكاء الاصطناعي. ميزات الذكاء الاصطناعي جزء من الخدمة المجانية.
+• لا نطلب بيانات بطاقة، ولا نحفظ لك وسيلة دفع.
+• لا شيء يتجدد، لأنه لا توجد دفعة تُجدد.
 
-ولأن لا شيء يتجدد تلقائيًا، فأنت لا تُخصم لك أي دفعة أخرى دون عملية شراء جديدة.`,
+ولا يمكن أن ينشأ أي خصم من استخدام المنصة.`,
     },
     {
-      heading: 'إلغاء الاشتراك',
-      body: `يمكنك إلغاء الاشتراك في أي وقت بمراسلة ${BUSINESS_EMAIL} من البريد الإلكتروني المسجل في حساب Aionvia.
+      heading: 'إذا دفعت قبل 9 ديسمبر 2026',
+      body: `كانت الاشتراكات المدفوعة وحزم رصيد الذكاء الاصطناعي تُباع عبر XPay حتى 9 ديسمبر 2026. وسجلات تلك المشتريات محفوظة، ويمكننا بها تحديد الدفعة التي دفعتها.
 
-وعند الإلغاء:
+إذا اشتريت اشتراكًا أو حزمة رصيد قبل هذا التاريخ وتريد النظر في الأمر، راسلنا على ${BUSINESS_EMAIL} من البريد الإلكتروني المسجل في حساب Aionvia، واذكر التاريخ والمبلغ. وإذا كان لديك مرجع الدفع أو الطلب لدى XPay فأرفقه، فهو يسهّل العثور على الدفعة. وسننظر في المشترى ونرد عليك.
 
-• يُعلَّم الاشتراك كملغى ولا يُجدَّد؛
-• تستمر صلاحية الوصول إلى الباقة المدفوعة حتى نهاية الفترة التي دفعت مقابلها؛
-• لا تُردّ الفترة غير المستخدمة تلقائيًا — وإذا أردت النظر في ردّها، اذكر ذلك في الرسالة نفسها، ويُراجَع الطلب وفق بند «حقك في طلب الاسترداد» أدناه.
+لا ترسل رقم بطاقة كاملًا ولا كلمة مرور. ولا نطلب بيانات بطاقة جديدة للنظر في دفعة سابقة.
 
-وإلغاء الاشتراك لا يحذف حسابك ولا المستندات التي أنشأتها واحتفظت بها فيه.`,
+وحقوقك القانونية لا تتأثر بما في هذه الصفحة، ولا تسقط بسبب إيقاف الخيار المدفوع.`,
     },
     {
-      heading: 'حقك في طلب الاسترداد',
-      body: `يمكنك التواصل معنا لطلب استرداد المبلغ إذا:
+      heading: 'خصم لا تتعرف عليه',
+      body: `إذا ظهر خصم باسم Aionvia أو XPay ولا تتعرف عليه، راسلنا على ${BUSINESS_EMAIL} بالتاريخ والمبلغ حتى نتمكن من تحديده وإخبارك بما هو.
 
-• خُصم منك المبلغ أكثر من مرة لنفس عملية الشراء؛
-• خُصم منك مبلغ لعملية شراء لم تصرّح بها؛
-• لم تتوفر الخدمة المدفوعة في حسابك ولم نتمكن من حل المشكلة؛
-• كان الشراء قد تم بالخطأ ولم تستخدم الخدمة؛ أو
-• كنت ترى أن لك حقًا في الاسترداد بموجب قانون حماية المستهلك المعمول به.
+ورفع اعتراض لدى البنك أو جهة إصدار البطاقة لا يمنعك من التواصل معنا، والتواصل معنا لا يحد من حقك في الاعتراض على الخصم.
 
-تتم مراجعة الطلب باستخدام الحساب ومرجع الدفع وسجلات ما تم تسليمه.`,
-    },
-    {
-      heading: 'المشتريات التي لا تُرد عمومًا',
-      body: `لأن الخدمة رقمية وتُستهلك أثناء استخدامها، قد نرفض الاسترداد في الحالات التالية:
-
-• استُخدمت فترة الاشتراك أو حزمة الرصيد بالكامل؛
-• أُنفق رصيد الذكاء الاصطناعي بالفعل على محتوى تم إنشاؤه؛
-• كان الطلب بسبب تغيير الرأي بعد استخدام الخدمة بشكل جوهري؛
-• أُغلق الحساب لمخالفة الشروط والأحكام؛ أو
-• قُدّم الطلب بعد مضي وقت طويل على الشراء، وقد سُلِّمت الخدمة واستُخدمت في هذه الأثناء.
-
-لا يحذف أي بند في هذا القسم حقًا يقرر القانون المعمول به أنه لا يجوز استبعاده.`,
-    },
-    {
-      heading: 'كيفية طلب الاسترداد',
-      body: `أرسل بريدًا إلكترونيًا إلى ${BUSINESS_EMAIL} بعنوان «طلب استرداد» وأخبرنا بما حدث. ويمكنك أيضًا استخدام بيانات الاتصال المنشورة في صفحة المعلومات التجارية.
-
-يرجى تضمين:
-
-• البريد الإلكتروني المسجل في حساب Aionvia؛
-• تاريخ الدفع؛
-• مرجع الدفع أو الطلب لدى XPay إن كان متاحًا؛
-• المبلغ الذي دفعته؛ و
-• وصف موجز للمشكلة.
-
-قد نطلب معلومات إضافية لتحديد عملية الدفع. لا ترسل رقم البطاقة كاملًا أو كلمة المرور.`,
-    },
-    {
-      heading: 'كيفية صرف الاسترداد المعتمد',
-      body: `يُعاد المبلغ المعتمد عبر وسيلة الدفع الأصلية، باستخدام مزود الدفع الذي نفّذ عملية الشراء. لا تطلب Aionvia بيانات بطاقة جديدة لصرف الاسترداد.
-
-تختلف المدة التي يظهر بعدها المبلغ حسب مزود الدفع والبنك. وسنخبرك عند إرسال الاسترداد.`,
-    },
-    {
-      heading: 'نزاعات الدفع ومشكلات الفوترة',
-      body: `إذا كنت تعتقد أن هناك خصمًا خاطئًا، يرجى التواصل معنا أولًا حتى نتمكن من تحديد عملية الدفع والرد عليها. ويشمل ذلك خصمًا لعملية شراء لا تتعرف عليها، أو خصمًا مكررًا، أو عملية دفع تمت مرتين، أو مبلغًا غير صحيح، أو عملية دفع خرجت من حسابك دون أن تحصل على الخدمة.
-
-رفع اعتراض لدى البنك لا يمنعك من التواصل معنا، والتواصل معنا لا يحد من حقك في الاعتراض لدى البنك أو جهة إصدار البطاقة.`,
-    },
-    {
-      heading: 'إذا رُفض الطلب',
-      body: `إذا رفضنا طلب استرداد، نوضح لك السبب، ونذكر ما يمكن أن يغيّر النتيجة — مثل دفعة لا نستطيع تحديدها، أو خدمة استُخدمت بالفعل. وإذا لم توافق، يمكنك الرد وطلب مراجعة الطلب، ويمكنك في أي وقت طرح الأمر لدى البنك أو جهة إصدار البطاقة.`,
+ولا يمكن أن يصدر خصم جديد من Aionvia بعد 9 ديسمبر 2026، فلم تبقَ على المنصة أي خطوة دفع.`,
     },
     {
       heading: 'التواصل',
       body: `النشاط التجاري خلف Aionvia يقع في ${businessLocation()}.
 
-البريد الإلكتروني الرسمي هو ${BUSINESS_EMAIL}، وهو العنوان الذي يتولى طلبات الاسترداد ونزاعات الدفع وطلبات الخصوصية.
+البريد الإلكتروني الرسمي هو ${BUSINESS_EMAIL}، وهو الذي يتولى الأسئلة عن المدفوعات السابقة ونزاعات الفوترة وطلبات الخصوصية.
 
-صفحة المعلومات التجارية والشروط والأحكام وسياسة الاسترداد متاحة للعامة ويمكن قراءتها دون إنشاء حساب.`,
+صفحة المعلومات التجارية والشروط والأحكام وهذه الصفحة متاحة للعامة ويمكن قراءتها دون إنشاء حساب.`,
     },
   ],
 };

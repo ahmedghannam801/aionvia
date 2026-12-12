@@ -484,9 +484,11 @@ export function buildRefundPolicyPage(language: Language = 'en'): PublicPage {
   const sections = ar ? REFUND_POLICY.sectionsAr : REFUND_POLICY.sections;
   const available = hasApprovedRefundPolicy() && sections.length > 0;
 
+  // The platform has been free since 9 December 2026, so the page describes a
+  // free service and keeps a route for anyone who paid before that date.
   const description = ar
-    ? 'سياسة استرداد Aionvia: متى يمكن طلب استرداد المبلغ، وكيفية تقديم الطلب، وكيفية صرف الاسترداد المعتمد، وحقوقك القانونية.'
-    : 'The Aionvia Refund Policy: when a refund can be requested, how to submit a request, how an approved refund is paid, and the statutory rights that are unaffected.';
+    ? 'سياسة استرداد Aionvia: استخدام Aionvia مجاني ولا توجد باقة مدفوعة اليوم، وما يمكن فعله إذا كنت قد دفعت قبل 9 ديسمبر 2026.'
+    : 'The Aionvia Refund Policy: Aionvia is free to use with no paid plan today, and what to do if you paid before 9 December 2026.';
 
   const content = available
     ? sections
