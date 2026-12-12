@@ -72,6 +72,45 @@ export interface CvDocument {
 const hasText = (value: string | null | undefined): value is string =>
   typeof value === 'string' && value.trim().length > 0;
 
+/**
+ * Whether a contact value is a placeholder rather than a way to reach the
+ * candidate.
+ *
+ * WHY THIS EXISTS
+ * A profile can carry a seeded value from an older version of the app: the
+ * phone "0000 000 0000", a row of dashes, "N/A". Printing it puts a number on
+ * a CV that reaches nobody, and a CV that reaches nobody is worse than a CV
+ * with no phone line at all. So the paper drops it, and the export drops it
+ * with the paper, because both are drawn from this document.
+ *
+ * The test is deliberately narrow: a value made only of zero digits and the
+ * punctuation a phone number is written with, or one of the few stand-ins
+ * people type when they mean "nothing here". Anything with a real digit in it
+ * is printed, because a wrong guess here would hide a real way to reach
+ * someone.
+ */
+export function isPlaceholderContact(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  const withoutPhonePunctuation = trimmed.replace(/[\s()+.\-–—/]/g, '');
+  // A dash, a slash, a pair of brackets: punctuation with nothing in it.
+  if (!withoutPhonePunctuation) return true;
+  if (/^0+$/.test(withoutPhonePunctuation)) return true;
+  return /^(n\/?a|none|tbd|unknown|null|nil|x{2,})$/i.test(trimmed);
+}
+
+/** The contact values that are worth printing. */
+export function contactValues(cv: {
+  email?: string | null;
+  phone?: string | null;
+  location?: string | null;
+}): string[] {
+  return [cv.email, cv.phone, cv.location]
+    .filter(hasText)
+    .map((value) => value.trim())
+    .filter((value) => !isPlaceholderContact(value));
+}
+
 /** Joins the parts of a title without leaving a stray separator. */
 function joinParts(parts: Array<string | null | undefined>, separator = ' — '): string {
   return parts.filter(hasText).join(separator);
@@ -125,9 +164,7 @@ export function buildCvTemplateDocument(
   const contactPlacement = layout.contactPlacement ?? 'header';
   const linksPlacement = layout.linksPlacement ?? 'section';
 
-  const contact = [cv.email, cv.phone, cv.location]
-    .filter(hasText)
-    .map((value) => value.trim());
+  const contact = contactValues(cv);
   const headerContact = contactPlacement === 'header' ? contact : [];
   const headerLinks = links.filter(
     (link) => (link.placement ?? linksPlacement) === 'header'
