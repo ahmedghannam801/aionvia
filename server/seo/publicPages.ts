@@ -672,12 +672,6 @@ const OPPORTUNITY_COMMITMENT_AR: Record<string, string> = {
   'From one week to several months': 'من أسبوع إلى عدة أشهر',
 };
 
-/** A commitment line in Arabic. An unknown line is quoted as the programme wrote it. */
-function commitmentLabel(commitment: string, language: Language = 'en'): string {
-  if (language !== 'ar') return commitment;
-  return OPPORTUNITY_COMMITMENT_AR[commitment] ?? commitment;
-}
-
 /** An opportunity as a search entry. */
 function opportunityEntry(
   opportunity: PublicOpportunity,
@@ -2169,7 +2163,16 @@ function buildOpportunityPage(
         ['الجهة', opportunity.organization],
         ['الموقع', opportunityPlaceLabel(place, language)],
         ['النوع', opportunityTypeLabel(type, language)],
-        ['الالتزام', opportunity.commitment ? commitmentLabel(opportunity.commitment, language) : '—'],
+        // A commitment the map does not know is shown as the programme wrote
+        // it, marked as English, rather than silently printed as Arabic copy.
+        [
+          'الالتزام',
+          opportunity.commitment
+            ? OPPORTUNITY_COMMITMENT_AR[opportunity.commitment]
+              ? OPPORTUNITY_COMMITMENT_AR[opportunity.commitment]
+              : `<span dir="ltr" lang="en">${escapeHtml(opportunity.commitment)}</span>`
+            : '—',
+        ],
         // A country the map does not know is left off rather than printed in
         // English on an Arabic page.
         ...(opportunity.country && OPPORTUNITY_PLACE_AR[opportunity.country]
@@ -2225,7 +2228,15 @@ function buildOpportunityPage(
       <section>
         <h2>${ar ? 'التفاصيل' : 'The details'}</h2>
         <ul class="clean">
-${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</li>`).join('\n')}
+${facts
+  .map(([label, value]) =>
+    // A fact that already carries its own markup (a quoted English line) is
+    // written as it is; every other value is escaped here.
+    value.startsWith('<span')
+      ? `          <li><strong>${escapeHtml(label)}:</strong> ${value}</li>`
+      : `          <li><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</li>`
+  )
+  .join('\n')}
         </ul>
       </section>
 
