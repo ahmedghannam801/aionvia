@@ -441,9 +441,11 @@ function layout(input: {
     @media only screen and (max-width:620px){
       .email-shell{width:100% !important;}
       .email-pad{padding-left:20px !important;padding-right:20px !important;}
-      .email-title{font-size:24px !important;line-height:1.28 !important;}
+      .email-title{font-size:21px !important;line-height:1.3 !important;}
       .email-button a{display:block !important;padding:14px 16px !important;}
-      .email-hero-mascot{display:none !important;}
+      /* The character stays on a phone, smaller: it is the brand, not decoration. */
+      .email-hero-mascot{width:76px !important;}
+      .email-hero-mascot img{width:66px !important;height:66px !important;}
     }
     a{word-break:break-word;}
   </style>

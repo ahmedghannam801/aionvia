@@ -249,7 +249,10 @@ async function loadContexts(rows: EmailQueueRow[]): Promise<Map<string, Recipien
     result.set(userId, {
       preferences: preferences.get(userId) ?? null,
       name: names.get(userId) ?? '',
-      locale: locales.get(userId) ?? 'en',
+      // A new account has no preference row yet, and the product is
+      // Arabic-first: the fallback is Arabic, and any language the reader
+      // chose for themselves wins over it.
+      locale: locales.get(userId) ?? 'ar',
     });
   }
   return result;
@@ -380,7 +383,7 @@ export async function processEmailQueue(options: { limit?: number } = {}): Promi
       continue;
     }
 
-    const locale = context?.locale ?? 'en';
+    const locale = context?.locale ?? 'ar';
     const name = context?.name ?? '';
     const transactional = row.category === 'transactional' || row.category === 'security' || row.category === 'billing_receipt';
     const token = preferences?.unsubscribe_token;

@@ -463,7 +463,7 @@ export async function enqueueDueDigests(options: {
       userId: row.user_id,
       email: null,
       targetRole: profile.target_role ?? null,
-      locale: locales.get(row.user_id) ?? 'en',
+      locale: locales.get(row.user_id) ?? 'ar',
       name: (profile.preferred_name ?? profile.full_name ?? '').trim(),
       preferences: row,
     };
