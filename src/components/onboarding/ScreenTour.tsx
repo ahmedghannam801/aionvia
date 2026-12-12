@@ -39,6 +39,14 @@ export const ScreenTour: React.FC<{
 
   const measure = useCallback(() => {
     const element = document.querySelector(step.target);
+    // The thing being explained is brought into view first: on a phone the
+    // dashboard's next step sits well below the fold, and a ring around
+    // something off-screen explains nothing.
+    try {
+      element?.scrollIntoView({ block: 'center', inline: 'nearest' });
+    } catch {
+      // A browser that refuses the scroll still gets the card.
+    }
     const box = element?.getBoundingClientRect();
     if (!element || !box || box.width < 8 || box.height < 8) {
       // A step whose element is not on this screen is skipped rather than

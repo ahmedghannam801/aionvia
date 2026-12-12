@@ -127,5 +127,11 @@ export function placeCard(
   const top = fitsBelow || above < edge ? below : above;
   const centred = ring.left + ring.width / 2 - CARD_WIDTH / 2;
   const left = Math.min(Math.max(centred, edge), Math.max(edge, viewport.width - CARD_WIDTH - edge));
-  return { top: Math.max(edge, top), left, side: fitsBelow || above < edge ? 'below' : 'above' };
+  // On a phone the ring can be anywhere on a long page, so the card is also
+  // held inside the screen: a tour nobody can see is not a tour.
+  const clampedTop = Math.min(
+    Math.max(edge, top),
+    Math.max(edge, viewport.height - cardHeight - edge)
+  );
+  return { top: clampedTop, left, side: fitsBelow || above < edge ? 'below' : 'above' };
 }
