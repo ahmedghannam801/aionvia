@@ -305,7 +305,7 @@ export const AuthModal: React.FC = () => {
             <Logo variant="full" className="w-24 sm:w-28 h-auto" />
             <div>
               <h3 className="font-bold text-base text-[var(--text-primary)]">
-                {mode === 'login' ? 'Sign in to Aionvia' : mode === 'register' ? 'Create Your Account' : 'Reset Password'}
+                {mode === 'login' ? t('Sign in to Aionvia') : mode === 'register' ? t('Create Your Account') : t('Reset Password')}
               </h3>
               <p className="text-xs text-[var(--text-secondary)] mt-0.5">{t('Secure career state sync')}</p>
             </div>
@@ -334,7 +334,7 @@ export const AuthModal: React.FC = () => {
                 className="w-full py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-secondary)] hover:bg-[var(--surface-main)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
               >
                 <GoogleIcon />
-                <span>{oauthProvider === 'google' ? 'Redirecting…' : 'Continue with Google'}</span>
+                <span>{oauthProvider === 'google' ? t('Redirecting…') : t('Continue with Google')}</span>
               </button>
               <button
                 type="button"
@@ -343,7 +343,7 @@ export const AuthModal: React.FC = () => {
                 className="w-full py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-secondary)] hover:bg-[var(--surface-main)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
               >
                 <LinkedInIcon />
-                <span>{oauthProvider === 'linkedin_oidc' ? 'Redirecting…' : 'Continue with LinkedIn'}</span>
+                <span>{oauthProvider === 'linkedin_oidc' ? t('Redirecting…') : t('Continue with LinkedIn')}</span>
               </button>
               <button
                 type="button"
@@ -352,11 +352,11 @@ export const AuthModal: React.FC = () => {
                 className="w-full py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-secondary)] hover:bg-[var(--surface-main)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
               >
                 <GitHubIcon />
-                <span>{oauthProvider === 'github' ? 'Redirecting…' : 'Continue with GitHub'}</span>
+                <span>{oauthProvider === 'github' ? t('Redirecting…') : t('Continue with GitHub')}</span>
               </button>
               <div className="flex items-center gap-2 pt-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                 <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-                <span>or continue with email</span>
+                <span>{t('or continue with email')}</span>
                 <span className="h-px flex-1 bg-[var(--border-subtle)]" />
               </div>
             </div>
@@ -479,7 +479,7 @@ export const AuthModal: React.FC = () => {
               disabled={loading || (mode === 'register' && (!termsAvailable || !consentAccepted))}
               className="w-full py-2.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-secondary)] text-[var(--color-on-primary)] font-semibold flex items-center justify-center gap-2 transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <span>{loading ? 'Processing...' : mode === 'login' ? 'Sign In' : mode === 'register' ? 'Create Account' : 'Send Reset Link'}</span>
+              <span>{loading ? t('Processing...') : mode === 'login' ? t('Sign In') : mode === 'register' ? t('Create Account') : t('Send Reset Link')}</span>
               <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </button>
           </form>
@@ -487,7 +487,7 @@ export const AuthModal: React.FC = () => {
           <div className="pt-2 border-t border-[var(--border-subtle)] text-center text-xs text-[var(--text-secondary)]">
             {mode === 'login' ? (
               <p>
-                Don't have an account yet?{' '}
+                {t("Don't have an account yet?")}{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('register')}
@@ -498,7 +498,7 @@ export const AuthModal: React.FC = () => {
               </p>
             ) : (
               <p>
-                Already registered?{' '}
+                {t('Already registered?')}{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('login')}

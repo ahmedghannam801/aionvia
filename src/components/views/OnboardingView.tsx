@@ -260,13 +260,20 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] flex flex-col justify-between py-12 px-6">
-      <div className="max-w-2xl w-full mx-auto space-y-8">
+    <div className="min-h-screen bg-[var(--bg-main)] px-4 py-6 text-[var(--text-primary)] sm:px-6 sm:py-10">
+      {/* One card, centred, for every step.
+          The flow used to be a column of text on an empty page with its
+          navigation pinned to the bottom of the screen, which read as a page
+          that had not finished loading. The card gives the step a top and a
+          bottom, keeps the navigation next to what it moves between, and
+          holds the same shape on a phone as on a desktop. */}
+      <div className="mx-auto w-full max-w-3xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-main)] p-5 shadow-sm sm:p-8 lg:p-10">
+        <div className="space-y-8">
         {/* Step Progress Bar */}
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
-            <span className="font-medium text-[var(--color-primary-text)]">
-              STEP {step + 1} OF {stepCount}
+            <span className="font-semibold tracking-wide text-[var(--color-primary-text)]">
+              {t('Step')} {step + 1} {t('of')} {stepCount}
             </span>
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate">{current.title}</span>
@@ -762,8 +769,8 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
         )}
       </div>
 
-      {/* Footer navigation */}
-      <div className="max-w-2xl w-full mx-auto flex items-center justify-between gap-3 pt-8">
+      {/* Footer navigation, inside the card so it sits with the step. */}
+      <div className="mt-8 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-5">
         <button
           onClick={handleBack}
           disabled={isSaving || step === 0}
@@ -778,7 +785,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
             disabled={isSaving}
             className="rounded-lg px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-secondary)] disabled:opacity-50"
           >
-            {t('Skip tour')}
+            {t('Skip for now')}
           </button>
           <button
             onClick={handleNext}
@@ -789,6 +796,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
             <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

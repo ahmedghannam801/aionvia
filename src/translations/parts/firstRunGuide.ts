@@ -44,4 +44,25 @@ export const firstRunGuideAr: Record<string, string> = {
 
   // The replay entry in Settings
   'The guide will start from the beginning.': 'الدليل هيبدأ من الأول.',
+
+  // The setup flow's own chrome
+  of: 'من',
+  'Skip for now': 'تخطي دلوقتي',
+
+  // The sign-in dialog, which is the first screen a returning visitor meets
+  // and the last one before a new account exists.
+  'Sign in to Aionvia': 'الدخول على أيونيفيا',
+  'Create Your Account': 'اعمل حسابك',
+  'Reset Password': 'استعادة كلمة المرور',
+  'Continue with Google': 'كمّل بحساب جوجل',
+  'Continue with LinkedIn': 'كمّل بحساب لينكدإن',
+  'Continue with GitHub': 'كمّل بحساب GitHub',
+  'Redirecting…': 'جاري التحويل…',
+  'or continue with email': 'أو كمّل بالإيميل',
+  'Processing...': 'لحظة واحدة…',
+  'Sign In': 'دخول',
+  'Create Account': 'اعمل الحساب',
+  'Send Reset Link': 'ابعت لينك الاستعادة',
+  "Don't have an account yet?": 'لسه معندكش حساب؟',
+  'Already registered?': 'عندك حساب بالفعل؟',
 };
