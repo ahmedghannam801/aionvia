@@ -162,6 +162,86 @@ export const rolesAr: Record<string, string> = {
   'Senior Cloud Architect': 'مهندس سحابة أول',
   'Director of Infrastructure': 'مدير البنية التحتية',
 
+  'Full-Stack Engineer': 'مهندس واجهات وخلفية',
+  'Designs, implements, and maintains end-to-end applications spanning client-side interfaces, server-side APIs, database schemas, and cloud deployment pipelines.':
+    'يصمّم تطبيقات متكاملة وينفّذها ويحافظ عليها، من واجهات المستخدم إلى واجهات البرمجة في الخادم وقواعد البيانات وخطوط النشر السحابي.',
+  'Design clean RESTful and GraphQL APIs with comprehensive input validation':
+    'يصمّم واجهات برمجة RESTful وGraphQL نظيفة مع تحقّق كامل من المدخلات',
+  'Develop reactive frontend interfaces connected to reliable backends':
+    'يطوّر واجهات أمامية تفاعلية متصلة بخلفيات موثوقة',
+  'Model relational and document database schemas with indexes and migrations':
+    'يصمّم مخططات قواعد بيانات علائقية ومستندية بالفهارس والترحيلات',
+  'Implement authentication, authorization (RBAC), and session management':
+    'ينفّذ المصادقة والتصريح بالأدوار (RBAC) وإدارة الجلسات',
+  'Deploy containerized services to cloud infrastructure':
+    'ينشر خدمات في حاويات على البنية السحابية',
+  '2-5 years across both frontend frameworks and backend service architectures':
+    'من سنتين إلى خمس سنوات بين أطر الواجهة الأمامية ومعماريات خدمات الخلفية',
+  '$95,000 - $150,000 / year': '95,000 – 150,000 دولار سنوياً',
+  'Junior Software Engineer': 'مهندس برمجيات مبتدئ',
+  'Senior Full-Stack Engineer': 'مهندس واجهات وخلفية أول',
+  'Principal Architect': 'معماري رئيسي',
+  'VP of Engineering': 'نائب رئيس الهندسة',
+
+  'Mobile Engineer': 'مهندس تطبيقات جوال',
+  'Builds and maintains mobile applications for iOS and Android, covering the full lifecycle from local storage to release and crash monitoring.':
+    'يبني تطبيقات iOS وAndroid ويحافظ عليها، ويغطي دورة حياتها كاملة من التخزين المحلي إلى الإصدار ومتابعة الأعطال.',
+  'Develop mobile features for both iOS and Android from shared or native codebases':
+    'يطوّر ميزات الجوال على iOS وAndroid من كود مشترك أو كود أصلي',
+  'Manage local data persistence, offline behaviour and sync conflicts':
+    'يدير حفظ البيانات محلياً والعمل دون اتصال وتعارضات المزامنة',
+  'Instrument and improve app startup time, memory use and crash-free sessions':
+    'يقيس وقت بدء التطبيق واستهلاك الذاكرة والجلسات الخالية من الأعطال ويحسّنها',
+  'Handle app store submission, release notes and staged rollouts':
+    'يتولّى النشر على متاجر التطبيقات وملاحظات الإصدار والإطلاق التدريجي',
+  'Respond to store reviews and user feedback through regular updates':
+    'يرد على تقييمات المتجر وملاحظات المستخدمين بتحديثات منتظمة',
+  '2-4 years building and shipping mobile applications':
+    'من سنتين إلى أربع سنوات في بناء تطبيقات الجوال وإصدارها',
+  '$85,000 - $140,000 / year': '85,000 – 140,000 دولار سنوياً',
+  'Junior Mobile Developer': 'مطوّر تطبيقات جوال مبتدئ',
+  'Senior Mobile Engineer': 'مهندس تطبيقات جوال أول',
+  'Head of Mobile': 'رئيس تطبيقات الجوال',
+
+  'Site Reliability Engineer': 'مهندس موثوقية الأنظمة',
+  'Keeps production systems healthy and available by defining service objectives, building observability, and making infrastructure failure boring.':
+    'يحافظ على صحة أنظمة الإنتاج وتوفّرها بتحديد أهداف مستوى الخدمة وبناء المراقبة، ويجعل أعطال البنية أمراً روتينياً لا أزمة.',
+  'Define and defend service level objectives and error budgets with product teams':
+    'يحدّد أهداف مستوى الخدمة وميزانيات الخطأ ويدافع عنها مع فرق المنتج',
+  'Build dashboards, alerts and on-call rotations that surface real user impact':
+    'يبني لوحات المعلومات والتنبيهات ونوبات الاستدعاء التي تُظهر الأثر الحقيقي على المستخدم',
+  'Run incident response, write post-mortems and land durable follow-up actions':
+    'يدير الاستجابة للحوادث ويكتب التحليلات اللاحقة وينفّذ الإجراءات التصحيحية',
+  'Reduce toil through automation and capacity engineering':
+    'يقلّل العمل اليدوي المتكرر بالأتمتة وهندسة السعة',
+  'Lead blameless post-incident reviews and share learning across teams':
+    'يقود مراجعات ما بعد الحادث دون لوم ويشارك الدروس بين الفرق',
+  '3-6 years in SRE, DevOps or backend engineering with production ownership':
+    'من ثلاث إلى ست سنوات في هندسة الموثوقية أو DevOps أو تطوير الخلفية مع مسؤولية أنظمة الإنتاج',
+  '$120,000 - $180,000 / year': '120,000 – 180,000 دولار سنوياً',
+  'Director of Reliability': 'مدير الموثوقية',
+
+  'AI / Machine Learning Engineer': 'مهندس ذكاء اصطناعي وتعلّم آلي',
+  'Develops, tunes, evaluates, and deploys machine learning models and LLM-powered applications into scalable production environments.':
+    'يطوّر نماذج التعلّم الآلي ويضبطها ويقيّمها وينشرها، ويبني تطبيقات تعتمد على النماذج اللغوية الكبيرة في بيئات إنتاج قابلة للتوسّع.',
+  'Design, train, and fine-tune machine learning and deep learning models':
+    'يصمّم نماذج التعلّم الآلي والتعلّم العميق ويدرّبها ويضبطها',
+  'Build end-to-end LLM pipelines utilizing retrieval, embeddings, and vector databases':
+    'يبني خطوط نماذج لغوية كاملة بالاسترجاع والتضمينات وقواعد البيانات المتجهية',
+  'Optimize inference latency, memory consumption, and GPU utilization':
+    'يحسّن زمن الاستدلال واستهلاك الذاكرة واستخدام GPU',
+  'Establish automated model evaluation, drift detection, and monitoring':
+    'ينشئ تقييماً آلياً للنماذج وكشف الانحراف ومراقبتها',
+  'Deploy containerized ML microservices via REST/gRPC endpoints':
+    'ينشر خدمات تعلّم آلي في حاويات عبر نقاط REST أو gRPC',
+  '2-4 years in Python software engineering with applied machine learning or generative AI projects':
+    'من سنتين إلى أربع سنوات في هندسة برمجيات Python مع تعلّم آلي تطبيقي أو مشاريع ذكاء اصطناعي توليدي',
+  '$120,000 - $185,000 / year': '120,000 – 185,000 دولار سنوياً',
+  'Associate ML Engineer': 'مهندس تعلّم آلي مساعد',
+  'AI/ML Engineer': 'مهندس ذكاء اصطناعي وتعلّم آلي',
+  'Senior AI Engineer': 'مهندس ذكاء اصطناعي أول',
+  'Head of AI': 'رئيس الذكاء الاصطناعي',
+
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
   'Core skills': 'المهارات الأساسية',
