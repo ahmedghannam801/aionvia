@@ -100,6 +100,14 @@ export interface PublicPage {
   /** The document language. English is the default. */
   language?: 'en' | 'ar';
   /**
+   * The other languages this page exists in.
+   *
+   * A page that has an Arabic twin says so in its head, so a search engine
+   * knows the two addresses are one document in two languages instead of two
+   * pages competing for the same query.
+   */
+  alternates?: Array<{ hreflang: string; path: string }>;
+  /**
    * The pose the character stands in on this page. It defaults to the pose
    * the page's path implies, so a new page inherits the right one without
    * having to say anything.
@@ -413,6 +421,12 @@ function renderHead(page: PublicPage): string {
     <meta name="author" content="Ahmed Ebrahim" />
     <meta name="robots" content="${robots}" />
     <link rel="canonical" href="${escapeHtml(canonical)}" />
+${(page.alternates ?? [])
+  .map(
+    (alternate) =>
+      `    <link rel="alternate" hreflang="${escapeHtml(alternate.hreflang)}" href="${escapeHtml(absoluteUrl(alternate.path))}" />`
+  )
+  .join('\n')}
     <meta property="og:site_name" content="${SITE_NAME}" />
     <meta property="og:title" content="${escapeHtml(page.title)}" />
     <meta property="og:description" content="${escapeHtml(page.description)}" />

@@ -757,8 +757,9 @@ function buildAboutPage(): PublicPage {
   };
 }
 
-/** The privacy page. */
-function buildPrivacyPage(): PublicPage {
+/** The privacy page, in English or Arabic. */
+function buildPrivacyPage(language: 'en' | 'ar' = 'en'): PublicPage {
+  if (language === 'ar') return buildPrivacyPageArabic();
   const path = '/privacy';
   const description =
     'How Aionvia handles analytics: aggregated, cookie-free measurement of page views and product usage, with no CV text, no contact details and no private profile fields ever sent to Google Analytics.';
@@ -825,6 +826,85 @@ function buildPrivacyPage(): PublicPage {
     breadcrumb: [
       { name: 'Home', path: '/' },
       { name: 'Privacy', path: path },
+    ],
+  };
+}
+
+/**
+ * The privacy page in Arabic.
+ *
+ * The same document, not a summary of it: a visitor reading in Arabic gets the
+ * same list of what is measured, what is never measured, how the measurement
+ * is kept anonymous, and who owns the records.
+ */
+function buildPrivacyPageArabic(): PublicPage {
+  const path = '/privacy/ar';
+  const description =
+    'كيف تتعامل Aionvia مع التحليلات: قياس مجمَّع بلا ملفات تعريف ارتباط لزيارات الصفحات واستخدام المنصة، دون إرسال أي نص من السيرة الذاتية أو بيانات تواصل أو حقول ملف خاص إلى Google Analytics.';
+
+  const body = `      <section class="hero">
+        <h1>الخصوصية والتحليلات</h1>
+        <p class="lede">${escapeHtml(description)}</p>
+      </section>
+
+      <section>
+        <h2>ما الذي يُقاس</h2>
+        <p>تستخدم المنصة Google Analytics 4 لفهم طريقة استخدام المنتج: أي الصفحات العامة تُقرأ، ومن أين يأتي الزائر، وما نوع جهازه، وأي مراحل من المسار المهني يصل إليها. وكل ذلك بصورة مجمَّعة.</p>
+        <ul class="clean">
+          <li>مشاهدات الصفحات، والجلسات، والمستخدمون النشطون.</li>
+          <li>مصدر الزيارة: محرك بحث، أو شبكة اجتماعية، أو رابط مباشر.</li>
+          <li>بلد الزيارة وفئة الجهاز.</li>
+          <li>محطات في المنتج مثل التسجيل، واختيار مسار مهني، والانضمام إلى خارطة طريق، وبدء عنصر تعليمي أو إتمامه، وبدء مشروع، وعرض فرصة أو النقر عليها.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>ما الذي لا يُقاس أبدًا</h2>
+        <p>تكامل التحليلات مقيَّد بقصد. ما يلي لا يغادر المتصفح ولا يُرسل كمعامل تحليلات:</p>
+        <ul class="clean">
+          <li>محتوى السيرة الذاتية بأي صورة.</li>
+          <li>حقول الملف الشخصي الخاصة.</li>
+          <li>المشاريع وخرائط الطريق والإشعارات الخاصة.</li>
+          <li>عناوين البريد الإلكتروني وأرقام الهاتف وأي بيانات تواصل أخرى.</li>
+          <li>رموز الجلسة أو بيانات الدخول.</li>
+          <li>أي معرّف مستخدم يربط الزيارة بشخص بعينه.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>كيف يبقى القياس مجهولًا</h2>
+        <ul class="clean">
+          <li>إخفاء عنوان IP مُفعَّل، فيُحذف الجزء الأخير من عنوان الزائر قبل التخزين.</li>
+          <li>إشارات الإعلانات وإعادة التسويق في Google مُعطَّلة، فالبيانات للقياس وحده.</li>
+          <li>لا تُقرأ معرّفات إعلانية ولا تُخزَّن.</li>
+          <li>يحمل الحدث اسمًا ومجموعة صغيرة من القيم غير المعرِّفة: مسار، أو فئة، أو مستوى. ولا يحمل اسمًا أو بريدًا أو مستندًا.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>سجلاتك أنت</h2>
+        <p>سجلاتك المهنية وسيرك الذاتية ومستنداتك وإشعاراتك خاصة بحسابك ومحمية بالمصادقة. وهي ليست جزءًا من أي صفحة عامة ولا تُدرج في خريطة الموقع. وأي عدّاد داخلي، إن ظهر، يحسب الزيارات فقط ولا يخزّن أي معلومة شخصية.</p>
+      </section>`;
+
+  return {
+    path,
+    title: `الخصوصية والتحليلات — ${SITE_NAME}`,
+    description,
+    body,
+    language: 'ar',
+    jsonLd: [
+      webPageSchema({ name: 'الخصوصية والتحليلات', description, path, hasBreadcrumb: true }),
+      breadcrumbSchema(
+        [
+          { name: 'الرئيسية', path: '/privacy/ar' },
+          { name: 'الخصوصية', path },
+        ],
+        path
+      ),
+    ],
+    breadcrumb: [
+      { name: 'الرئيسية', path: '/privacy/ar' },
+      { name: 'الخصوصية', path: path },
     ],
   };
 }
@@ -1585,6 +1665,40 @@ ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</st
 /* -------------------------------------------------------------------------- */
 
 /** The outcome of resolving a request path against the public pages. */
+/**
+ * The pages that exist in both languages.
+ *
+ * Each pair is one document at two addresses. The head of both carries the
+ * alternates, and `x-default` points at the English one, which is the version
+ * a visitor with neither language asked for.
+ *
+ * The Terms are deliberately absent: the English document is the operator's
+ * approved legal text, and an Arabic translation of a contract is a legal
+ * document in its own right. It gets its pair when that text is supplied.
+ */
+const BILINGUAL_PAIRS: Array<[string, string]> = [
+  ['/contact', '/contact/ar'],
+  ['/business-information', '/business-information/ar'],
+  ['/refund-policy', '/refund-policy/ar'],
+  ['/answers', '/answers/ar'],
+  ['/faq', '/faq/ar'],
+  ['/privacy', '/privacy/ar'],
+];
+
+/** The alternate links for a path, when it has a twin in the other language. */
+export function alternatesFor(path: string): Array<{ hreflang: string; path: string }> | undefined {
+  for (const [english, arabic] of BILINGUAL_PAIRS) {
+    if (path === english || path === arabic) {
+      return [
+        { hreflang: 'en', path: english },
+        { hreflang: 'ar', path: arabic },
+        { hreflang: 'x-default', path: english },
+      ];
+    }
+  }
+  return undefined;
+}
+
 export interface PublicPageResult {
   html: string;
   status: number;
@@ -1612,7 +1726,9 @@ export async function resolvePublicPage(
   } else if (path === '/terms') {
     page = buildTermsPage();
   } else if (path === '/privacy') {
-    page = buildPrivacyPage();
+    page = buildPrivacyPage('en');
+  } else if (path === '/privacy/ar') {
+    page = buildPrivacyPage('ar');
   } else if (path === '/contact') {
     page = buildContactPage();
   } else if (path === '/contact/ar') {
@@ -1672,6 +1788,10 @@ export async function resolvePublicPage(
   }
 
   if (!page) return null;
+
+  // One document, two addresses: the head of each says so.
+  const alternates = alternatesFor(path);
+  if (alternates) page = { ...page, alternates };
 
   return {
     html: renderPublicPage(page),
