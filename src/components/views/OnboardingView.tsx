@@ -276,7 +276,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
               {t('Step')} {step + 1} {t('of')} {stepCount}
             </span>
             <span className="flex min-w-0 items-center gap-2">
-              <span className="truncate">{current.title}</span>
+              <span className="truncate">{t(current.title)}</span>
               {/* One character on every step but the first, in the same place
                   each time: the end of the progress row. The welcome step
                   carries its greeting beside its line instead, so a step never
@@ -315,12 +315,12 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
             />
             <div className="space-y-3">
               <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                {t('Let\'s build your career path')}
+                {t("Let's build your career path")}
               </h2>
               <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                Aionvia works from one thing: the career you pick. Everything else — your
-                roadmap, the courses, the projects, the volunteering and your CV — is built from
-                the role you choose and the skills you actually have.
+                {t(
+                  'Aionvia works from one thing: the career you pick. Everything else — your roadmap, the courses, the projects, the volunteering and your CV — is built from the role you choose and the skills you actually have.'
+                )}
               </p>
             </div>
             <ul className="space-y-2">
@@ -333,7 +333,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary-text)]" />
-                  <span>{item}</span>
+                  <span>{t(item)}</span>
                 </li>
               ))}
             </ul>

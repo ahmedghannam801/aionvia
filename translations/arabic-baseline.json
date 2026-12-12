@@ -46,9 +46,6 @@
   "src/components/views/MyCareerView.tsx": [
     "What\\'s Blocking You?"
   ],
-  "src/components/views/OnboardingView.tsx": [
-    "Let\\'s build your career path"
-  ],
   "src/components/views/ProfileView.tsx": [
     "CERT-12345",
     "Click \\'Generate New Draft\\' or edit your summary text...",

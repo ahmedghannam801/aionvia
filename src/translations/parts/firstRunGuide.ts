@@ -92,4 +92,33 @@ export const firstRunGuideAr: Record<string, string> = {
   'One CV per job': 'سيرة لكل وظيفة',
   'Tailor a copy for a role without ever overwriting the original.':
     'ظبّط نسخة لوظيفة معينة من غير ما تلمس الأصل.',
+
+  // The setup flow: the step names and the welcome step. The rest of the
+  // fifteen steps' body copy is still English and is the next piece of work.
+  "Let's build your career path": 'لنبنِ مسارك المهني',
+  'Aionvia works from one thing: the career you pick. Everything else — your roadmap, the courses, the projects, the volunteering and your CV — is built from the role you choose and the skills you actually have.':
+    'أيونيفيا مبنية على حاجة واحدة: الوظيفة اللي تختارها. كل الباقي — خارطة الطريق والكورسات والمشاريع والتطوع وسيرتك الذاتية — بيتبني من الوظيفة اللي اخترتها والمهارات اللي عندك بالفعل.',
+  'Pick the role you are aiming at': 'اختار الوظيفة اللي بتحاول توصلها',
+  'Tell us what you can already do': 'قول لنا انت بتعرف تعمل إيه دلوقتي',
+  'Get a roadmap built from your real gaps': 'هتاخد خارطة طريق مبنية على الناقص عندك',
+  'Find the courses, projects and volunteering that close them':
+    'لاقي الكورسات والمشاريع والتطوع اللي بيقفلوا الناقص ده',
+  'Assemble a CV from what you have actually done': 'اجمع سيرتك من اللي عملته انت بجد',
+
+  // Step names
+  Welcome: 'أهلاً بيك',
+  'Your direction': 'اتجاهك',
+  'Your goal': 'هدفك',
+  'Your target role': 'الوظيفة اللي مستهدفها',
+  'Skill assessment': 'تقييم المهارات',
+  'Your skill gap': 'الناقص عندك',
+  'Your roadmap': 'خارطة طريقك',
+  Learning: 'التعلّم',
+  'Projects & volunteering': 'المشاريع والتطوع',
+  'Your CV': 'سيرتك الذاتية',
+  'Find jobs': 'لاقي وظايف',
+  'Applications and cover letters': 'التقديمات وخطابات التقديم',
+  'AI assistant': 'المساعد الذكي',
+  'Progress and next actions': 'التقدم والخطوة اللي بعدها',
+  'Notifications, settings and help': 'التنبيهات والإعدادات والمساعدة',
 };
