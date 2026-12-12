@@ -312,7 +312,7 @@ const COPY: Record<EmailLocale, Copy> = {
     noReply: 'لا تتم متابعة الردود على هذا البريد.',
     labels: {
       opportunities: 'الفرص',
-      courses: 'التعلم',
+      courses: 'التعلّم',
       jobs: 'الوظائف',
       volunteering: 'التطوع',
       projects: 'المشاريع',
@@ -321,7 +321,7 @@ const COPY: Record<EmailLocale, Copy> = {
       deadline: 'آخر موعد',
       organization: 'الجهة',
       location: 'الموقع',
-      progress: 'التقدم',
+      progress: 'التقدّم',
       score: 'الدرجة',
       stage: 'المرحلة',
       role: 'الدور',
@@ -339,19 +339,19 @@ const COPY: Record<EmailLocale, Copy> = {
 const SUBJECTS: Record<EmailTemplateId, Record<EmailLocale, string>> = {
   welcome: { en: 'Welcome to Aionvia', ar: 'مرحباً بك في Aionvia' },
   verify_email: { en: 'Confirm your Aionvia email', ar: 'أكّد بريدك في Aionvia' },
-  password_reset: { en: 'Reset your Aionvia password', ar: 'إعادة تعيين كلمة المرور' },
+  password_reset: { en: 'Reset your Aionvia password', ar: 'أعد تعيين كلمة المرور' },
   password_changed: { en: 'Your Aionvia password was changed', ar: 'تم تغيير كلمة مرور Aionvia' },
-  email_changed: { en: 'Your Aionvia sign-in email was changed', ar: 'تم تغيير بريد الدخول إلى Aionvia' },
+  email_changed: { en: 'Your Aionvia sign-in email was changed', ar: 'تم تغيير بريد الدخول في Aionvia' },
   security_alert: { en: 'Security alert for your Aionvia account', ar: 'تنبيه أمني لحسابك في Aionvia' },
   subscription_activated: { en: 'Your Aionvia plan is active', ar: 'تم تفعيل خطتك في Aionvia' },
   subscription_expired: { en: 'Your Aionvia plan has ended', ar: 'انتهت خطتك في Aionvia' },
-  payment_confirmed: { en: 'Payment received — thank you', ar: 'تم استلام الدفع — شكراً لك' },
+  payment_confirmed: { en: 'Payment received — thank you', ar: 'تم استلام الدفع — شكرًا' },
   payment_failed: { en: 'A payment could not be completed', ar: 'تعذر إتمام عملية دفع' },
   opportunity_alert: { en: 'A new opportunity for you', ar: 'فرصة جديدة تناسبك' },
-  learning_update: { en: 'A learning update for you', ar: 'تحديث تعليمي لك' },
-  volunteering_update: { en: 'A volunteering opportunity for you', ar: 'فرصة تطوع جديدة لك' },
-  project_update: { en: 'A project update for you', ar: 'تحديث مشروع لك' },
-  assessment_result: { en: 'Your assessment result', ar: 'نتيجة التقييم الخاصة بك' },
+  learning_update: { en: 'A learning update for you', ar: 'تحديث في التعلّم' },
+  volunteering_update: { en: 'A volunteering opportunity for you', ar: 'فرصة تطوع جديدة' },
+  project_update: { en: 'A project update for you', ar: 'تحديث على مشروعك' },
+  assessment_result: { en: 'Your assessment result', ar: 'نتيجة تقييمك' },
   application_update: { en: 'Your application moved forward', ar: 'تحديث على طلب التقديم' },
   interview_update: { en: 'Your interview feedback is ready', ar: 'ملاحظات المقابلة جاهزة' },
   roadmap_update: { en: 'Your career roadmap moved forward', ar: 'تقدم في خارطة طريقك المهنية' },
@@ -933,7 +933,6 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
     case 'subscription_activated': {
       content =
         greeting +
-        badge(locale === 'ar' ? 'تم التفعيل' : 'Active', copy, 'success') +
         `<h1 class="email-title" style="margin:14px 0 12px 0;font-family:${copy.font};font-size:28px;line-height:1.25;color:${TEXT};">${escapeHtml(
           locale === 'ar' ? 'خطتك جاهزة' : 'Your plan is active',
         )}</h1>` +
@@ -964,7 +963,6 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
     case 'payment_confirmed': {
       content =
         greeting +
-        badge(locale === 'ar' ? 'تم الدفع' : 'Payment received', copy, 'success') +
         `<h1 class="email-title" style="margin:14px 0 12px 0;font-family:${copy.font};font-size:28px;line-height:1.25;color:${TEXT};">${escapeHtml(
           locale === 'ar' ? 'شكراً لك' : 'Thank you',
         )}</h1>` +
@@ -1048,8 +1046,7 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
     case 'application_update': {
       content =
         greeting +
-        badge(copy.labels.stage, copy) +
-        `<h1 class="email-title" style="margin:14px 0 12px 0;font-family:${copy.font};font-size:27px;line-height:1.28;color:${TEXT};">${escapeHtml(title || SUBJECTS.application_update[locale])}</h1>` +
+        `<h1 class="email-title" style="margin:0 0 12px 0;font-family:${copy.font};font-size:27px;line-height:1.28;color:${TEXT};">${escapeHtml(title || SUBJECTS.application_update[locale])}</h1>` +
         paragraph(escapeHtml(message), copy) +
         detailTable([
           detailRow(copy.labels.company, asText(payload.company, 120), copy),
