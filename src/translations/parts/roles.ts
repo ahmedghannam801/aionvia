@@ -484,6 +484,57 @@ export const rolesAr: Record<string, string> = {
   'Identifies and quantifies the risks an organisation carries, and works with teams to reduce them before they bite.':
     'يحدّد المخاطر التي تحملها المؤسسة ويقيسها، ويعمل مع الفرق على تقليلها قبل أن تتحقق.',
 
+  'Supply Chain Manager': 'مدير سلسلة توريد',
+  'Plans and runs the flow of materials and finished goods, balancing availability, cost, inventory and supplier performance.':
+    'يخطّط لتدفّق المواد والمنتجات الجاهزة ويديره، ويوازن بين التوفّر والتكلفة والمخزون وأداء المورّدين.',
+  'Inventory Planner': 'مخطّط مخزون',
+  'Keeps stock levels right by forecasting demand, setting replenishment parameters and absorbing supply shocks.':
+    'يحافظ على مستويات المخزون الصحيحة بالتنبؤ بالطلب وضبط معايير إعادة الطلب واستيعاب تقلّبات التوريد.',
+  'Procurement Specialist': 'أخصائي مشتريات',
+  'Sources goods and services at the best total cost, manages supplier performance and keeps the organisation compliant in buying.':
+    'يوفّر السلع والخدمات بأفضل تكلفة إجمالية، ويدير أداء المورّدين، ويحافظ على امتثال المؤسسة في الشراء.',
+  'Logistics Coordinator': 'منسّق لوجستيات',
+  'Keeps goods and orders moving on time by coordinating carriers, warehouses, documentation and delivery performance.':
+    'يحافظ على حركة البضائع والطلبات في وقتها بتنسيق شركات النقل والمخازن والمستندات وأداء التسليم.',
+
+  'Financial Analyst': 'محلّل مالي',
+  'Turns financial data into forward-looking analysis — budgets, forecasts and models that tell leaders what happens next.':
+    'يحوّل البيانات المالية إلى تحليل استشرافي: ميزانيات وتوقعات ونماذج تخبر القيادة بما سيحدث بعد ذلك.',
+  'Accountant': 'محاسب',
+  'Records, reconciles and reports on financial transactions so the organisation can trust its numbers and meet its obligations.':
+    'يسجّل المعاملات المالية ويطابقها ويقدّم تقارير عنها، حتى تثق المؤسسة بأرقامها وتفي بالتزاماتها.',
+  'Financial Planner': 'مخطّط مالي',
+  'Helps individuals and organisations plan for financial goals — investments, retirement, tax and protection — with clear, honest advice.':
+    'يساعد الأفراد والمؤسسات على التخطيط لأهدافهم المالية: الاستثمار والتقاعد والضرائب والحماية، بمشورة واضحة وصادقة.',
+  'Investment Analyst': 'محلّل استثمار',
+  'Researches companies, markets and instruments to produce recommendations that other people can act on.':
+    'يدرس الشركات والأسواق والأدوات المالية ليقدّم توصيات يمكن للآخرين التصرّف بناءً عليها.',
+  'Tax Advisor': 'مستشار ضريبي',
+  'Advises individuals and businesses on tax position, planning and compliance, keeping advice defensible and current.':
+    'ينصح الأفراد والشركات في مركزهم الضريبي والتخطيط والامتثال، ويحافظ على أن تكون مشورته موثّقة وحديثة.',
+  'Treasury Analyst': 'محلّل خزينة',
+  'Manages cash, funding and banking relationships so the organisation always has the liquidity it needs, at the right cost.':
+    'يدير النقد والتمويل والعلاقات المصرفية، حتى تحصل المؤسسة دائماً على السيولة التي تحتاجها بالتكلفة المناسبة.',
+  'Bookkeeper': 'مسك دفاتر',
+  'Records the day-to-day financial transactions of a business and keeps the books ready for reporting and tax.':
+    'يسجّل المعاملات المالية اليومية للشركة ويحفظ الدفاتر جاهزة للتقارير والضرائب.',
+  'Audit Assistant': 'مساعد تدقيق',
+  'Supports audit engagements with testing, evidence gathering and working papers that hold up to review.':
+    'يدعم مهام التدقيق بالفحص وجمع الأدلة وأوراق العمل التي تصمد أمام المراجعة.',
+
+  'Sales Representative': 'مندوب مبيعات',
+  'Builds the customer relationships that produce revenue, from prospecting and qualifying through to closing and account growth.':
+    'يبني علاقات العملاء التي تنتج إيرادات، من البحث عن العملاء وتقييم جدواهم إلى إتمام البيع وتنمية الحساب.',
+  'Account Executive': 'مسؤول حسابات',
+  'Owns a portfolio of customers and prospects end to end, growing revenue through new business and account expansion.':
+    'يتولّى محفظة من العملاء والعملاء المحتملين من طرف إلى طرف، وينمّي الإيرادات بأعمال جديدة وتوسيع الحسابات.',
+  'Sales Operations Analyst': 'محلّل عمليات مبيعات',
+  'Makes the revenue engine measurable and efficient — the data, tooling, process and reporting that sales teams run on.':
+    'يجعل محرّك الإيرادات قابلاً للقياس وفعّالاً: البيانات والأدوات والعمليات والتقارير التي تعمل بها فرق المبيعات.',
+  'Customer Success Manager': 'مدير نجاح العملاء',
+  'Keeps customers achieving the outcomes they bought, which is what makes them stay and expand.':
+    'يحافظ على تحقيق العملاء للنتائج التي دفعوا مقابلها، وهذا ما يجعلهم يبقون ويوسّعون.',
+
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
   'Core skills': 'المهارات الأساسية',
