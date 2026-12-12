@@ -939,7 +939,7 @@ export const rolesAr: Record<string, string> = {
   'Design system governance: component tokens, versioning, and deprecation':
     'حوكمة نظام التصميم: رموز المكوّنات وإدارة الإصدارات وإيقاف الاستخدام',
   'Handling critical stakeholder feedback that contradicts user research data':
-    'التعامل مع ملاحظات نقدية تخالف بيانات بحث المستخدمين',
+    'التعامل مع ملاحظات نقدية من العميل أو الإدارة تخالف بيانات بحث المستخدمين',
   'Accessibility best practices for color contrast, keyboard focus, and screen readers':
     'أفضل ممارسات الوصول: تباين الألوان وتركيز لوحة المفاتيح وقارئات الشاشة',
   'Redesign three real screens and document the reasoning':
@@ -1029,7 +1029,7 @@ export const rolesAr: Record<string, string> = {
   'How you handle a voiceover that does not match the script':
     'كيف تتعامل مع تعليق صوتي لا يطابق النص',
   'Rendering and exporting for different platforms':
-    'التصيير والتصدير لمختلف المنصات',
+    'الإخراج النهائي والتصدير لمختلف المنصات',
   'Making motion accessible rather than decorative':
     'جعل الحركة متاحة للجميع لا مجرد زينة',
   'Recreate a well-known commercial frame by frame as a study':
@@ -1056,7 +1056,7 @@ export const rolesAr: Record<string, string> = {
   'Deliver executive presentations that make the decision obvious':
     'يقدّم عروضاً للإدارة تجعل القرار واضحاً',
   'A case with a messy prompt and an ambiguous answer':
-    'حالة بسؤال غير مرتّب وإجابة غامضة',
+    'حالة عمل بسؤال غير مرتّب وإجابة غامضة',
   'How you would structure a problem with no data':
     'كيف ترتّب مشكلة بلا بيانات',
   'Delivering a conclusion your client does not want to hear':
@@ -1242,6 +1242,1787 @@ export const rolesAr: Record<string, string> = {
     'CKA (مسؤول Kubernetes معتمد)',
   'IRMA certification':
     'شهادة IRMA',
+  // --- Security, operations and supply chain, below the fold ------------
+  'Monitor Security Information and Event Management (SIEM) telemetry for anomalies':
+    'يراقب بيانات أنظمة إدارة المعلومات والأحداث الأمنية (SIEM) لكشف الشذوذ',
+  'Perform periodic vulnerability scans and penetration assessments':
+    'يجري فحصاً دورياً للثغرات وتقييماً للاختراق',
+  'Triage and investigate potential security incidents and malware indicators':
+    'يفرز الحوادث الأمنية المحتملة ومؤشرات البرمجيات الخبيثة ويحقّق فيها',
+  'Ensure compliance with industry standards (SOC2, ISO 27001, GDPR)':
+    'يضمن الامتثال لمعايير القطاع (SOC2 وISO 27001 وGDPR)',
+  'Conduct security awareness training and phishing simulations for employees':
+    'ينفّذ تدريباً على الوعي الأمني ومحاكاة تصيّد للموظفين',
+  'Walkthrough of the cyber kill chain and MITRE ATT&CK matrix':
+    'شرح سلسلة الاختراق ومصفوفة MITRE ATT&CK',
+  'How to isolate and investigate a compromised workstation':
+    'كيف تعزل جهازاً مخترقاً وتحقق فيه',
+  'Configuring firewalls, IDS/IPS, and zero trust architecture':
+    'إعداد الجدران النارية وأنظمة كشف ومنع الاختراق ومعمارية الثقة المعدومة',
+  'Communication protocols during an active data breach':
+    'قواعد التواصل أثناء اختراق بيانات جارٍ',
+  'Build a home lab and detect a simulated attack end to end':
+    'ابنِ مختبراً منزلياً واكشف هجوماً محاكى من طرف إلى طرف',
+  'Complete a security fundamentals certification and apply it in a lab':
+    'أكمل شهادة في أساسيات الأمن وطبّقها في مختبر',
+  'Own detection rules for a log source':
+    'تولَّ قواعد الكشف لمصدر سجلات',
+  'Run incident response for a real or simulated breach':
+    'أدر الاستجابة لحادث اختراق حقيقي أو محاكى',
+  'Design the security monitoring and detection strategy':
+    'صمّم استراتيجية المراقبة والكشف الأمني',
+  'Lead compliance audits and security architecture':
+    'قُد تدقيق الامتثال والمعمارية الأمنية',
+  'Threat model new products and features before they ship':
+    'ينمذج تهديدات المنتجات والميزات الجديدة قبل إطلاقها',
+  'Embed secure defaults into the frameworks and pipelines engineers already use':
+    'يزرع الإعدادات الآمنة الافتراضية في الأطر وخطوط العمل التي يستخدمها المهندسون',
+  'Lead security reviews of architecture and high-risk changes':
+    'يقود المراجعات الأمنية للمعمارية والتغييرات عالية الخطورة',
+  'Turn findings into durable fixes rather than one-off patches':
+    'يحوّل النتائج إلى إصلاحات دائمة لا إلى ترقيع لمرة واحدة',
+  'Coach engineers on secure design and remediation patterns':
+    'يدرّب المهندسين على التصميم الآمن وأنماط المعالجة',
+  'Running a threat model for a payments flow':
+    'إجراء نمذجة تهديدات لمسار مدفوعات',
+  'Explaining a vulnerability class you found and how it was permanently fixed':
+    'شرح نوع ثغرة كشفته وكيف أُصلحت نهائياً',
+  'Designing authorisation boundaries for a multi-tenant system':
+    'تصميم حدود التصريح لنظام متعدد المستأجرين',
+  'Balancing remediation urgency with release pressure':
+    'الموازنة بين عجلة المعالجة وضغط الإصدار',
+  'Complete a hands-on security certification and build a lab':
+    'أكمل شهادة أمن عملية وابنِ مختبراً',
+  'Contribute security fixes to an open-source project':
+    'ساهم بإصلاحات أمنية في مشروع مفتوح المصدر',
+  'Own security for a product area including threat modelling':
+    'تولَّ الأمن لمنطقة منتج بما فيه نمذجة التهديدات',
+  'Embed secure defaults into the build pipeline':
+    'ازرع الإعدادات الآمنة الافتراضية في خط البناء',
+  'Define the application security strategy across engineering':
+    'حدّد استراتيجية أمن التطبيقات عبر الهندسة',
+  'Lead the security engineering team and its standards':
+    'قُد فريق هندسة الأمن ومعاييره',
+  'Scope, plan and deliver security and control assessments against recognised frameworks':
+    'يحدّد نطاق تقييمات الأمن والضوابط ويخطّط لها وينفّذها وفق أطر معتمدة',
+  'Test controls and gather evidence that withstands audit scrutiny':
+    'يختبر الضوابط ويجمع أدلة تصمد أمام التدقيق',
+  'Write risk assessments with clear ratings and remediation guidance':
+    'يكتب تقييمات مخاطر بتصنيفات واضحة وإرشادات معالجة',
+  'Advise leadership on risk acceptance and control investment':
+    'ينصح القيادة في قبول المخاطر والاستثمار في الضوابط',
+  'Support certification readiness for frameworks such as ISO 27001 or SOC 2':
+    'يدعم الجاهزية للشهادات في أطر مثل ISO 27001 أو SOC 2',
+  'Testing a control when the evidence trail is incomplete':
+    'اختبار ضابط حين يكون أثر الأدلة ناقصاً',
+  'Explaining a risk rating to a non-technical executive':
+    'شرح تصنيف مخاطر لمسؤول تنفيذي غير تقني',
+  'Difference between a policy, a procedure and a control':
+    'الفرق بين السياسة والإجراء والضابط',
+  'Handling a client who pushes back on a finding':
+    'التعامل مع عميل يعترض على نتيجة',
+  'Work in an IT or assurance function and study for CISA':
+    'اعمل في وظيفة تقنية أو ضمان وادرس لشهادة CISA',
+  'Complete a control assessment of a system you know well':
+    'أكمل تقييم ضوابط لنظام تعرفه جيداً',
+  'Own assurance engagements end to end':
+    'تولَّ مهام الضمان من طرف إلى طرف',
+  'Build reusable assessment tooling and checklists':
+    'ابنِ أدوات وقوائم فحص قابلة لإعادة الاستخدام',
+  'Lead a practice area and the methodology behind it':
+    'قُد مجال ممارسة والمنهجية وراءه',
+  'Own multiple client engagements and their business relationships':
+    'تولَّ عدة مهام لعملاء وعلاقاتها التجارية',
+  'Forecast demand and plan supply to meet service levels at lowest cost':
+    'يتنبأ بالطلب ويخطّط التوريد لتحقيق مستويات الخدمة بأقل تكلفة',
+  'Manage inventory across raw materials, work in progress and finished goods':
+    'يدير المخزون من المواد الخام والإنتاج تحت التشغيل والمنتجات الجاهزة',
+  'Own supplier relationships, performance and sourcing decisions':
+    'يتولّى علاقات المورّدين وأداءهم وقرارات التوريد',
+  'Coordinate logistics, warehousing and distribution with partners':
+    'ينسّق اللوجستيات والتخزين والتوزيع مع الشركاء',
+  'Reduce supply risk through dual sourcing and contingency planning':
+    'يقلّل مخاطر التوريد بمصادر بديلة وتخطيط للطوارئ',
+  'A stockout you caused and how you recovered it':
+    'نفاد مخزون تسبّبت فيه وكيف عالجته',
+  'Balancing a costly expediting decision against stock risk':
+    'الموازنة بين قرار تعجيل مكلف ومخاطر نفاد المخزون',
+  'Negotiating with a supplier who has all the power':
+    'التفاوض مع مورّد يملك كل القوة',
+  'Improving forecast accuracy with limited data':
+    'تحسين دقة التنبؤ ببيانات محدودة',
+  'Work in planning or procurement and own a supply metric':
+    'اعمل في التخطيط أو المشتريات وتولَّ مقياس توريد',
+  'Complete a planning certification and apply it to a live category':
+    'أكمل شهادة تخطيط وطبّقها على فئة قائمة',
+  'Own a category or a planning cycle end to end':
+    'تولَّ فئة أو دورة تخطيط من طرف إلى طرف',
+  'Lead supplier reviews and improvement plans':
+    'قُد مراجعات المورّدين وخطط تحسينهم',
+  'Own network design and supply risk':
+    'تولَّ تصميم الشبكة ومخاطر التوريد',
+  'Lead the supply chain function and its strategy':
+    'قُد وظيفة سلسلة التوريد واستراتيجيتها',
+  'Maintain demand forecasts and translate them into replenishment plans':
+    'يحافظ على تنبؤات الطلب ويحوّلها إلى خطط إعادة تعبئة',
+  'Set and review safety stock, reorder points and order quantities':
+    'يحدّد مخزون الأمان ونقاط إعادة الطلب وكمياته ويراجعها',
+  'Monitor availability, inventory turns and working capital against target':
+    'يراقب التوفّر ودوران المخزون ورأس المال العامل مقابل المستهدف',
+  'Balance availability against excess and obsolescence risk':
+    'يوازن بين التوفّر ومخاطر الفائض والتقادم',
+  'Run the monthly planning cycle with sales, production and supply':
+    'يدير دورة التخطيط الشهرية مع المبيعات والإنتاج والتوريد',
+  'Choosing a reorder point under uncertain demand':
+    'اختيار نقطة إعادة الطلب في ظل طلب غير مؤكد',
+  'A forecast that kept being wrong and what you changed':
+    'تنبؤ ظل خاطئاً وما غيّرته',
+  'The trade-off between service level and working capital':
+    'المقايضة بين مستوى الخدمة ورأس المال العامل',
+  'Working with sales to change a forecast you believe is right':
+    'العمل مع المبيعات لتغيير تنبؤ تظنه أنت صحيحاً',
+  'Work in a planning team and own a forecast for a group of items':
+    'اعمل في فريق تخطيط وتولَّ تنبؤ مجموعة أصناف',
+  'Complete a planning certification and apply the concepts to live data':
+    'أكمل شهادة تخطيط وطبّق مفاهيمها على بيانات حقيقية',
+  'Own a category planning cycle':
+    'تولَّ دورة تخطيط لفئة',
+  'Improve parameters and explain the results':
+    'حسّن المعايير واشرح النتائج',
+  'Lead the integrated planning process across functions':
+    'قُد عملية التخطيط المتكامل عبر الوظائف',
+  'Design the planning model and systems':
+    'صمّم نموذج التخطيط وأنظمته',
+  'Run competitive sourcing events and negotiate commercial terms':
+    'يدير عمليات توريد تنافسية ويتفاوض على الشروط التجارية',
+  'Manage contracts, purchase orders and supplier relationships':
+    'يدير العقود وأوامر الشراء وعلاقات المورّدين',
+  'Track supplier performance on quality, delivery and cost':
+    'يتابع أداء المورّدين في الجودة والتسليم والتكلفة',
+  'Identify savings opportunities and realise them':
+    'يكشف فرص التوفير ويحقّقها',
+  'Ensure purchasing follows policy, and audit-ready documentation exists':
+    'يضمن أن الشراء يتبع السياسة وأن التوثيق جاهز للتدقيق',
+  'Negotiating with a supplier who raised prices mid-contract':
+    'التفاوض مع مورّد رفع الأسعار في منتصف العقد',
+  'Choosing between the cheapest bid and the best one':
+    'الاختيار بين أرخص عرض وأفضله',
+  'Handling a supply disruption from a single-source supplier':
+    'التعامل مع انقطاع توريد من مورّد وحيد',
+  'Justifying a contract award you know was not the cheapest':
+    'تبرير ترسية عقد تعرف أنها ليست الأرخص',
+  'Support sourcing events and observe the whole process end to end':
+    'ادعم عمليات توريد وراقب العملية كاملة من طرف إلى طرف',
+  'Own a small category of spend and its supplier relationships':
+    'تولَّ فئة إنفاق صغيرة وعلاقات مورّديها',
+  'Run sourcing events and own a category':
+    'أدر عمليات توريد وتولَّ فئة',
+  'Own contract compliance and supplier performance':
+    'تولَّ امتثال العقود وأداء المورّدين',
+  'Own category strategy and the total cost picture':
+    'تولَّ استراتيجية الفئة وصورة التكلفة الإجمالية',
+  'Lead the procurement function and its policy':
+    'قُد وظيفة المشتريات وسياستها',
+  'Coordinate shipments, bookings and carrier schedules against demand':
+    'ينسّق الشحنات والحجوزات وجداول الناقلين مع الطلب',
+  'Monitor delivery performance and resolve exceptions quickly':
+    'يتابع أداء التسليم ويحل الاستثناءات بسرعة',
+  'Maintain shipping documentation and customs paperwork accurately':
+    'يحافظ على مستندات الشحن وأوراق الجمارك بدقة',
+  'Track inventory movements and reconcile system records':
+    'يتابع حركة المخزون ويطابق سجلات النظام',
+  'Communicate delivery status to customers and internal teams':
+    'يوصل حالة التسليم إلى العملاء والفرق الداخلية',
+  'A shipment that went wrong and how you recovered it':
+    'شحنة ساءت وكيف عالجتها',
+  'Prioritising when many orders are late':
+    'ترتيب الأولويات حين تتأخر طلبات كثيرة',
+  'Reconciling a discrepancy between physical and system stock':
+    'مطابقة فرق بين المخزون الفعلي ومخزون النظام',
+  'Dealing with a carrier who misses a pickup window':
+    'التعامل مع ناقل يفوّت نافذة الاستلام',
+  'Work in a warehouse or distribution centre and learn the flow':
+    'اعمل في مستودع أو مركز توزيع وتعلّم سير العمل',
+  'Coordinate shipments for a small operation':
+    'نسّق الشحنات لعملية صغيرة',
+  'Own carrier relationships and delivery performance':
+    'تولَّ علاقات الناقلين وأداء التسليم',
+  'Improve a logistics process and measure it':
+    'حسّن عملية لوجستية وقس أثرها',
+  'Own distribution network decisions':
+    'تولَّ قرارات شبكة التوزيع',
+  'Lead the logistics team and its standards':
+    'قُد فريق اللوجستيات ومعاييره',
+  // --- Sales, below the fold --------------------------------------------
+  'Prospect, qualify and progress opportunities through the pipeline':
+    'يبحث عن العملاء المحتملين ويقيّم جدواهم ويدفع الفرص عبر سلسلة البيع',
+  'Run discovery that establishes need, authority and timeline':
+    'يجري لقاءات استكشاف تحدد الحاجة وصاحب القرار والجدول الزمني',
+  'Present, demo and propose solutions that fit the customer’s actual problem':
+    'يعرض الحلول ويقدّمها تجريبياً ويقترح ما يناسب مشكلة العميل الفعلية',
+  'Manage the pipeline accurately and forecast with confidence':
+    'يدير سلسلة الفرص بدقة ويتنبأ بثقة',
+  'Look after existing accounts and grow them after the sale':
+    'يرعى الحسابات القائمة وينمّيها بعد البيع',
+  'A deal you lost and what you would change':
+    'صفقة خسرتها وما كنت ستغيّره',
+  'Qualifying a lead that looked good but was not':
+    'تقييم عميل محتمل بدا واعداً ولم يكن كذلك',
+  'Handling a price objection without discounting immediately':
+    'التعامل مع اعتراض على السعر دون خصم فوري',
+  'A time you had to forecast wrong and explain it':
+    'مرة تنبأت فيها خطأ واضطررت لشرح ذلك',
+  'Sell something — even inbound or phone — and track your own numbers':
+    'بِع شيئاً، حتى لو وارداً أو هاتفياً، وتابع أرقامك بنفسك',
+  'Complete a sales certification and work a real pipeline':
+    'أكمل شهادة مبيعات واعمل على سلسلة فرص حقيقية',
+  'Own a territory and hit quota consistently':
+    'تولَّ منطقة وحقّق الحصة بانتظام',
+  'Coach newer reps on discovery and pipeline discipline':
+    'درّب المندوبين الجدد على الاستكشاف والانتظام في إدارة الفرص',
+  'Own a strategic territory or named account group':
+    'تولَّ منطقة استراتيجية أو مجموعة حسابات محددة',
+  'Lead the sales team and the forecast process':
+    'قُد فريق المبيعات وعملية التنبؤ',
+  'Own the full sales cycle for mid-market and enterprise opportunities':
+    'يتولّى دورة البيع كاملة لفرص الشركات المتوسطة والكبيرة',
+  'Build multi-stakeholder relationships across the customer organisation':
+    'يبني علاقات مع عدة مسؤولين داخل مؤسسة العميل',
+  'Build account plans that find and grow expansion opportunities':
+    'يبني خطط حسابات تكشف فرص التوسّع وتنمّيها',
+  'Lead complex negotiations with legal, security and procurement':
+    'يقود مفاوضات معقّدة مع القانون والأمن والمشتريات',
+  'Own forecast accuracy for your book of business':
+    'يتولّى دقة التنبؤ لمحفظة أعماله',
+  'A complex deal with several stakeholders who disagreed':
+    'صفقة معقّدة بعدة مسؤولين مختلفين',
+  'Building a business case that survived finance scrutiny':
+    'بناء دراسة جدوى صمدت أمام تدقيق المالية',
+  'A customer whose business changed mid-cycle':
+    'عميل تغيّر عمله في منتصف دورة البيع',
+  'Negotiating with procurement on a deal you had already won':
+    'التفاوض مع المشتريات في صفقة كنت قد كسبتها',
+  'Close a full sales cycle and own the numbers':
+    'أغلق دورة بيع كاملة وتولَّ الأرقام',
+  'Move from inbound to larger, more complex deals':
+    'انتقل من الطلبات الواردة إلى صفقات أكبر وأعقد',
+  'Own a territory of mid-market accounts':
+    'تولَّ منطقة من حسابات الشركات المتوسطة',
+  'Build repeatable account plans and expansion motions':
+    'ابنِ خطط حسابات قابلة للتكرار ومسارات توسّع',
+  'Own strategic enterprise accounts and the executive relationships':
+    'تولَّ حسابات مؤسسية استراتيجية وعلاقاتها التنفيذية',
+  'Lead a team and the enterprise sales motion':
+    'قُد فريقاً ومسار بيع الشركات الكبيرة',
+  'Own CRM data quality, structure and reporting standards':
+    'يتولّى جودة بيانات CRM وبنيته ومعايير تقاريره',
+  'Design dashboards for pipeline, forecast and funnel performance':
+    'يصمّم لوحات معلومات لأداء سلسلة الفرص والتنبؤ والمسار',
+  'Automate manual sales processes and lead routing':
+    'يؤتمت عمليات المبيعات اليدوية وتوزيع العملاء المحتملين',
+  'Analyse funnel performance to find where revenue is lost':
+    'يحلّل أداء المسار ليكشف أين تُفقد الإيرادات',
+  'Equip the sales team with the tools and data they need':
+    'يجهّز فريق المبيعات بالأدوات والبيانات التي يحتاجها',
+  'Finding where a pipeline actually leaks':
+    'كشف المكان الذي تتسرّب منه سلسلة الفرص فعلاً',
+  'Improving forecast accuracy without constraining reps':
+    'تحسين دقة التنبؤ دون تقييد المندوبين',
+  'Handling conflicting definitions of pipeline between teams':
+    'التعامل مع تعريفات متعارضة لسلسلة الفرص بين الفرق',
+  'A request you pushed back on because it would damage data quality':
+    'طلب اعترضت عليه لأنه سيضر بجودة البيانات',
+  'Own a sales report and make it trusted':
+    'تولَّ تقرير مبيعات واجعله موثوقاً',
+  'Work in sales or as a revenue analyst and learn the systems':
+    'اعمل في المبيعات أو كمحلل إيرادات وتعلّم الأنظمة',
+  'Own the CRM structure and the core reporting':
+    'تولَّ بنية CRM والتقارير الأساسية',
+  'Build the forecasting process the team relies on':
+    'ابنِ عملية التنبؤ التي يعتمد عليها الفريق',
+  'Own the revenue operating system across teams':
+    'تولَّ نظام تشغيل الإيرادات عبر الفرق',
+  'Lead the revenue operations function and its tooling':
+    'قُد وظيفة عمليات الإيرادات وأدواتها',
+  'Own onboarding so new customers reach first value quickly':
+    'يتولّى التهيئة ليصل العملاء الجدد إلى أول قيمة بسرعة',
+  'Build success plans tied to the customer’s actual business goals':
+    'يبني خطط نجاح مرتبطة بأهداف عمل العميل الفعلية',
+  'Run regular business reviews and surface risk before it becomes churn':
+    'يدير مراجعات دورية ويكشف المخاطر قبل أن تتحول إلى فقدان العميل',
+  'Drive adoption of the product and the practices that make it stick':
+    'يدفع تبنّي المنتج والممارسات التي تثبّته',
+  'Identify and execute expansion opportunities within existing accounts':
+    'يكشف فرص التوسّع داخل الحسابات القائمة وينفّذها',
+  'An account you saved from churn and what you actually did':
+    'حساب أنقذته من الفقدان وما فعلته فعلاً',
+  'A customer asking for a refund — how you handled it':
+    'عميل يطلب استرداداً — كيف تعاملت معه',
+  'Balancing the customer’s requests with the value they need':
+    'الموازنة بين طلبات العميل والقيمة التي يحتاجها',
+  'Reading account health signals early':
+    'قراءة مؤشرات صحة الحساب مبكراً',
+  'Own onboarding for a set of customers and measure time to value':
+    'تولَّ تهيئة مجموعة عملاء وقس زمن الوصول إلى القيمة',
+  'Move from support into success with a real book':
+    'انتقل من الدعم إلى نجاح العملاء بمحفظة حقيقية',
+  'Own a book of enterprise accounts':
+    'تولَّ محفظة حسابات مؤسسية',
+  'Build the onboarding and review playbooks':
+    'ابنِ أدلة التهيئة والمراجعة',
+  'Own the success organisation and its strategy':
+    'تولَّ تنظيم نجاح العملاء واستراتيجيته',
+  'Design the customer lifecycle beyond the contract':
+    'صمّم دورة حياة العميل بعد العقد',
+  // --- Finance, below the fold ------------------------------------------
+  'Build and maintain budgets, forecasts and rolling financial models':
+    'يبني الميزانيات والتنبؤات والنماذج المالية المتجددة ويحافظ عليها',
+  'Prepare monthly reporting with variance analysis and commentary':
+    'يجهّز التقارير الشهرية بتحليل الفروق والتعليق عليها',
+  'Model scenarios and assess the financial impact of business decisions':
+    'ينمذج السيناريوهات ويقدّر الأثر المالي لقرارات العمل',
+  'Partner with business teams to understand the drivers behind results':
+    'يعمل مع فرق العمل لفهم المحركات وراء النتائج',
+  'Improve reporting accuracy, speed and automation':
+    'يحسّن دقة التقارير وسرعتها وأتمتتها',
+  'A variance you had to explain and how you found the cause':
+    'فرق اضطررت لشرحه وكيف وجدت سببه',
+  'Building a forecast when the business is changing every month':
+    'بناء تنبؤ حين يتغيّر العمل كل شهر',
+  'Modelling a scenario with limited historical data':
+    'نمذجة سيناريو ببيانات تاريخية محدودة',
+  'A time you found an error in a number others had accepted':
+    'مرة وجدت خطأً في رقم قبله الآخرون',
+  'Build a forecast for a real business, even a small one':
+    'ابنِ تنبؤاً لعمل حقيقي، ولو صغيراً',
+  'Complete a financial modelling course and reproduce a published model':
+    'أكمل دورة نمذجة مالية وأعد إنتاج نموذج منشور',
+  'Own the forecast for a business area':
+    'تولَّ التنبؤ لمنطقة عمل',
+  'Become the trusted source of the numbers for a leadership team':
+    'كن المصدر الموثوق للأرقام لدى فريق قيادي',
+  'Own the group planning model':
+    'تولَّ نموذج تخطيط المجموعة',
+  'Shape planning practice and the finance team’s operating rhythm':
+    'شكّل ممارسة التخطيط وإيقاع عمل فريق المالية',
+  'Record transactions accurately and maintain the general ledger':
+    'يسجّل المعاملات بدقة ويحافظ على دفتر الأستاذ العام',
+  'Reconcile bank, debtor and creditor accounts to actual balances':
+    'يطابق حسابات البنك والمدينين والدائنين مع الأرصدة الفعلية',
+  'Prepare statutory accounts, management accounts and supporting schedules':
+    'يجهّز الحسابات النظامية وحسابات الإدارة والجداول المساندة',
+  'Ensure tax, payroll and statutory filing deadlines are met':
+    'يضمن الالتزام بمواعيد الإقرارات الضريبية والرواتب والتقديم النظامي',
+  'Maintain clear audit-ready documentation for every adjustment':
+    'يحافظ على توثيق واضح جاهز للتدقيق لكل تعديل',
+  'A reconciliation that did not balance and how you found the cause':
+    'مطابقة لم تتوازن وكيف وجدت السبب',
+  'Difference between accrual and cash accounting':
+    'الفرق بين محاسبة الاستحقاق والمحاسبة النقدية',
+  'A transaction you were unsure how to treat':
+    'معاملة لم تكن متأكداً كيف تعالجها',
+  'Month-end close: what you do first and why':
+    'إقفال الشهر: ما تفعله أولاً ولماذا',
+  'Work in a finance team doing reconciliations and month-end close':
+    'اعمل في فريق مالية يقوم بالمطابقات وإقفال الشهر',
+  'Complete an accounting qualification and apply it in a live ledger':
+    'أكمل مؤهلاً محاسبياً وطبّقه على دفتر أستاذ حقيقي',
+  'Own a set of ledgers and the month-end close':
+    'تولَّ مجموعة دفاتر وإقفال الشهر',
+  'Prepare management accounts independently':
+    'جهّز حسابات الإدارة باستقلال',
+  'Own statutory reporting and the finance calendar':
+    'تولَّ التقارير النظامية وتقويم المالية',
+  'Lead the finance function and its controls':
+    'قُد وظيفة المالية وضوابطها',
+  'Assess client financial position, goals, risk tolerance and dependencies':
+    'يقيّم الوضع المالي للعميل وأهدافه وقدرته على تحمّل المخاطر والتزاماته',
+  'Build and review investment, retirement and protection strategies':
+    'يبني استراتيجيات الاستثمار والتقاعد والحماية ويراجعها',
+  'Advise on tax-efficient structures, estate considerations and liabilities':
+    'ينصح في الهياكل الضريبية الكفؤة واعتبارات الميراث والالتزامات',
+  'Monitor portfolios and rebalance as circumstances change':
+    'يتابع المحافظ ويعيد توازنها مع تغيّر الظروف',
+  'Deliver reviews and recommendations in language clients understand':
+    'يقدّم المراجعات والتوصيات بلغة يفهمها العميل',
+  'A client whose plan you had to challenge':
+    'عميل اضطررت لمساءلة خطته',
+  'Explaining market risk to someone without a finance background':
+    'شرح مخاطر السوق لمن لا خلفية مالية لديه',
+  'Behaviour under loss and what you would do differently':
+    'السلوك عند الخسارة وما كنت ستفعله مختلفاً',
+  'A conflict between the client’s preference and their stated goal':
+    'تعارض بين تفضيل العميل وهدفه المعلن',
+  'Complete a financial planning qualification and build a client plan for a real person':
+    'أكمل مؤهلاً في التخطيط المالي وابنِ خطة لشخص حقيقي',
+  'Work in a bank or wealth firm and support advisers':
+    'اعمل في بنك أو شركة ثروات وادعم المستشارين',
+  'Own a book of client plans and the reviews':
+    'تولَّ محفظة خطط عملاء ومراجعاتها',
+  'Build a niche around a client segment':
+    'ابنِ تخصصاً حول شريحة عملاء',
+  'Lead a team of planners and the practice':
+    'قُد فريق مخططين والممارسة نفسها',
+  'Set advice strategy and the firm’s growth plan':
+    'ضع استراتيجية المشورة وخطة نمو الشركة',
+  'Research companies and industries, building a defensible investment thesis':
+    'يدرس الشركات والقطاعات ويبني فرضية استثمارية قابلة للدفاع',
+  'Build financial models that forecast revenue, costs and valuation':
+    'يبني نماذج مالية تتنبأ بالإيرادات والتكاليف والتقييم',
+  'Track results against expectations and update the thesis honestly':
+    'يتابع النتائج مقابل التوقعات ويحدّث الفرضية بصدق',
+  'Write research notes and make recommendations with clear risks':
+    'يكتب مذكرات بحث ويقدّم توصيات بمخاطر واضحة',
+  'Present to portfolio managers and answer challenging questions':
+    'يعرض على مديري المحافظ ويجيب عن أسئلة صعبة',
+  'A thesis that turned out wrong and what you learned':
+    'فرضية ثبت خطؤها وما تعلّمته',
+  'Building a model when the company is pre-revenue':
+    'بناء نموذج لشركة قبل تحقيق إيرادات',
+  'A company you cannot build a thesis on':
+    'شركة لا يمكن بناء فرضية عليها',
+  'Valuation of a business with no earnings':
+    'تقييم عمل بلا أرباح',
+  'Build and defend a stock pitch as part of a university programme':
+    'ابنِ عرضاً لسهم ودافع عنه ضمن برنامج جامعي',
+  'Work in corporate finance or research as an analyst':
+    'اعمل في تمويل الشركات أو البحث كمحلل',
+  'Own coverage of a sector and publish research':
+    'تولَّ تغطية قطاع وانشر البحث',
+  'Build models used by portfolio managers':
+    'ابنِ نماذج يستخدمها مديرو المحافظ',
+  'Manage a portfolio and its risk':
+    'أدر محفظة ومخاطرها',
+  'Lead the research process and the team’s standard of proof':
+    'قُد عملية البحث ومعيار الإثبات لدى الفريق',
+  'Advise on personal and corporate tax position, including planning opportunities':
+    'ينصح في المركز الضريبي للأفراد والشركات، بما في ذلك فرص التخطيط',
+  'Prepare and review tax returns and supporting computations':
+    'يجهّز الإقرارات الضريبية والحسابات المساندة ويراجعها',
+  'Keep up to date with legislative change and advise clients proactively':
+    'يتابع التغييرات التشريعية وينصح العملاء استباقياً',
+  'Represent clients in disputes and manage correspondence with authorities':
+    'يمثّل العملاء في النزاعات ويدير المراسلات مع الجهات الرسمية',
+  'Ensure advice is documented, defensible and compliant with professional standards':
+    'يضمن أن المشورة موثّقة وقابلة للدفاع ومطابقة للمعايير المهنية',
+  'A tax position you were willing to defend publicly':
+    'مركز ضريبي كنت مستعداً للدفاع عنه علناً',
+  'A change in law that affected clients you advise':
+    'تغيير قانوني أثّر في عملاء تنصحهم',
+  'Finding the error in a client’s prior filing':
+    'اكتشاف خطأ في إقرار سابق لعميل',
+  'Balancing commercial advice with compliance risk':
+    'الموازنة بين المشورة التجارية ومخاطر الامتثال',
+  'Work in a tax practice and support compliance and advisory':
+    'اعمل في ممارسة ضريبية وادعم الامتثال والمشورة',
+  'Complete a tax qualification and assist on live engagements':
+    'أكمل مؤهلاً ضريبياً وساعد في مهام قائمة',
+  'Own client compliance and advise on positions':
+    'تولَّ امتثال العملاء وانصح في المراكز الضريبية',
+  'Build planning relationships with business clients':
+    'ابنِ علاقات تخطيط مع عملاء من الشركات',
+  'Lead complex advisory engagements':
+    'قُد مهام مشورة معقّدة',
+  'Own the technical standards of the practice':
+    'تولَّ المعايير التقنية للممارسة',
+  'Monitor cash positions across entities, banks and currencies daily':
+    'يراقب المراكز النقدية يومياً عبر الكيانات والبنوك والعملات',
+  'Forecast short-term liquidity and funding requirements':
+    'يتنبأ بالسيولة قصيرة الأجل واحتياجات التمويل',
+  'Execute payments, set up banking facilities and manage signatories':
+    'ينفّذ المدفوعات ويفتح التسهيلات المصرفية ويدير الموقّعين',
+  'Manage counterparty exposure, bank ratings and financial risk policy':
+    'يدير التعرض للأطراف المقابلة وتصنيفات البنوك وسياسة المخاطر المالية',
+  'Reduce idle balances and optimise interest and hedging outcomes':
+    'يقلّل الأرصدة الراكدة ويحسّن نتائج الفائدة والتحوّط',
+  'A liquidity squeeze you had to manage':
+    'ضغط سيولة اضطررت لإدارته',
+  'Choosing between spot and forward for an exposure':
+    'الاختيار بين السعر الفوري والآجل لتعرض مالي',
+  'Counterparty limits and why they exist':
+    'حدود الأطراف المقابلة ولماذا توجد',
+  'Reconciling a cash position that did not match the bank':
+    'مطابقة مركز نقدي لم يطابق البنك',
+  'Work in treasury operations or financial control':
+    'اعمل في عمليات الخزينة أو الرقابة المالية',
+  'Own a daily cash reporting process and automate it':
+    'تولَّ عملية تقرير نقدي يومي وأتمتها',
+  'Own forecasting and bank relationships':
+    'تولَّ التنبؤ والعلاقات المصرفية',
+  'Implement treasury management tooling':
+    'طبّق أدوات إدارة الخزينة',
+  'Own funding strategy and financial risk policy':
+    'تولَّ استراتيجية التمويل وسياسة المخاطر المالية',
+  'Lead the treasury function and its controls':
+    'قُد وظيفة الخزينة وضوابطها',
+  // --- Human resources, below the fold ----------------------------------
+  'Partner with hiring managers to define the role, profile and interview plan':
+    'يعمل مع مديري التوظيف لتحديد الدور والملف المطلوب وخطة المقابلة',
+  'Source candidates through targeted outreach, networks and job boards':
+    'يجد المرشّحين بالتواصل المباشر والشبكات ولوحات الوظائف',
+  'Screen applicants against defined criteria and keep the pipeline moving':
+    'يفرز المتقدمين وفق معايير محددة ويحافظ على حركة مسار التوظيف',
+  'Coordinate interviews, communicate decisions and manage candidate experience':
+    'ينسّق المقابلات ويوصل القرارات ويدير تجربة المرشّح',
+  'Negotiate and close offers, then hand over for a smooth onboarding':
+    'يتفاوض على العروض ويغلقها ثم يسلّم لتهيئة سلسة',
+  'A hard-to-fill role and how you sourced it':
+    'دور صعب التعبئة وكيف وجدت مرشّحيه',
+  'A candidate you wanted but the panel did not':
+    'مرشّح أردته ولم ترده لجنة المقابلة',
+  'Handling a candidate who has two competing offers':
+    'التعامل مع مرشّح لديه عرضان متنافسان',
+  'Red flags you spot in a CV or screening call':
+    'مؤشرات تحذيرية تلاحظها في السيرة أو في مكالمة الفرز',
+  'Recruit for a small business or a university society':
+    'وظّف لعمل صغير أو لجمعية جامعية',
+  'Source and close one role end to end on a job board':
+    'ابحث عن مرشّحين وأغلق دوراً كاملاً عبر لوحة وظائف',
+  'Own a hiring pipeline and its metrics':
+    'تولَّ مسار توظيف ومقاييسه',
+  'Build a sourcing strategy for a hard discipline':
+    'ابنِ استراتيجية بحث عن مرشّحين لتخصص صعب',
+  'Own talent acquisition strategy and the hiring manager relationship':
+    'تولَّ استراتيجية استقطاب المواهب وعلاقة مدير التوظيف',
+  'Lead a recruiting team across functions':
+    'قُد فريق توظيف عبر وظائف متعددة',
+  'Design and run structured hiring processes that are fair and evidence-based':
+    'يصمّم عمليات توظيف منظمة عادلة قائمة على الأدلة وينفّذها',
+  'Partner with hiring managers on role definition, scorecards and decisions':
+    'يعمل مع مديري التوظيف في تحديد الدور وبطاقات التقييم والقرارات',
+  'Own candidate experience measurement and improve it systematically':
+    'يتولّى قياس تجربة المرشّح ويحسّنها بانتظام',
+  'Develop sourcing strategy across channels and build talent pipelines':
+    'يطوّر استراتيجية البحث عبر القنوات ويبني مسارات للمواهب',
+  'Report hiring metrics and identify where the funnel is losing people':
+    'يقدّم مقاييس التوظيف ويكشف أين يفقد المسار المرشّحين',
+  'Redesigning a hiring process and measuring the effect':
+    'إعادة تصميم عملية توظيف وقياس أثرها',
+  'A disputed hiring decision and how you handled it':
+    'قرار توظيف متنازع عليه وكيف تعاملت معه',
+  'Reducing bias in a selection process':
+    'تقليل التحيز في عملية الاختيار',
+  'Handling a role that has been open for a year':
+    'التعامل مع دور مفتوح منذ سنة',
+  'Own the full process for a family of roles':
+    'تولَّ العملية كاملة لعائلة من الأدوار',
+  'Design and pilot a structured interview for one role':
+    'صمّم مقابلة منظمة لدور واحد وجرّبها',
+  'Own hiring for a business unit and its metrics':
+    'تولَّ التوظيف لوحدة أعمال ومقاييسه',
+  'Standardise scorecards across interviewers':
+    'وحّد بطاقات التقييم بين المقابلين',
+  'Own the hiring strategy and the manager partnership':
+    'تولَّ استراتيجية التوظيف والشراكة مع المديرين',
+  'Build the talent acquisition function and its standards':
+    'ابنِ وظيفة استقطاب المواهب ومعاييرها',
+  'Advise managers and employees on policies, benefits and employment matters':
+    'ينصح المديرين والموظفين في السياسات والمزايا وشؤون العمل',
+  'Administer onboarding, records, contracts and the employee lifecycle':
+    'يدير التهيئة والسجلات والعقود ودورة حياة الموظف',
+  'Handle employee relations cases with care and consistency':
+    'يتعامل مع حالات علاقات الموظفين بعناية واتساق',
+  'Maintain accurate people records and handle sensitive data responsibly':
+    'يحافظ على دقة سجلات الأفراد ويتعامل مع البيانات الحساسة بمسؤولية',
+  'Support engagement, absence and performance processes':
+    'يدعم عمليات الاندماج والغياب والأداء',
+  'A difficult employee conversation you handled':
+    'محادثة صعبة مع موظف أدرتها',
+  'A policy gap you found and closed':
+    'ثغرة في سياسة كشفتها وأغلقتها',
+  'Keeping sensitive data safe in a small team':
+    'حفظ البيانات الحساسة في فريق صغير',
+  'A case where you had to say no to a manager':
+    'حالة اضطررت فيها لرفض طلب مدير',
+  'Work in an HR or people team and own the casework and records':
+    'اعمل في فريق موارد بشرية وتولَّ الحالات والسجلات',
+  'Get certified and support a live HR operation':
+    'احصل على شهادة وادعم عمليات موارد بشرية قائمة',
+  'Own employee relations for a business unit':
+    'تولَّ علاقات الموظفين لوحدة أعمال',
+  'Own the employee lifecycle processes end to end':
+    'تولَّ عمليات دورة حياة الموظف من طرف إلى طرف',
+  'Own policy and the legal exposure behind it':
+    'تولَّ السياسة والتعرض القانوني وراءها',
+  'Lead the HR function and its standards':
+    'قُد وظيفة الموارد البشرية ومعاييرها',
+  'Advise leaders on organisation design, workforce planning and talent decisions':
+    'ينصح القادة في تصميم التنظيم وتخطيط القوى العاملة وقرارات المواهب',
+  'Coach managers on performance, development and difficult people decisions':
+    'يدرّب المديرين على الأداء والتطوير والقرارات الصعبة المتعلقة بالأفراد',
+  'Translate business plans into people plans and workforce budgets':
+    'يحوّل خطط العمل إلى خطط أفراد وميزانيات قوى عاملة',
+  'Use people data to identify patterns and recommend action':
+    'يستخدم بيانات الأفراد لكشف الأنماط والتوصية بالعمل',
+  'Lead change with the business, not alongside it':
+    'يقود التغيير مع العمل لا بجانبه',
+  'A reorganisation you advised on and the human outcome':
+    'إعادة تنظيم نصحت بها وأثرها على الناس',
+  'A performance case you handled as a business partner':
+    'حالة أداء أدرتها كشريك للأعمال',
+  'Where you disagreed with a leader about people decisions':
+    'أين اختلفت مع قائد في قرارات تخص الأفراد',
+  'How you used data to influence an executive team':
+    'كيف استخدمت البيانات للتأثير في فريق تنفيذي',
+  'Support a business unit as an HR generalist and learn the business':
+    'ادعم وحدة أعمال كأخصائي موارد بشرية عام وتعلّم العمل',
+  'Coach managers and lead reviews for a team':
+    'درّب المديرين وقُد مراجعات لفريق',
+  'Partner with a full business unit and its leadership':
+    'كن شريكاً لوحدة أعمال كاملة وقيادتها',
+  'Own workforce planning for a function':
+    'تولَّ تخطيط القوى العاملة لوظيفة',
+  'Partner with executives on organisation-wide decisions':
+    'كن شريكاً للإدارة التنفيذية في قرارات على مستوى المؤسسة',
+  'Lead the HR business partnering model':
+    'قُد نموذج شراكة الموارد البشرية مع الأعمال',
+  'Run needs analysis with managers before designing any programme':
+    'يجري تحليل احتياجات مع المديرين قبل تصميم أي برنامج',
+  'Design learning journeys, materials and assessments that fit the gap':
+    'يصمّم رحلات تعلّم ومواد وتقييمات تناسب الفجوة',
+  'Facilitate workshops and programmes to a professional standard':
+    'يسهّل ورشاً وبرامج بمستوى مهني',
+  'Measure learning impact beyond attendance and satisfaction scores':
+    'يقيس أثر التعلّم بما يتجاوز الحضور ودرجات الرضا',
+  'Maintain compliance training and keep records defensible':
+    'يحافظ على تدريب الامتثال ويجعل السجلات قابلة للدفاع',
+  'A programme that did not change behaviour and what you changed':
+    'برنامج لم يغيّر السلوك وما غيّرته أنت',
+  'Running a needs analysis with a sceptical manager':
+    'إجراء تحليل احتياجات مع مدير متشكّك',
+  'Facilitating for a senior audience that disagrees with you':
+    'تيسير جلسة لجمهور من القيادة يخالفك الرأي',
+  'Measuring learning impact honestly':
+    'قياس أثر التعلّم بصدق',
+  'Design and deliver a workshop and measure whether it changed anything':
+    'صمّم ورشة وقدّمها وقس إن كانت غيّرت شيئاً',
+  'Support an existing academy as a coordinator':
+    'ادعم أكاديمية قائمة كمنسّق',
+  'Own a learning programme for a population':
+    'تولَّ برنامج تعلّم لمجموعة موظفين',
+  'Build the curriculum and the measurement around it':
+    'ابنِ المنهج والقياس المحيط به',
+  'Own the learning strategy across the organisation':
+    'تولَّ استراتيجية التعلّم على مستوى المؤسسة',
+  'Build the capability and coach the team that delivers it':
+    'ابنِ القدرة ودرّب الفريق الذي ينفّذها',
+  'Benchmark pay against market data and recommend salary structures':
+    'يقارن الرواتب ببيانات السوق ويوصي بهياكل الأجور',
+  'Run the annual salary review cycle with clear, defensible guidelines':
+    'يدير دورة مراجعة الرواتب السنوية بمعايير واضحة قابلة للدفاع',
+  'Administer benefit programmes and explain them to employees':
+    'يدير برامج المزايا ويشرحها للموظفين',
+  'Model the cost impact of pay and benefits changes':
+    'ينمذج أثر التكلفة لتغييرات الأجور والمزايا',
+  'Check pay equity across the organisation and act on what you find':
+    'يفحص عدالة الأجور في المؤسسة ويتصرّف بناءً على ما يجده',
+  'A salary structure you had to defend to leaders':
+    'هيكل أجور اضطررت للدفاع عنه أمام القيادة',
+  'Pay equity findings and how you handled the conversation':
+    'نتائج فحص عدالة الأجور وكيف أدرت المحادثة',
+  'A benefits trade-off between cost and take-up':
+    'مقايضة بين تكلفة المزايا ونسبة استخدامها',
+  'Budget constraints during a salary review cycle':
+    'قيود الميزانية أثناء دورة مراجعة الرواتب',
+  'Support a salary review cycle and learn the data':
+    'ادعم دورة مراجعة رواتب وتعلّم البيانات',
+  'Complete a compensation course and apply it to real job data':
+    'أكمل دورة تعويضات وطبّقها على بيانات وظائف حقيقية',
+  'Own benchmarking and the salary review cycle':
+    'تولَّ المقارنة بالسوق ودورة مراجعة الرواتب',
+  'Model benefit and reward change options':
+    'نمذج خيارات تغيير المزايا والمكافآت',
+  'Own total rewards strategy and the budget':
+    'تولَّ استراتيجية إجمالي المكافآت وميزانيتها',
+  'Advise executives on pay positioning':
+    'انصح الإدارة التنفيذية في تموضع الأجور',
+  'Run payroll and people processes accurately and on time':
+    'يشغّل الرواتب وعمليات الأفراد بدقة وفي وقتها',
+  'Maintain the HR systems, data quality and integrations':
+    'يحافظ على أنظمة الموارد البشرية وجودة البيانات والتكاملات',
+  'Own reporting people depend on, from headcount to absence':
+    'يتولّى التقارير التي يعتمد عليها الفريق، من أعداد الموظفين إلى الغياب',
+  'Improve the employee journey through better operational processes':
+    'يحسّن رحلة الموظف بعمليات تشغيلية أفضل',
+  'Handle the operational detail behind every people change':
+    'يتعامل مع التفاصيل التشغيلية وراء كل تغيير يخص الأفراد',
+  'A payroll or people process error and how you corrected it':
+    'خطأ في الرواتب أو في عملية أفراد وكيف صحّحته',
+  'Automating a manual process you inherited':
+    'أتمتة عملية يدوية ورثتها',
+  'Handling a data request with conflicting definitions':
+    'التعامل مع طلب بيانات بتعريفات متعارضة',
+  'A privacy decision you had to make':
+    'قرار خصوصية اضطررت لاتخاذه',
+  'Run an onboarding or payroll process with real ownership':
+    'أدر عملية تهيئة أو رواتب بمسؤولية حقيقية',
+  'Own a people report and make it accurate':
+    'تولَّ تقرير أفراد واجعله دقيقاً',
+  'Own core people processes end to end':
+    'تولَّ عمليات الأفراد الأساسية من طرف إلى طرف',
+  'Automate and document the operational backbone':
+    'أتمت العمود التشغيلي ووثّقه',
+  'Own the people systems strategy and data model':
+    'تولَّ استراتيجية أنظمة الأفراد ونموذج بياناتها',
+  'Lead the people operations function and its controls':
+    'قُد وظيفة عمليات الأفراد وضوابطها',
+  // --- HR analytics, healthcare and education, below the fold -----------
+  'Build people dashboards on headcount, attrition, engagement and performance':
+    'يبني لوحات معلومات للأفراد عن الأعداد والتسرّب والاندماج والأداء',
+  'Run workforce and attrition analysis with clear, honest conclusions':
+    'يجري تحليلاً للقوى العاملة والتسرّب بنتائج واضحة وصادقة',
+  'Measure the impact of people programmes and report it properly':
+    'يقيس أثر برامج الأفراد ويقدّم تقريراً عنها كما ينبغي',
+  'Validate people data quality and reconcile discrepancies':
+    'يتحقق من جودة بيانات الأفراد ويطابق الفروق',
+  'Translate findings into recommendations leaders will act on':
+    'يحوّل النتائج إلى توصيات تتصرف القيادة بناءً عليها',
+  'A surprising pattern you found in people data':
+    'نمط مفاجئ كشفته في بيانات الأفراد',
+  'How you handle sensitive data in a dashboard':
+    'كيف تتعامل مع البيانات الحساسة في لوحة معلومات',
+  'An analysis where the numbers disagreed with the narrative':
+    'تحليل خالفت فيه الأرقام الرواية المتداولة',
+  'Connecting a people metric to a business outcome':
+    'ربط مقياس أفراد بنتيجة عمل',
+  'Build a people report that a leader actually uses':
+    'ابنِ تقرير أفراد يستخدمه قائد فعلاً',
+  'Learn SQL against the HR systems and publish a finding':
+    'تعلّم SQL على أنظمة الموارد البشرية وانشر نتيجة',
+  'Own the core people reporting for the business':
+    'تولَّ التقارير الأساسية للأفراد في الشركة',
+  'Run attrition and workforce analysis that drives action':
+    'أجرِ تحليلاً للتسرّب والقوى العاملة يدفع إلى التحرك',
+  'Own the people data model and governance':
+    'تولَّ نموذج بيانات الأفراد وحوكمتها',
+  'Set the people insight strategy across the organisation':
+    'ضع استراتيجية قراءة الأفراد على مستوى المؤسسة',
+  'Assess patient condition, record observations and escalate clinical concerns':
+    'يقيّم حالة المريض ويسجّل الملاحظات ويصعّد المخاوف السريرية',
+  'Administer medications, treatments and care according to clinical guidelines':
+    'يعطي الأدوية والعلاجات والرعاية وفق الأدلة السريرية',
+  'Educate patients and families about medication, recovery and self-care':
+    'يعلّم المرضى وعائلاتهم عن الدواء والتعافي والعناية الذاتية',
+  'Maintain accurate, complete and confidential clinical documentation':
+    'يحافظ على توثيق سريري دقيق وكامل وسري',
+  'Work as part of a multidisciplinary team and coordinate safe discharge':
+    'يعمل ضمن فريق متعدد التخصصات وينسّق خروجاً آمناً',
+  'A deteriorating patient you escalated and what happened next':
+    'مريض تدهورت حالته فصعّدت الأمر وما حدث بعدها',
+  'Prioritising care when it is clearly not enough':
+    'ترتيب أولويات الرعاية حين لا تكفي بوضوح',
+  'A medication error or near miss and what you changed':
+    'خطأ دوائي أو حادثة كادت تقع وما غيّرته',
+  'Communicating bad news to a family with empathy and clarity':
+    'إبلاغ عائلة بخبر سيئ بتعاطف ووضوح',
+  'Complete an accredited nursing programme and register':
+    'أكمل برنامج تمريض معتمداً وسجّل',
+  'Work in a clinical setting and build your portfolio':
+    'اعمل في بيئة سريرية وابنِ ملف أعمالك',
+  'Take charge of a shift or a case load':
+    'تولَّ مسؤولية وردية أو مجموعة حالات',
+  'Lead a quality improvement project on your unit':
+    'قُد مشروع تحسين جودة في وحدتك',
+  'Advance into advanced practice or nurse management':
+    'تقدّم إلى ممارسة متقدمة أو إدارة تمريض',
+  'Lead service design for a pathway of care':
+    'قُد تصميم الخدمة لمسار رعاية',
+  'Prepare patients for consultations and carry out basic clinical measurements':
+    'يهيّئ المرضى للاستشارات ويجري القياسات السريرية الأساسية',
+  'Administer treatments and support clinicians during procedures':
+    'يعطي العلاجات ويدعم الأطباء أثناء الإجراءات',
+  'Keep accurate, complete and confidential medical records':
+    'يحافظ على سجلات طبية دقيقة وكاملة وسرية',
+  'Manage appointments, referrals and patient communication':
+    'يدير المواعيد والإحالات والتواصل مع المرضى',
+  'Ensure equipment, supplies and infection control standards are maintained':
+    'يضمن صيانة المعدات والمستلزمات ومعايير مكافحة العدوى',
+  'A time you noticed something clinically important and escalated it':
+    'مرة لاحظت أمراً سريرياً مهماً وصعّدته',
+  'Handling a distressed patient in a waiting room':
+    'التعامل مع مريض منزعج في غرفة الانتظار',
+  'Keeping records accurate when a clinician is busy':
+    'الحفاظ على دقة السجلات حين يكون الطبيب مشغولاً',
+  'A moment where you had to prioritise tasks under pressure':
+    'لحظة اضطررت فيها لترتيب أولويات المهام تحت الضغط',
+  'Complete an accredited medical assisting programme':
+    'أكمل برنامج مساعدة طبية معتمداً',
+  'Volunteer or work in a clinic supporting clinical staff':
+    'تطوّع أو اعمل في عيادة تدعم الطاقم السريري',
+  'Own patient preparation and records for a clinic day':
+    'تولَّ تهيئة المرضى وسجلاتهم في يوم عيادة',
+  'Support minor procedures with confidence':
+    'ادعم الإجراءات الصغيرة بثقة',
+  'Become a lead MA or move into clinical or administrative leadership':
+    'كن مساعداً طبياً أول أو انتقل إلى قيادة سريرية أو إدارية',
+  'Own practice operations and standards':
+    'تولَّ عمليات العيادة ومعاييرها',
+  'Manage patient scheduling, registration, records and billing administration':
+    'يدير جدولة المرضى وتسجيلهم وسجلاتهم وإدارة الفوترة',
+  'Coordinate staffing, rosters, supplies and facilities':
+    'ينسّق الطواقم والجداول والمستلزمات والمرافق',
+  'Maintain accreditation and regulatory compliance documentation':
+    'يحافظ على وثائق الاعتماد والامتثال التنظيمي',
+  'Support quality improvement and incident reporting processes':
+    'يدعم عمليات تحسين الجودة والإبلاغ عن الحوادث',
+  'Be the first point of contact for patients and families':
+    'يكون أول نقطة تواصل للمرضى وعائلاتهم',
+  'A scheduling or capacity problem you solved':
+    'مشكلة جدولة أو سعة حللتها',
+  'Keeping patient records compliant and confidential':
+    'الحفاظ على سجلات المرضى مطابقة وسرية',
+  'A complaint from a patient and how you handled it':
+    'شكوى من مريض وكيف تعاملت معها',
+  'Supporting clinicians while holding administrative standards':
+    'دعم الأطباء مع الحفاظ على المعايير الإدارية',
+  'Work in a clinic or hospital administration team':
+    'اعمل في فريق إدارة عيادة أو مستشفى',
+  'Complete a health administration qualification':
+    'أكمل مؤهلاً في إدارة الرعاية الصحية',
+  'Own the administrative operation of a service':
+    'تولَّ العمل الإداري لخدمة',
+  'Lead accreditation and quality work':
+    'قُد أعمال الاعتماد والجودة',
+  'Manage a whole service and its performance':
+    'أدر خدمة كاملة وأداءها',
+  'Own operational strategy across sites':
+    'تولَّ الاستراتيجية التشغيلية عبر المواقع',
+  'Receive, process and prepare prescriptions under pharmacist supervision':
+    'يستقبل الوصفات ويجهّزها تحت إشراف الصيدلي',
+  'Manage stock, expiry, ordering and controlled drug records':
+    'يدير المخزون وتواريخ الانتهاء والطلبات وسجلات الأدوية المراقبة',
+  'Advise patients on how to take medicines and support counselling':
+    'ينصح المرضى بكيفية تناول الأدوية ويدعم الإرشاد',
+  'Operate the dispensary accurately and within legal requirements':
+    'يشغّل صرف الأدوية بدقة وضمن المتطلبات القانونية',
+  'Maintain records for audit and regulatory inspection':
+    'يحافظ على السجلات للتدقيق والتفتيش التنظيمي',
+  'A prescription or medication error you caught':
+    'خطأ في وصفة أو دواء اكتشفته',
+  'Counselling a patient who did not understand their medicine':
+    'إرشاد مريض لم يفهم دواءه',
+  'Managing controlled drug records accurately':
+    'إدارة سجلات الأدوية المراقبة بدقة',
+  'Handling a difficult interaction at the counter':
+    'التعامل مع موقف صعب عند الشبّاك',
+  'Complete a pharmacy technician qualification and register':
+    'أكمل مؤهل فني صيدلة وسجّل',
+  'Work in a community or hospital pharmacy':
+    'اعمل في صيدلية مجتمعية أو مستشفى',
+  'Own dispensary workflow and stock accuracy':
+    'تولَّ سير عمل الصرف ودقة المخزون',
+  'Support specialised services such as vaccination clinics':
+    'ادعم خدمات متخصصة مثل عيادات التطعيم',
+  'Supervise technicians and own dispensary performance':
+    'أشرف على الفنيين وتولَّ أداء الصرف',
+  'Move into pharmacy management or the pharmacist pathway':
+    'انتقل إلى إدارة الصيدلية أو مسار الصيدلي',
+  'Analyse population health, surveillance and outcomes data':
+    'يحلّل بيانات صحة السكان والترصد والنتائج',
+  'Design and evaluate public health interventions with measurable outcomes':
+    'يصمّم تدخّلات صحة عامة بنتائج قابلة للقياس ويقيّمها',
+  'Produce risk assessments and briefings for policy audiences':
+    'ينتج تقييمات مخاطر وموجزات لجمهور السياسات',
+  'Investigate clusters, outbreaks and health inequalities':
+    'يحقّق في التجمعات والتفشيات وفوارق الصحة',
+  'Translate evidence into guidance that practitioners can use':
+    'يحوّل الأدلة إلى إرشادات يستطيع الممارسون استخدامها',
+  'An outbreak or cluster you investigated':
+    'تفشٍ أو تجمّع حالات حقّقت فيه',
+  'Distinguishing correlation from causation in population data':
+    'التمييز بين الارتباط والسببية في بيانات السكان',
+  'Designing an evaluation for a public health programme':
+    'تصميم تقييم لبرنامج صحة عامة',
+  'Communicating uncertainty honestly to a policy audience':
+    'شرح عدم اليقين بصدق لجمهور سياسات',
+  'Complete an MPH or equivalent and take a research assistant role':
+    'أكمل ماجستير صحة عامة أو ما يعادله واعمل مساعد بحث',
+  'Work in surveillance or health protection with a local team':
+    'اعمل في الترصد أو الحماية الصحية مع فريق محلي',
+  'Own a surveillance area and its reporting':
+    'تولَّ مجال ترصد وتقاريره',
+  'Lead outbreak investigations and programme evaluations':
+    'قُد تحقيقات التفشيات وتقييمات البرامج',
+  'Set public health strategy and commission evidence':
+    'ضع استراتيجية الصحة العامة واطلب الأدلة',
+  'Lead a public health team and its partnerships':
+    'قُد فريق صحة عامة وشراكاته',
+  'Plan and deliver sequenced lessons matched to curriculum and learner needs':
+    'يخطّط دروساً متسلسلة تناسب المنهج واحتياجات المتعلّمين ويقدّمها',
+  'Assess learner progress and adjust teaching accordingly':
+    'يقيّم تقدم المتعلّمين ويعدّل التدريس بناءً عليه',
+  'Create an inclusive, safe classroom where every learner can participate':
+    'يهيّئ صفاً آمناً وشاملاً يشارك فيه كل متعلّم',
+  'Communicate with families and colleagues about learner progress':
+    'يتواصل مع الأسر والزملاء بشأن تقدم المتعلّمين',
+  'Manage behaviour constructively and protect learning time':
+    'يدير السلوك بشكل بنّاء ويحمي وقت التعلّم',
+  'A lesson you planned and how you knew it worked':
+    'درس خطّطت له وكيف عرفت أنه نجح',
+  'A learner who was struggling and what you changed':
+    'متعلّم كان يتعثّر وما غيّرته',
+  'Managing behaviour while keeping the relationship positive':
+    'إدارة السلوك مع الحفاظ على علاقة إيجابية',
+  'How you would teach a mixed-ability group':
+    'كيف تدرّس مجموعة متفاوتة القدرات',
+  'Complete a teaching qualification and gain your registration':
+    'أكمل مؤهلاً تعليمياً واحصل على تسجيلك',
+  'Teach as a classroom assistant while completing training':
+    'درّس كمساعد صف أثناء إكمال التدريب',
+  'Own a subject or key stage with cross-curricular coordination':
+    'تولَّ مادة أو مرحلة مع تنسيق بين المواد',
+  'Mentor new teachers and lead a department':
+    'وجّه المعلمين الجدد وقُد قسماً',
+  'Hold whole-school responsibility for a priority area':
+    'تحمّل مسؤولية مدرسية كاملة لمجال ذي أولوية',
+  'Lead teaching and learning across the school':
+    'قُد التدريس والتعلّم في المدرسة كلها',
+  // --- Education and legal, below the fold ------------------------------
+  'Teach a specialist subject at Key Stage 3, 4 and 5 with depth':
+    'يدرّس مادة تخصصية في المراحل 3 و4 و5 بعمق',
+  'Prepare students for external qualifications and track their progress':
+    'يجهّز الطلاب للامتحانات الخارجية ويتابع تقدمهم',
+  'Use assessment data to target support where it is most needed':
+    'يستخدم بيانات التقييم لتوجيه الدعم حيث تشتد الحاجة',
+  'Build classroom routines that keep students accountable for their learning':
+    'يبني روتيناً صفياً يجعل الطلاب مسؤولين عن تعلّمهم',
+  'Contribute to pastoral care and the wider life of the school':
+    'يساهم في الرعاية التربوية وفي حياة المدرسة الأوسع',
+  'Teaching a difficult concept and how you checked understanding':
+    'تدريس مفهوم صعب وكيف تحققت من فهم الطلاب',
+  'A student whose progress stalled and what you did':
+    'طالب توقف تقدمه وما فعلته',
+  'Preparing a class for a high-stakes assessment':
+    'تهيئة صف لامتحان مصيري',
+  'Balancing pace and depth in a lesson':
+    'الموازنة بين السرعة والعمق في الحصة',
+  'Complete a PGCE in your subject and register':
+    'أكمل مؤهل PGCE في مادتك وسجّل',
+  'Gain classroom experience as a teaching assistant':
+    'اكتسب خبرة صفية كمساعد معلّم',
+  'Lead your subject department and its resources':
+    'قُد قسم مادتك وموارده',
+  'Mentor new teachers and track cohort outcomes':
+    'وجّه المعلمين الجدد وتابع نتائج الدفعات',
+  'Lead whole-school curriculum or pastoral strategy':
+    'قُد استراتيجية المنهج أو الرعاية على مستوى المدرسة',
+  'Move into senior leadership or inspection':
+    'انتقل إلى القيادة العليا أو التفتيش',
+  'Assess individual learning needs and design targeted provision':
+    'يقيّم احتياجات التعلّم الفردية ويصمّم تدخلاً موجهاً',
+  'Deliver adapted and personalised teaching alongside the class teacher':
+    'يقدّم تدريساً مكيّفاً ومخصّصاً إلى جانب معلّم الصف',
+  'Run and review individual education plans with families and professionals':
+    'يضع خطط التعليم الفردية ويراجعها مع الأسر والمختصين',
+  'Build inclusive practice that benefits the whole class':
+    'يبني ممارسة شاملة تفيد الصف كله',
+  'Track progress against outcomes and adjust provision accordingly':
+    'يتابع التقدم مقابل النتائج ويعدّل التدخل وفقاً لذلك',
+  'Adapting a lesson for a specific learner and measuring the effect':
+    'تكييف حصة لمتعلّم بعينه وقياس الأثر',
+  'Writing an individual education plan you are proud of':
+    'كتابة خطة تعليم فردية تفتخر بها',
+  'Working with families and external professionals under pressure':
+    'العمل مع الأسر والمختصين الخارجيين تحت الضغط',
+  'Behaviour that stems from unmet need rather than defiance':
+    'سلوك ينبع من حاجة لم تُلبَّ لا من عناد',
+  'Complete a teaching qualification and specialise in SEN':
+    'أكمل مؤهلاً تعليمياً وتخصص في الاحتياجات الخاصة',
+  'Support learners with additional needs in a classroom setting':
+    'ادعم متعلّمين من ذوي احتياجات إضافية داخل الصف',
+  'Hold a SENCO portfolio and coordinate provision':
+    'تولَّ ملف تنسيق الاحتياجات الخاصة ونسّق التدخل',
+  'Train colleagues on inclusive practice':
+    'درّب الزملاء على الممارسة الشاملة',
+  'Lead inclusion strategy across the school':
+    'قُد استراتيجية الشمول في المدرسة',
+  'Advise on accessibility and SEND compliance':
+    'انصح في الوصول والامتثال لمتطلبات الاحتياجات الخاصة',
+  'Map the learning journey and sequence content so concepts build on each other':
+    'يرسم رحلة التعلّم ويرتّب المحتوى ليبني كل مفهوم على ما قبله',
+  'Write learning objectives, activities and assessment that match them':
+    'يكتب أهداف التعلّم وأنشطتها وتقييمها المطابق لها',
+  'Align curriculum to standards, qualifications and accreditation requirements':
+    'يوائم المنهج مع المعايير والمؤهلات ومتطلبات الاعتماد',
+  'Review and refine materials with subject experts and learners':
+    'يراجع المواد ويحسّنها مع خبراء المادة والمتعلمين',
+  'Evaluate outcomes and revise the curriculum accordingly':
+    'يقيّم النتائج ويعدّل المنهج بناءً عليها',
+  'Sequencing a difficult topic so it builds logically':
+    'ترتيب موضوع صعب ليبني منطقياً',
+  'Designing assessment that genuinely matches the objective':
+    'تصميم تقييم يطابق الهدف فعلاً',
+  'Reworking a course that was failing learners':
+    'إعادة بناء مقرر كان يفشل متعلميه',
+  'Aligning a programme to an external standard':
+    'مواءمة برنامج مع معيار خارجي',
+  'Design and pilot a short course and measure whether it worked':
+    'صمّم مقرراً قصيراً وجرّبه وقس إن كان نجح',
+  'Build subject knowledge alongside curriculum skills':
+    'ابنِ معرفتك بالمادة إلى جانب مهارات المناهج',
+  'Own a curriculum area and its accreditation':
+    'تولَّ مجال منهج واعتماده',
+  'Review and improve other designers’ work':
+    'راجع عمل مصممين آخرين وحسّنه',
+  'Set curriculum strategy across a portfolio':
+    'ضع استراتيجية المناهج لمحفظة برامج',
+  'Lead qualification and accreditation teams':
+    'قُد فرق المؤهلات والاعتماد',
+  'Deliver training sessions that are practical, engaging and job-relevant':
+    'يقدّم جلسات تدريب عملية وجاذبة ومرتبطة بالعمل',
+  'Adapt content to different audiences and delivery modes':
+    'يكيّف المحتوى لجمهور وأساليب تقديم مختلفة',
+  'Assess learner confidence and adjust delivery accordingly':
+    'يقيّم ثقة المتدربين ويعدّل التقديم بناءً عليها',
+  'Maintain training materials and keep them current':
+    'يحافظ على مواد التدريب ويحدّثها',
+  'Report on completion, confidence and application of training':
+    'يقدّم تقارير عن إتمام التدريب والثقة وتطبيقه في العمل',
+  'A session that did not go to plan and how you recovered':
+    'جلسة لم تسر كما خُطط وكيف استعدت السيطرة',
+  'Facilitating for a room with very different experience levels':
+    'تيسير جلسة لمستويات خبرة شديدة التباين',
+  'Handling a dominant participant':
+    'التعامل مع مشارك يستحوذ على الجلسة',
+  'Measuring whether training changed anything':
+    'قياس إن كان التدريب غيّر شيئاً',
+  'Deliver a workshop for a real audience and gather feedback':
+    'قدّم ورشة لجمهور حقيقي واجمع الملاحظات',
+  'Support a trainer and learn the craft':
+    'ادعم مدرباً وتعلّم المهنة',
+  'Own a training programme and its participant outcomes':
+    'تولَّ برنامج تدريب ونتائج متدربيه',
+  'Design and deliver new programmes from scratch':
+    'صمّم برامج جديدة من الصفر وقدّمها',
+  'Lead the training strategy and the team delivering it':
+    'قُد استراتيجية التدريب والفريق المنفّذ',
+  'Coach leaders to develop their own people':
+    'درّب القادة على تطوير فرقهم',
+  'Prepare and file court and client documents accurately and on time':
+    'يجهّز مستندات المحاكم والعملاء ويقدّمها بدقة وفي وقتها',
+  'Organise case files, bundles and document versions':
+    'ينظّم ملفات القضايا والحزم وإصدارات المستندات',
+  'Conduct preliminary research and compile precedents for the supervising lawyer':
+    'يجري بحثاً أولياً ويجمع السوابق للمحامي المشرف',
+  'Manage diaries, correspondence and client communication logistics':
+    'يدير المواعيد والمراسلات وتنسيق التواصل مع العملاء',
+  'Maintain matter records and confidentiality at all times':
+    'يحافظ على سجلات الملفات والسرية في كل وقت',
+  'Handling a deadline that was about to be missed':
+    'التعامل مع موعد كان على وشك الفوات',
+  'Organising a large document set for a hearing':
+    'تنظيم مجموعة مستندات كبيرة لجلسة',
+  'A confidentiality situation where you had to say no':
+    'موقف سرية اضطررت فيه للرفض',
+  'Working under pressure when several matters compete for attention':
+    'العمل تحت الضغط حين تتنافس عدة ملفات على انتباهك',
+  'Work in a law firm, legal department or court support':
+    'اعمل في مكتب محاماة أو إدارة قانونية أو دعم محاكم',
+  'Complete a paralegal qualification':
+    'أكمل مؤهلاً كمساعد قانوني',
+  'Own document and matter administration independently':
+    'تولَّ إدارة المستندات والملفات باستقلال',
+  'Support a lawyer with research and case preparation':
+    'ادعم محامياً في البحث وتحضير القضية',
+  'Run a busy lawyer’s caseload administration':
+    'أدر أعمال مكتب محامٍ مزدحم',
+  'Take on paralegal case-work responsibilities':
+    'تحمّل مسؤوليات أعمال القضايا كمساعد قانوني مؤهل',
+  'Draft and prepare case documents, bundles and court papers':
+    'يصوغ مستندات القضايا والحزم وأوراق المحكمة ويجهّزها',
+  'Run legal research and prepare precedents and evidence summaries':
+    'يجري البحث القانوني ويجهّز السوابق وملخصات الأدلة',
+  'Manage matter administration, deadlines and client communication':
+    'يدير إدارة الملفات والمواعيد والتواصل مع العملاء',
+  'Support discovery, due diligence and transaction work':
+    'يدعم الإفصاح والفحص النافي للجهالة وأعمال الصفقات',
+  'Maintain matter files and ensure disclosure obligations are met':
+    'يحافظ على ملفات القضايا ويضمن الوفاء بالتزامات الإفصاح',
+  'A deadline you missed and how you recovered':
+    'موعد فوّته وكيف عالجته',
+  'Researching a point of law you had never encountered':
+    'البحث في مسألة قانونية لم تصادفها قبل',
+  'Working under a lawyer whose instructions were unclear':
+    'العمل تحت محامٍ كانت تعليماته غير واضحة',
+  'A discovery disclosure issue you identified':
+    'مشكلة إفصاح في مرحلة الاستكشاف كشفتها',
+  'Complete a paralegal qualification and join a legal team':
+    'أكمل مؤهلاً كمساعد قانوني وانضم لفريق قانوني',
+  'Start as a legal assistant and specialise':
+    'ابدأ كمساعد قانوني وتخصص',
+  'Own matters independently under supervision':
+    'تولَّ ملفات باستقلال تحت الإشراف',
+  'Lead specific case work such as discovery or due diligence':
+    'قُد أعمال قضايا محددة مثل الاستكشاف أو الفحص النافي للجهالة',
+  'Manage matter workflows across a team':
+    'أدر سير عمل الملفات عبر فريق',
+  'Move into legal operations or training':
+    'انتقل إلى عمليات القانون أو التدريب',
+  // --- Legal and engineering, below the fold ----------------------------
+  'Draft and negotiate customer, supplier and partner agreements':
+    'يصوغ اتفاقات العملاء والمورّدين والشركاء ويتفاوض عليها',
+  'Assess risk, liability and commercial terms with the business':
+    'يقيّم المخاطر والمسؤولية والشروط التجارية مع العمل',
+  'Manage the contract lifecycle: templates, approvals, signatures and renewal':
+    'يدير دورة حياة العقد: القوالب والموافقات والتوقيعات والتجديد',
+  'Maintain clause libraries and guidance for commonly used terms':
+    'يحافظ على مكتبة بنود وإرشادات للشروط الشائعة',
+  'Track obligations and deadlines inside signed contracts':
+    'يتابع الالتزامات والمواعيد داخل العقود الموقّعة',
+  'A clause you pushed back on and why':
+    'بند اعترضت عليه ولماذا',
+  'Turning a paper contract process into a system':
+    'تحويل عملية عقود ورقية إلى نظام',
+  'Balancing legal risk against commercial urgency':
+    'الموازنة بين المخاطر القانونية والحاجة التجارية العاجلة',
+  'A missed obligation and how you caught it':
+    'التزام فات وكيف اكتشفته',
+  'Support contract drafting and administration in a legal or procurement team':
+    'ادعم صياغة العقود وإدارتها في فريق قانوني أو مشتريات',
+  'Complete a contract management qualification':
+    'أكمل مؤهلاً في إدارة العقود',
+  'Own contract types end to end including negotiation':
+    'تولَّ أنواع عقود من طرف إلى طرف بما فيها التفاوض',
+  'Improve templates and shorten turnaround times':
+    'حسّن القوالب وقصّر زمن الإنجاز',
+  'Own the contract lifecycle model and the risk it manages':
+    'تولَّ نموذج دورة حياة العقد والمخاطر التي يديرها',
+  'Lead commercial legal operations':
+    'قُد عمليات القانون التجاري',
+  'Map the regulations that apply and assess where the organisation stands':
+    'يرسم خريطة الأنظمة المنطبقة ويقيّم وضع المؤسسة تجاهها',
+  'Design and test controls against those requirements':
+    'يصمّم الضوابط مقابل تلك المتطلبات ويختبرها',
+  'Monitor compliance, investigate gaps and drive remediation':
+    'يراقب الامتثال ويحقّق في الفجوات ويدفع إلى المعالجة',
+  'Prepare evidence and reports for regulators and internal audit':
+    'يجهّز الأدلة والتقارير للجهات التنظيمية والتدقيق الداخلي',
+  'Train teams on the obligations that affect their work':
+    'يدرّب الفرق على الالتزامات التي تخص عملها',
+  'A regulation you translated into practical controls':
+    'نظام ترجمته إلى ضوابط عملية',
+  'A gap you found that others had missed':
+    'فجوة كشفتها ولم يلحظها غيرك',
+  'Balancing remediation speed against thoroughness':
+    'الموازنة بين سرعة المعالجة وشمولها',
+  'Working with a regulator directly':
+    'العمل مباشرة مع جهة تنظيمية',
+  'Support compliance testing in an assurance or audit team':
+    'ادعم اختبار الامتثال في فريق ضمان أو تدقيق',
+  'Complete a compliance or audit qualification':
+    'أكمل مؤهلاً في الامتثال أو التدقيق',
+  'Own a regulatory area and its control testing':
+    'تولَّ مجالاً تنظيمياً واختبار ضوابطه',
+  'Build and run remediation plans':
+    'ابنِ خطط معالجة وأدرها',
+  'Own the compliance framework and the regulator relationship':
+    'تولَّ إطار الامتثال والعلاقة مع الجهة التنظيمية',
+  'Lead the compliance and ethics function':
+    'قُد وظيفة الامتثال والأخلاقيات',
+  'Design mechanical components, assemblies and systems against requirements':
+    'يصمّم المكوّنات والتجميعات والأنظمة الميكانيكية وفق المتطلبات',
+  'Create technical drawings, models and specifications for manufacture':
+    'ينشئ الرسومات الفنية والنماذج والمواصفات للتصنيع',
+  'Perform calculations, simulations and tolerance and stress analysis':
+    'يجري الحسابات والمحاكاة وتحليل التفاوتات والإجهادات',
+  'Run and interpret design verification, testing and validation':
+    'ينفّذ التحقق من التصميم واختباره وإقراره ويفسّر النتائج',
+  'Work with manufacturing, suppliers and other engineers to resolve issues':
+    'يعمل مع التصنيع والمورّدين والمهندسين الآخرين لحل المشكلات',
+  'A design trade-off between cost, weight and performance':
+    'مقايضة في التصميم بين التكلفة والوزن والأداء',
+  'How you chose material and manufacturing process':
+    'كيف اخترت المادة وعملية التصنيع',
+  'Reading a technical drawing and spotting an error':
+    'قراءة رسم فني وكشف خطأ فيه',
+  'A design failure and what you changed in the process':
+    'فشل في تصميم وما غيّرته في العملية',
+  'Complete an accredited mechanical engineering degree':
+    'أكمل شهادة هندسة ميكانيكية معتمدة',
+  'Build or design something physical and document the process':
+    'ابنِ أو صمّم شيئاً مادياً ووثّق العملية',
+  'Own a product or subsystem through to production':
+    'تولَّ منتجاً أو نظاماً فرعياً حتى الإنتاج',
+  'Lead a design review and verification programme':
+    'قُد مراجعة تصميم وبرنامج تحقق',
+  'Set technical direction for a product portfolio':
+    'ضع الاتجاه التقني لمحفظة منتجات',
+  'Lead multi-disciplinary engineering programmes':
+    'قُد برامج هندسية متعددة التخصصات',
+  'Design structures and infrastructure to code and to safe working limits':
+    'يصمّم المنشآت والبنية التحتية وفق الكود وحدود التشغيل الآمنة',
+  'Prepare drawings, specifications and calculations for construction':
+    'يجهّز الرسومات والمواصفات والحسابات للتنفيذ',
+  'Review site work for compliance with design and safety requirements':
+    'يراجع العمل في الموقع لمطابقته متطلبات التصميم والسلامة',
+  'Manage technical risk through inspections, testing and design review':
+    'يدير المخاطر التقنية بالتفتيش والاختبار ومراجعة التصميم',
+  'Coordinate with clients, contractors and statutory authorities':
+    'ينسّق مع العملاء والمقاولين والجهات الرسمية',
+  'Reading a code and applying it to a design decision':
+    'قراءة كود وتطبيقه على قرار تصميمي',
+  'A site issue that required a design change':
+    'مشكلة موقع استلزمت تغييراً في التصميم',
+  'How you managed safety on a live site':
+    'كيف أدرت السلامة في موقع قائم',
+  'A design where cost and compliance pulled in different directions':
+    'تصميم تعارضت فيه التكلفة مع الامتثال',
+  'Complete an accredited civil engineering degree':
+    'أكمل شهادة هندسة مدنية معتمدة',
+  'Work on site or in a design office and learn both sides':
+    'اعمل في الموقع أو في مكتب تصميم وتعلّم الجانبين',
+  'Own a structure or package through detailed design':
+    'تولَّ منشأ أو حزمة أعمال حتى التصميم التفصيلي',
+  'Lead technical coordination on site':
+    'قُد التنسيق التقني في الموقع',
+  'Lead design of major infrastructure':
+    'قُد تصميم بنية تحتية كبرى',
+  'Set technical standards and mentor engineers':
+    'ضع المعايير التقنية ووجّه المهندسين',
+  'Design electrical systems, schematics and control strategies':
+    'يصمّم الأنظمة الكهربائية والمخططات واستراتيجيات التحكم',
+  'Specify equipment, protection and distribution for safety and reliability':
+    'يحدّد المعدات والحماية والتوزيع لتحقيق السلامة والموثوقية',
+  'Commission and test systems against design and regulatory requirements':
+    'يشغّل الأنظمة ويختبرها مقابل متطلبات التصميم واللوائح',
+  'Troubleshoot faults and lead root cause investigations':
+    'يعالج الأعطال ويقود تحقيقات السبب الجذري',
+  'Ensure compliance with electrical safety standards and codes':
+    'يضمن الامتثال لمعايير وأكواد السلامة الكهربائية',
+  'Calculating and sizing a protective device':
+    'حساب جهاز حماية وتحديد مقاسه',
+  'A control loop that oscillated and how you fixed it':
+    'حلقة تحكم تذبذبت وكيف أصلحتها',
+  'Electrical safety practice on a live site':
+    'ممارسة السلامة الكهربائية في موقع قائم',
+  'Designing for maintainability rather than only for cost':
+    'التصميم لقابلية الصيانة لا للتكلفة وحدها',
+  'Complete an accredited electrical engineering degree':
+    'أكمل شهادة هندسة كهربائية معتمدة',
+  'Work in maintenance or design on electrical systems':
+    'اعمل في الصيانة أو التصميم للأنظمة الكهربائية',
+  'Own a system design through commissioning':
+    'تولَّ تصميم نظام حتى التشغيل',
+  'Lead a fault investigation and root cause fix':
+    'قُد تحقيق عطل وإصلاح سببه الجذري',
+  'Lead power or controls strategy across a site':
+    'قُد استراتيجية الطاقة أو التحكم في موقع',
+  'Set technical standards and lead major projects':
+    'ضع المعايير التقنية وقُد مشاريع كبرى',
+  // --- Manufacturing, quality and architecture, below the fold ----------
+  'Design and improve manufacturing processes for cost, quality and throughput':
+    'يصمّم عمليات التصنيع ويحسّنها من حيث التكلفة والجودة والإنتاجية',
+  'Plan and run production trials and capability studies':
+    'يخطّط لتجارب الإنتاج ودراسات القدرة وينفّذها',
+  'Select and implement tooling, fixtures and equipment':
+    'يختار الأدوات والتثبيتات والمعدات وينفّذها',
+  'Reduce waste, downtime and defects with root cause analysis':
+    'يقلّل الهدر والتوقف والعيوب بتحليل السبب الجذري',
+  'Document and standardise processes for repeatability and training':
+    'يوثّق العمليات ويوحّدها لقابلية التكرار والتدريب',
+  'A process you improved and how you proved it worked':
+    'عملية حسّنتها وكيف أثبتت نجاحها',
+  'Root cause analysis on a recurring defect':
+    'تحليل السبب الجذري لعيب متكرر',
+  'Balancing line speed against changeover cost':
+    'الموازنة بين سرعة الخط وتكلفة التغيير',
+  'Working with operators to implement a process change':
+    'العمل مع المشغّلين لتنفيذ تغيير في العملية',
+  'Work on a production line and lead a small improvement':
+    'اعمل على خط إنتاج وقُد تحسيناً صغيراً',
+  'Complete a Lean Six Sigma Green Belt and apply it to a live process':
+    'أكمل حزام Lean Six Sigma الأخضر وطبّقه على عملية قائمة',
+  'Own a production process and its capability':
+    'تولَّ عملية إنتاج وقدرتها',
+  'Lead cross-functional improvement projects':
+    'قُد مشاريع تحسين بين فرق متعددة',
+  'Set process strategy across plants':
+    'ضع استراتيجية العمليات عبر المصانع',
+  'Lead operations and engineering programmes':
+    'قُد برامج التشغيل والهندسة',
+  'Define quality requirements and translate them into test plans':
+    'يحدّد متطلبات الجودة ويحوّلها إلى خطط اختبار',
+  'Design and execute validation, inspection and capability testing':
+    'يصمّم التحقق والتفتيش واختبار القدرة وينفّذها',
+  'Investigate non-conformances and lead corrective and preventive action':
+    'يحقّق في حالات عدم المطابقة ويقود الإجراءات التصحيحية والوقائية',
+  'Maintain the quality management system and its records':
+    'يحافظ على نظام إدارة الجودة وسجلاته',
+  'Work with design and manufacturing so quality is designed in, not inspected in':
+    'يعمل مع التصميم والتصنيع لتكون الجودة في التصميم لا في التفتيش',
+  'A defect that escaped to the customer and what changed afterwards':
+    'عيب وصل إلى العميل وما تغيّر بعده',
+  'Distinguishing a root cause from a symptom':
+    'التمييز بين السبب الجذري والعرض',
+  'Pushing back on a schedule that skipped testing':
+    'الاعتراض على جدول تجاوز الاختبار',
+  'Writing a corrective action that actually prevents recurrence':
+    'كتابة إجراء تصحيحي يمنع التكرار فعلاً',
+  'Work in quality inspection or test and learn the standards':
+    'اعمل في تفتيش الجودة أو الاختبار وتعلّم المعايير',
+  'Complete a Green Belt and lead a small improvement':
+    'أكمل حزاماً أخضر وقُد تحسيناً صغيراً',
+  'Own a product or process quality plan':
+    'تولَّ خطة جودة لمنتج أو عملية',
+  'Lead internal audits and CAPA investigations':
+    'قُد التدقيق الداخلي وتحقيقات الإجراءات التصحيحية والوقائية',
+  'Set the quality strategy across the organisation':
+    'ضع استراتيجية الجودة على مستوى المؤسسة',
+  'Lead quality and certification across multiple sites':
+    'قُد الجودة والاعتماد عبر مواقع متعددة',
+  'Develop design concepts from brief, budget and site constraints':
+    'يطوّر أفكار التصميم من الموجز والميزانية وقيود الموقع',
+  'Produce architectural drawings, specifications and technical details':
+    'ينتج الرسومات المعمارية والمواصفات والتفاصيل التقنية',
+  'Coordinate with engineers, consultants and contractors on the design':
+    'ينسّق مع المهندسين والاستشاريين والمقاولين في التصميم',
+  'Manage the design through planning, construction and handover':
+    'يدير التصميم عبر التخطيط والتنفيذ والتسليم',
+  'Ensure regulatory, accessibility and safety requirements are satisfied':
+    'يضمن تلبية المتطلبات التنظيمية ومتطلبات الوصول والسلامة',
+  'A design you had to change because of a constraint':
+    'تصميم اضطررت لتغييره بسبب قيد',
+  'How you balance aesthetics, budget, carbon and buildability':
+    'كيف توازن بين الجمال والميزانية والكربون وقابلية التنفيذ',
+  'Working with a client who wants the impossible':
+    'العمل مع عميل يريد المستحيل',
+  'A construction problem and how you resolved it on site':
+    'مشكلة تنفيذ وكيف حللتها في الموقع',
+  'Complete an accredited architecture programme and complete the professional qualification':
+    'أكمل برنامج هندسة معمارية معتمداً ثم التأهيل المهني',
+  'Work in a practice and build a portfolio of built work':
+    'اعمل في مكتب معماري وابنِ ملف أعمال من مشاريع منفّذة',
+  'Lead a project through detailed design and planning':
+    'قُد مشروعاً عبر التصميم التفصيلي والتخطيط',
+  'Own technical detailing and quality of output':
+    'تولَّ التفاصيل التقنية وجودة المخرجات',
+  'Lead a portfolio and win work':
+    'قُد محفظة مشاريع واكسب أعمالاً جديدة',
+  'Set design direction across the practice':
+    'ضع الاتجاه التصميمي للمكتب كله',
+  // --- Bookkeeping and audit, below the fold ----------------------------
+  'Record income, expenditure and payroll in the ledger accurately':
+    'يسجّل الإيرادات والمصروفات والرواتب في الدفتر بدقة',
+  'Reconcile bank, card and cash accounts regularly':
+    'يطابق حسابات البنك والبطاقات والنقد بانتظام',
+  'Process invoices, receipts and payments on time':
+    'يعالج الفواتير والإيصالات والمدفوعات في وقتها',
+  'Support the year-end accounts and tax deadlines':
+    'يدعم حسابات نهاية السنة ومواعيد الضرائب',
+  'Keep source documents filed and audit-ready':
+    'يحفظ المستندات الأصلية مرتبة وجاهزة للتدقيق',
+  'A bank reconciliation that did not balance':
+    'مطابقة بنكية لم تتوازن',
+  'How you would spot a duplicate payment':
+    'كيف تكتشف دفعة مكررة',
+  'Keeping records when the owner wants a change you cannot support':
+    'الحفاظ على السجلات حين يطلب المالك تغييراً لا يمكنك تبريره',
+  'Month-end routine you would design from scratch':
+    'روتين إقفال الشهر الذي ستصممه من الصفر',
+  'Support a small business with its accounts':
+    'ادعم عملاً صغيراً في حساباته',
+  'Complete a bookkeeping qualification and work in practice':
+    'أكمل مؤهلاً في مسك الدفاتر واعمل في الممارسة',
+  'Own a full set of books and the month-end routine':
+    'تولَّ مجموعة دفاتر كاملة وروتين إقفال الشهر',
+  'Support the year-end accounts and tax filings':
+    'ادعم حسابات نهاية السنة والإقرارات الضريبية',
+  'Manage a portfolio of client accounts':
+    'أدر محفظة حسابات عملاء',
+  'Move into advisory and account preparation':
+    'انتقل إلى الاستشارة وإعداد الحسابات',
+  'Prepare and update audit working papers to a reviewable standard':
+    'يجهّز أوراق عمل التدقيق ويحدّثها بمستوى قابل للمراجعة',
+  'Test transactions and controls against the audit plan':
+    'يختبر المعاملات والضوابط وفق خطة التدقيق',
+  'Gather corroborating evidence and follow up on queries':
+    'يجمع الأدلة المؤيدة ويتابع الاستفسارات',
+  'Support risk assessment and interim audit testing':
+    'يدعم تقييم المخاطر واختبار التدقيق المرحلي',
+  'Keep the audit file organised and complete throughout the engagement':
+    'يحافظ على ملف التدقيق منظماً وكاملاً طوال المهمة',
+  'A discrepancy you found during testing':
+    'فرق اكتشفته أثناء الاختبار',
+  'Evidence that was hard to obtain and how you handled it':
+    'دليل كان صعب الحصول عليه وكيف تعاملت معه',
+  'Working under a tight audit deadline':
+    'العمل تحت موعد تدقيق ضاغط',
+  'A control you tested that did not operate as described':
+    'ضابط اختبرته ولم يعمل كما هو موصوف',
+  'Join an audit firm or the finance team of a business':
+    'انضم لمكتب تدقيق أو فريق مالية في شركة',
+  'Complete a professional accounting qualification':
+    'أكمل مؤهلاً محاسبياً مهنياً',
+  'Own testing on an audit area and its working papers':
+    'تولَّ الاختبار في مجال تدقيق وأوراق عمله',
+  'Plan and review junior work':
+    'خطّط لعمل الفريق الأصغر وراجعه',
+  'Lead an audit engagement and its team':
+    'قُد مهمة تدقيق وفريقها',
+  'Own the quality and methodology of the practice':
+    'تولَّ جودة الممارسة ومنهجيتها',
+  // --- Product and marketing, below the fold ----------------------------
+  'Synthesize user research, data insights, and market trends into product roadmaps':
+    'يجمع بحث المستخدمين ورؤى البيانات واتجاهات السوق في خرائط منتج',
+  'Author crisp Product Requirement Documents (PRDs) and user stories with acceptance criteria':
+    'يكتب وثائق متطلبات منتج (PRD) واضحة وقصص مستخدم بمعايير قبول',
+  'Prioritize delivery sprints balancing customer value, technical debt, and business goals':
+    'يرتّب أولويات دورات التسليم موازناً بين قيمة العميل والدين التقني وأهداف العمل',
+  'Define, monitor, and report on core product engagement and retention KPIs':
+    'يحدّد مؤشرات الاندماج والاحتفاظ الأساسية ويتابعها ويقدّم تقارير عنها',
+  'Align executive stakeholders, sales, marketing, and customer support for go-to-market':
+    'يوائم الإدارة التنفيذية والمبيعات والتسويق ودعم العملاء للإطلاق إلى السوق',
+  'Product design sense: critique an existing product and propose improvements':
+    'حسّ تصميم المنتج: نقد منتج قائم واقتراح تحسينات',
+  'Prioritization frameworks (RICE, Kano) under resource and deadline constraints':
+    'أطر ترتيب الأولويات (RICE وKano) تحت قيود الموارد والمواعيد',
+  'Root cause analysis on a sudden 15% drop in daily active users':
+    'تحليل السبب الجذري لانخفاض مفاجئ بنسبة 15% في المستخدمين النشطين يومياً',
+  'Handling conflict between engineering feasibility and sales commitment':
+    'التعامل مع تعارض بين جدوى الهندسة والتزام المبيعات',
+  'Run discovery on a real product and write up what you learned':
+    'أجرِ استكشافاً على منتج حقيقي واكتب ما تعلّمته',
+  'Own a small product surface as an internal project':
+    'تولَّ واجهة منتج صغيرة كمشروع داخلي',
+  'Own a product area and its roadmap end to end':
+    'تولَّ منطقة منتج وخارطتها من طرف إلى طرف',
+  'Establish the metric set your team is judged on':
+    'حدّد مجموعة المقاييس التي يُقاس بها فريقك',
+  'Define the product portfolio strategy':
+    'حدّد استراتيجية محفظة المنتجات',
+  'Grow a product management team and its operating cadence':
+    'طوّر فريق إدارة منتج وإيقاع عمله',
+  'Maintain and refine a prioritised backlog that reflects current user and business value':
+    'يحافظ على قائمة أعمال مرتّبة بالأولوية تعكس قيمة المستخدم والعمل الحالية ويحسّنها',
+  'Write clear user stories with acceptance criteria the team can estimate':
+    'يكتب قصص مستخدم واضحة بمعايير قبول يستطيع الفريق تقديرها',
+  'Facilitate refinement, planning and review ceremonies with focus':
+    'يسهّل جلسات التحسين والتخطيط والمراجعة بتركيز',
+  'Answer the team’s questions fast enough that delivery never stalls':
+    'يجيب عن أسئلة الفريق بسرعة تمنع تعطّل التسليم',
+  'Keep the product vision and roadmap visible to everyone':
+    'يبقي رؤية المنتج وخارطته ظاهرة للجميع',
+  'Resolving a conflict between a stakeholder and the delivery team':
+    'حلّ خلاف بين مسؤول وفريق التسليم',
+  'Writing an acceptance criterion that removed ambiguity':
+    'كتابة معيار قبول أزال الغموض',
+  'Prioritising when everything is urgent':
+    'ترتيب الأولويات حين يكون كل شيء عاجلاً',
+  'Describing a delivery failure and what you changed afterwards':
+    'وصف إخفاق في التسليم وما غيّرته بعده',
+  'Own the backlog for one small team for a full quarter':
+    'تولَّ قائمة الأعمال لفريق صغير ربع سنة كامل',
+  'Get certified as a Scrum product owner and apply it on a real team':
+    'احصل على شهادة مالك منتج Scrum وطبّقها على فريق حقيقي',
+  'Run delivery for a full product area across squads':
+    'أدر التسليم لمنطقة منتج كاملة عبر عدة فرق',
+  'Coach new product owners on backlog quality':
+    'درّب مالكي المنتج الجدد على جودة قائمة الأعمال',
+  'Own the product operating model across teams':
+    'تولَّ نموذج تشغيل المنتج عبر الفرق',
+  'Lead a product management group':
+    'قُد مجموعة إدارة منتج',
+  'Map dependencies across teams and surface them before they become blockers':
+    'يرسم خريطة الاعتماديات بين الفرق ويكشفها قبل أن تصبح عوائق',
+  'Own the programme plan, milestones, resourcing and risk register':
+    'يتولّى خطة البرنامج ومعالمه وموارده وسجل مخاطره',
+  'Run structured status reporting for senior stakeholders':
+    'يدير تقارير حالة منظمة للمسؤولين الكبار',
+  'Drive governance and decision-making without adding unnecessary ceremony':
+    'يدفع الحوكمة واتخاذ القرار دون إضافة إجراءات زائدة',
+  'Coordinate multi-workstream launches so they land coherently':
+    'ينسّق إطلاقات متعددة المسارات لتصل متماسكة',
+  'Handling a dependency you discovered too late':
+    'التعامل مع اعتمادية اكتشفتها متأخراً',
+  'Reporting a red status to an executive audience':
+    'تقديم حالة حرجة لجمهور تنفيذي',
+  'Deciding what to escalate and what to resolve quietly':
+    'تحديد ما تصعّده وما تحلّه بهدوء',
+  'Rebuilding trust with a team after a missed commitment':
+    'إعادة بناء الثقة مع فريق بعد إخفاق في التزام',
+  'Coordinate a multi-team internal initiative with a real deadline':
+    'نسّق مبادرة داخلية متعددة الفرق بموعد حقيقي',
+  'Earn a project management certification and apply it on a live programme':
+    'احصل على شهادة إدارة مشاريع وطبّقها على برنامج قائم',
+  'Own a complex programme spanning several teams':
+    'تولَّ برنامجاً معقّداً يمتد عبر عدة فرق',
+  'Establish the reporting and governance rhythm':
+    'أسّس إيقاع التقارير والحوكمة',
+  'Direct a portfolio of programmes and the operating model':
+    'قُد محفظة برامج ونموذج التشغيل',
+  'Build the programme management capability in the organisation':
+    'ابنِ قدرة إدارة البرامج في المؤسسة',
+  'Own the annual marketing plan, budget allocation and channel mix':
+    'يتولّى خطة التسويق السنوية وتوزيع الميزانية ومزيج القنوات',
+  'Set positioning, messaging and campaign strategy with product and sales':
+    'يضع مكانة المنتج ورسائله واستراتيجية الحملات مع المنتج والمبيعات',
+  'Manage agencies and internal creative and channel teams':
+    'يدير الوكالات والفرق الإبداعية وقنوات التسويق الداخلية',
+  'Measure pipeline, awareness and engagement against target':
+    'يقيس سلسلة الفرص والوعي والاندماج مقابل المستهدف',
+  'Test and scale the channels that work, cutting the ones that do not':
+    'يختبر القنوات الناجحة ويوسّعها ويوقف التي لا تعمل',
+  'Rebalancing a budget when your biggest channel starts declining':
+    'إعادة توزيع ميزانية حين تبدأ أكبر قناة لديك في التراجع',
+  'Attributing pipeline in a long, complex sales cycle':
+    'إسناد سلسلة الفرص في دورة بيع طويلة معقّدة',
+  'Building a campaign for a product with no obvious audience':
+    'بناء حملة لمنتج بلا جمهور واضح',
+  'Choosing between brand spend and performance spend':
+    'الاختيار بين الإنفاق على العلامة والإنفاق على الأداء',
+  'Run paid campaigns for a small business or your own product':
+    'أدر حملات مدفوعة لعمل صغير أو لمنتجك',
+  'Take responsibility for one channel and its budget and targets':
+    'تحمّل مسؤولية قناة واحدة وميزانيتها وأهدافها',
+  'Own a channel or campaign portfolio with a real budget':
+    'تولَّ قناة أو محفظة حملات بميزانية حقيقية',
+  'Build the reporting that ties activity to commercial outcomes':
+    'ابنِ التقارير التي تربط النشاط بالنتائج التجارية',
+  'Own the full marketing plan and team':
+    'تولَّ خطة التسويق كاملة والفريق',
+  'Set brand and demand strategy across markets':
+    'ضع استراتيجية العلامة والطلب عبر الأسواق',
+  'Plan, launch and optimise paid search, paid social and display campaigns':
+    'يخطّط حملات البحث المدفوع والتواصل المدفوع والإعلانات المرئية ويطلقها ويحسّنها',
+  'Build and send lifecycle email campaigns that retain and re-engage users':
+    'يبني حملات بريد لدورة حياة المستخدم تحتفظ به وتعيد تفعيله ويرسلها',
+  'Manage audiences, pixels, tracking and attribution setup':
+    'يدير الجماهير والبكسلات والتتبع وإعداد الإسناد',
+  'Test creative, audiences and landing pages against clear hypotheses':
+    'يختبر المحتوى والجماهير وصفحات الهبوط مقابل فرضيات واضحة',
+  'Report on cost per acquisition, quality and contribution to revenue':
+    'يقدّم تقارير عن تكلفة الاستحواذ وجودته ومساهمته في الإيراد',
+  'Diagnosing a campaign that stopped performing':
+    'تشخيص حملة توقفت عن الأداء',
+  'Setting up attribution when a sale happens offline':
+    'إعداد الإسناد حين يتم البيع دون اتصال',
+  'Designing an A/B test for a page with low traffic':
+    'تصميم اختبار A/B لصفحة بحركة قليلة',
+  'Choosing between reach, engagement and conversion as the goal':
+    'الاختيار بين الوصول والاندماج والتحويل كهدف',
+  'Run small paid campaigns for a business and track the results':
+    'أدر حملات مدفوعة صغيرة لعمل وتابع نتائجها',
+  'Get certified on one ad platform and apply it to a real budget':
+    'احصل على شهادة في منصة إعلانية وطبّقها على ميزانية حقيقية',
+  'Own a channel and its full budget and reporting':
+    'تولَّ قناة بميزانيتها وتقاريرها كاملة',
+  'Build lifecycle automations that run without daily oversight':
+    'ابنِ أتمتة لدورة حياة المستخدم تعمل دون متابعة يومية',
+  'Own the acquisition plan across channels':
+    'تولَّ خطة الاستحواذ عبر القنوات',
+  'Set the measurement and experimentation standards':
+    'ضع معايير القياس والتجريب',
+  'Run keyword and intent research that maps to real customer journeys':
+    'يجري بحث الكلمات المفتاحية والنوايا بما يطابق رحلات العملاء الفعلية',
+  'Brief, review and optimise content with writers and subject experts':
+    'يعدّ الموجزات ويراجع المحتوى ويحسّنه مع الكتّاب وخبراء المادة',
+  'Own technical SEO foundations: crawlability, indexation, speed and structure':
+    'يتولّى أسس تحسين البحث التقنية: الزحف والفهرسة والسرعة والبنية',
+  'Earn authority through digital PR, partnerships and genuinely useful resources':
+    'يكسب الثقة بالعلاقات العامة الرقمية والشراكات والمصادر المفيدة فعلاً',
+  'Report on rankings, traffic and the revenue they eventually produce':
+    'يقدّم تقارير عن الترتيب والزيارات والإيراد الذي تنتجه في النهاية',
+  'Diagnosing a traffic drop after a site migration':
+    'تشخيص هبوط الزيارات بعد نقل الموقع',
+  'Deciding whether to update, consolidate or delete content':
+    'تحديد ما إذا كان المحتوى يُحدَّث أو يُدمج أو يُحذف',
+  'Explaining a ranking change without over-claiming causation':
+    'شرح تغيّر في الترتيب دون ادعاء سببية مبالغ فيه',
+  'Prioritising a technical SEO backlog by business impact':
+    'ترتيب أولويات قائمة أعمال تحسين البحث التقنية بحسب الأثر على العمل',
+  // --- Content, social and brand, below the fold ------------------------
+  'Run a technical and content audit of a site you use and publish it':
+    'أجرِ تدقيقاً تقنياً ومحتوى لموقع تستخدمه وانشره',
+  'Build a small site and grow its organic traffic from zero':
+    'ابنِ موقعاً صغيراً ونمِّ زياراته المجانية من الصفر',
+  'Own organic performance for a set of key pages or topics':
+    'تولَّ الأداء المجاني لمجموعة صفحات أو موضوعات أساسية',
+  'Set the measurement and reporting for organic channels':
+    'ضع القياس والتقارير للقنوات المجانية',
+  'Own the organic growth strategy across markets':
+    'تولَّ استراتيجية النمو المجاني عبر الأسواق',
+  'Build an in-house content and SEO capability':
+    'ابنِ قدرة محتوى وتحسين بحث داخلية',
+  'Plan content calendars mapped to audience needs and business goals':
+    'يخطّط تقاويم محتوى مرتبطة باحتياجات الجمهور وأهداف العمل',
+  'Write and edit content that is genuinely useful and accurate for the audience':
+    'يكتب المحتوى ويحرّره ليكون مفيداً ودقيقاً فعلاً للجمهور',
+  'Brief designers and freelancers, and hold the quality bar on their output':
+    'يعدّ موجزات للمصممين والمستقلين ويحافظ على سقف جودة مخرجاتهم',
+  'Repurpose long-form work into the formats each channel actually rewards':
+    'يعيد استخدام الأعمال الطويلة في الصيغ التي تكافئها كل قناة فعلاً',
+  'Measure content on engagement and on the behaviour it changes':
+    'يقيس المحتوى بالاندماج وبالسلوك الذي يغيّره',
+  'Editing a piece written by someone more senior than you':
+    'تحرير نص كتبه شخص أعلى منك',
+  'Writing for an audience that disagrees with the product':
+    'الكتابة لجمهور يخالف المنتج الرأي',
+  'Balancing accuracy, search intent and persuasion':
+    'الموازنة بين الدقة ونية البحث والإقناع',
+  'Explaining why you would delete a high-traffic page':
+    'شرح سبب حذف صفحة عالية الزيارات',
+  'Write and publish regularly on a topic you know':
+    'اكتب وانشر بانتظام في موضوع تعرفه',
+  'Build a portfolio by contributing to credible publications':
+    'ابنِ ملف أعمال بالمساهمة في منشورات موثوقة',
+  'Own a content channel with a target audience and metrics':
+    'تولَّ قناة محتوى بجمهور مستهدف ومقاييس',
+  'Build the editorial calendar and the briefs behind it':
+    'ابنِ التقويم التحريري والموجزات وراءه',
+  'Own the content strategy and the team producing it':
+    'تولَّ استراتيجية المحتوى والفريق المنتج له',
+  'Set editorial standards across a brand portfolio':
+    'ضع المعايير التحريرية عبر محفظة علامات',
+  'Plan and publish content calendars across social platforms':
+    'يخطّط تقاويم محتوى عبر منصات التواصل وينشرها',
+  'Adapt one message per platform instead of repeating one post everywhere':
+    'يكيّف الرسالة لكل منصة بدل تكرار منشور واحد في كل مكان',
+  'Respond to comments and moderate community conversations daily':
+    'يرد على التعليقات ويدير محادثات المجتمع يومياً',
+  'Track platform-native metrics and report on what changed engagement':
+    'يتابع مقاييس كل منصة ويقدّم تقريراً عما غيّر الاندماج',
+  'Identify and brief creators, partners and brand collaborations':
+    'يحدّد المبدعين والشركاء والتعاونات مع العلامات ويعدّ موجزاتها',
+  'Handling a negative comment or a public complaint':
+    'التعامل مع تعليق سلبي أو شكوى علنية',
+  'Adapting one campaign across four platforms':
+    'تكييف حملة واحدة عبر أربع منصات',
+  'Measuring engagement in a way that means something':
+    'قياس الاندماج بطريقة لها معنى',
+  'Deciding when not to post':
+    'تحديد متى لا تنشر',
+  'Grow one account in a niche you care about and document it':
+    'نمِّ حساباً في مجال يهمك ووثّق التجربة',
+  'Take over a community and respond to people every day':
+    'تولَّ مجتمعاً ورد على الناس يومياً',
+  'Own a brand channel and its community':
+    'تولَّ قناة علامة ومجتمعها',
+  'Build the reporting and the content engine behind it':
+    'ابنِ التقارير ومحرّك المحتوى وراءها',
+  'Own social strategy across channels and markets':
+    'تولَّ استراتيجية التواصل عبر القنوات والأسواق',
+  'Build and lead the social team':
+    'ابنِ فريق التواصل الاجتماعي وقُده',
+  'Own brand positioning, architecture and messaging hierarchy':
+    'يتولّى مكانة العلامة وبنيتها وتسلسل رسائلها',
+  'Guard brand consistency across product, marketing, sales and partner channels':
+    'يحافظ على اتساق العلامة عبر المنتج والتسويق والمبيعات وقنوات الشركاء',
+  'Brief and manage creative partners delivering against the brand':
+    'يعدّ موجزات لشركاء إبداعيين ويديرهم وفق العلامة',
+  'Track brand health metrics such as awareness, association and preference':
+    'يتابع مقاييس صحة العلامة مثل الوعي والارتباط والتفضيل',
+  'Plan brand campaigns and launches across markets':
+    'يخطّط حملات العلامة وإطلاقاتها عبر الأسواق',
+  'Positioning a product that sits between two categories':
+    'تحديد مكانة منتج يقع بين فئتين',
+  'Resolving a conflict between brand consistency and local relevance':
+    'حلّ تعارض بين اتساق العلامة والملاءمة المحلية',
+  'Measuring brand health when attribution is weak':
+    'قياس صحة العلامة حين يكون الإسناد ضعيفاً',
+  'Briefing creative partners so the work comes back on the first attempt':
+    'إعداد موجز لشركاء إبداعيين ليأتي العمل صحيحاً من المحاولة الأولى',
+  'Write a positioning and messaging document for a real brand':
+    'اكتب وثيقة مكانة ورسائل لعلامة حقيقية',
+  'Run brand research and present the findings':
+    'أجرِ بحثاً عن العلامة واعرض نتائجه',
+  'Own a brand and its campaign calendar':
+    'تولَّ علامة وتقويم حملاتها',
+  'Govern identity application across channels':
+    'احكم تطبيق الهوية عبر القنوات',
+  'Own brand portfolio strategy':
+    'تولَّ استراتيجية محفظة العلامات',
+  'Sit on the executive team shaping company strategy':
+    'اجلس في الفريق التنفيذي الذي يشكّل استراتيجية الشركة',
+  // --- Product marketing, below the fold --------------------------------
+  'Own positioning, messaging and the narrative sales uses with customers':
+    'يتولّى مكانة المنتج ورسائله والرواية التي تستخدمها المبيعات مع العملاء',
+  'Turn customer and market insight into positioning changes':
+    'يحوّل رؤى العملاء والسوق إلى تغييرات في المكانة',
+  'Plan and run product launches, including enablement for sales and support':
+    'يخطّط لإطلاق المنتجات ويديره، بما فيه تمكين المبيعات والدعم',
+  'Build competitive intelligence and keep the team honest about it':
+    'يبني معرفة بالمنافسين ويبقي الفريق صادقاً بشأنها',
+  'Define the ideal customer profile and the proof points that support it':
+    'يحدّد ملف العميل الأمثل ونقاط الإثبات التي تسنده',
+  'Repositioning a product that was not selling':
+    'إعادة تموضع منتج لم يكن يُباع',
+  'Explaining a product to a customer in one sentence':
+    'شرح منتج لعميل في جملة واحدة',
+  'A launch that missed its target and what you learned':
+    'إطلاق لم يبلغ هدفه وما تعلّمته',
+  'How you gathered insight without a large research budget':
+    'كيف جمعت رؤى بميزانية بحث صغيرة',
+  'Own positioning and messaging for one product line':
+    'تولَّ المكانة والرسائل لخط منتجات واحد',
+  'Support launches and build the enablement kit':
+    'ادعم الإطلاقات وابنِ حزمة التمكين',
+  'Own product marketing for a portfolio':
+    'تولَّ تسويق المنتج لمحفظة منتجات',
+  'Run launches end to end including the field work':
+    'أدر الإطلاقات من طرف إلى طرف بما فيها العمل الميداني',
+  'Own the go-to-market strategy across the portfolio':
+    'تولَّ استراتيجية الإطلاق إلى السوق عبر المحفظة',
+  'Lead the product marketing team and its practice':
+    'قُد فريق تسويق المنتج وممارسته',
+  // --- Credential glosses: the name stays Latin, the note is Arabic ------
+  'Nursing registration (mandatory)':
+    'تسجيل التمريض (إلزامي)',
+  'Pharmacy Technician Registration (mandatory)':
+    'تسجيل فني الصيدلة (إلزامي)',
+  'Teaching registration (mandatory)':
+    'تسجيل المعلمين (إلزامي)',
+  'Safeguarding & Child Protection':
+    'حماية الطفل والوقاية من الأذى',
+  'First Aid':
+    'الإسعاف الأولي',
+  'First Aid / CPR':
+    'الإسعاف الأولي والإنعاش القلبي الرئوي',
+  'Clinical Simulation':
+    'المحاكاة السريرية',
+  'Subject specialism certification':
+    'شهادة تخصص في المادة',
+  'Facilitation skills certificate':
+    'شهادة مهارات التيسير',
+  'Coaching certification':
+    'شهادة تدريب فردي',
+  'Teaching qualification (e.g. PGCE / B.Ed)':
+    'مؤهل تعليمي (مثل PGCE أو B.Ed)',
+  'Teaching qualification (PGCE / B.Ed)':
+    'مؤهل تعليمي (PGCE أو B.Ed)',
+  'SENCO / Designated Safeguarding Lead':
+    'SENCO أو مسؤول حماية معتمد',
+  'Specialty certification (e.g. CEN, CCRN)':
+    'شهادة تخصص (مثل CEN وCCRN)',
+  'Health Information Management credential (RHIT)':
+    'اعتماد إدارة معلومات الصحة (RHIT)',
+  'MPH (Master of Public Health)':
+    'MPH (ماجستير صحة عامة)',
+  'Chartered Engineer (CEng / MICE)':
+    'مهندس معتمد (CEng / MICE)',
+  'CDM Regulations training':
+    'تدريب على لوائح CDM',
+  'GRC tools certification':
+    'شهادة أدوات GRC',
+  'CIA (in progress)':
+    'CIA (قيد الإنجاز)',
+  'CPA (US)':
+    'CPA (أمريكي)',
+  'CPC (Medical Coding)':
+    'CPC (الترميز الطبي)',
+  'CRMP (Compliance & Risk Management)':
+    'CRMP (الامتثال وإدارة المخاطر)',
+  'Royal Statistical Society accreditation':
+    'اعتماد الجمعية الإحصائية الملكية',
+  'Paralegal Diploma':
+    'دبلوم مساعد قانوني',
+  'SFE (Solicitors for the Future) certificate':
+    'شهادة SFE (المحامون من أجل المستقبل)',
+  'AAT Bookkeeping Level 1/2':
+    'AAT لمسك الدفاتر، المستوى 1/2',
+  'IEEE Membership':
+    'عضوية IEEE',
+  'Registered Medical Assistant (RMA)':
+    'RMA (مساعد طبي مسجّل)',
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
   'Core skills': 'المهارات الأساسية',
