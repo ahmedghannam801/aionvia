@@ -120,7 +120,7 @@ export const CareerAnalysisView: React.FC<CareerAnalysisViewProps> = ({ onNaviga
               {targetRole?.category ?? ''} {targetRole?.level ? `· ${targetRole.level} ${t('Level')}` : ''}
             </div>
             <div className="text-xs text-[var(--text-muted)] pt-1">
-              {t('Salary Expectation:')} <span className="font-mono text-[var(--color-success-strong)]">{targetRole?.salaryRange?.split(' ')[0] ?? '—'}</span>
+              {t('Salary Expectation:')} <span className="font-mono text-[var(--color-success-strong)]">{targetRole ? t(targetRole.salaryRange).split(' ')[0] : '—'}</span>
             </div>
           </div>
         </div>

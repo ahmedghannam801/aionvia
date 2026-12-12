@@ -1094,7 +1094,7 @@ export const LearningCenterView: React.FC = () => {
                   <option value="all">{t('All target roles')}</option>
                   {roleOptions.map((role) => (
                     <option key={role.id} value={role.id}>
-                      {role.title}
+                      {t(role.title)}
                     </option>
                   ))}
                 </select>

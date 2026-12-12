@@ -116,8 +116,8 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
               </div>
 
               <div className="space-y-1.5 text-xs text-[var(--text-secondary)]">
-                <div><strong>{t('Salary:')}</strong> <span className="font-mono text-[var(--color-success-strong)]">{selectedRole.salaryRange}</span></div>
-                <div><strong>{t('Experience:')}</strong> {selectedRole.experienceExpectation}</div>
+                <div><strong>{t('Salary:')}</strong> <span className="font-mono text-[var(--color-success-strong)]">{t(selectedRole.salaryRange)}</span></div>
+                <div><strong>{t('Experience:')}</strong> {t(selectedRole.experienceExpectation)}</div>
               </div>
 
               <div className="space-y-1.5 pt-2 border-t border-[var(--border-subtle)]">
@@ -169,8 +169,8 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
               </div>
 
               <div className="space-y-1.5 text-xs text-[var(--text-secondary)]">
-                <div><strong>{t('Salary:')}</strong> <span className="font-mono text-[var(--color-success-strong)]">{compareRole.salaryRange}</span></div>
-                <div><strong>{t('Experience:')}</strong> {compareRole.experienceExpectation}</div>
+                <div><strong>{t('Salary:')}</strong> <span className="font-mono text-[var(--color-success-strong)]">{t(compareRole.salaryRange)}</span></div>
+                <div><strong>{t('Experience:')}</strong> {t(compareRole.experienceExpectation)}</div>
               </div>
 
               <div className="space-y-1.5 pt-2 border-t border-[var(--border-subtle)]">
@@ -225,7 +225,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
                     <div className="flex items-start justify-between">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-[var(--text-primary)]">{role.title}</span>
+                          <span className="font-bold text-sm text-[var(--text-primary)]">{t(role.title)}</span>
                           {isCurrentTarget && (
                             <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[var(--accent-primary)] text-[var(--color-on-primary)]">
                               {t('Primary')}
@@ -260,7 +260,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
                     </p>
 
                     <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)]/70 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-                      <span className="font-mono text-[var(--color-success-strong)]">{role.salaryRange.split(' ')[0]}</span>
+                      <span className="font-mono text-[var(--color-success-strong)]">{t(role.salaryRange).split(' ')[0]}</span>
                       <span className="hover:text-[var(--color-primary-text)] font-medium">{t('Inspect Specification →')}</span>
                     </div>
                   </StaggerItem>
@@ -304,7 +304,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
               <div className="flex flex-wrap gap-4 pt-2 text-xs text-[var(--text-secondary)]">
                 <div>
                   <span className="font-semibold text-[var(--text-primary)]">{t('Salary Expectation:')}</span>{' '}
-                  <span className="font-mono text-[var(--color-success-strong)]">{selectedRole.salaryRange}</span>
+                  <span className="font-mono text-[var(--color-success-strong)]">{t(selectedRole.salaryRange)}</span>
                 </div>
                 <div>
                   <span className="font-semibold text-[var(--text-primary)]">{t('Experience Expected:')}</span> {selectedRole.experienceExpectation}

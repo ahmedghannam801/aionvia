@@ -370,7 +370,7 @@ const RoadmapPanel: React.FC = () => {
     >
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-          {role.title}
+          {t(role.title)}
         </span>
         <span className="font-mono text-[10px] text-[var(--text-muted)]">
           {plan.summary.totalTasks} {t('Tasks')} · {plan.summary.estimatedHours}h
@@ -499,7 +499,7 @@ const LearningPanel: React.FC = () => {
       {/* The gaps the ranking comes from. */}
       <div className="mt-4">
         <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-          {t('Recommended for You')} — {role.title}
+          {t('Recommended for You')} — {t(role.title)}
         </div>
         <ul className="mt-2 space-y-1.5">
           {gaps.slice(0, 4).map((gap) => (

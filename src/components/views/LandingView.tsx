@@ -698,13 +698,13 @@ const navLinks = [
                   />
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-base font-bold text-[var(--text-primary)]">{role.title}</h3>
+                      <h3 className="text-base font-bold text-[var(--text-primary)]">{t(role.title)}</h3>
                       <div className="text-xs text-[var(--text-muted)]">
                         {role.category} · {role.level}
                       </div>
                     </div>
                     <span className="shrink-0 rounded bg-[var(--color-success-surface)] px-2 py-0.5 font-mono text-xs font-medium text-[var(--color-success-strong)]">
-                      {role.salaryRange.startsWith('$') ? role.salaryRange.split(' ')[0] : t('Varies')}
+                      {role.salaryRange.startsWith('$') ? t(role.salaryRange).split(' ')[0] : t('Varies')}
                     </span>
                   </div>
 
