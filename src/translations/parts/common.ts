@@ -176,4 +176,5 @@ export const commonAr: Record<string, string> = {
   'Close menu': 'إغلاق القائمة',
   'Previous step': 'الخطوة السابقة',
   'Next step': 'الخطوة التالية',
+  'mins': 'دقيقة',
 };

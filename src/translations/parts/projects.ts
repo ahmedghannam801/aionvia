@@ -17,7 +17,7 @@ export const projectsAr: Record<string, string> = {
   "Live Demo URL (Optional)": "رابط المعاينة المباشرة (اختياري)",
   "GitHub Repo URL (Optional)": "رابط مستودع غيت هَب (اختياري)",
   "Skills / Technologies (comma separated)": "المهارات / التقنيات (مفصولة بفواصل)",
-  "Architected real-time WebSocket protocol...\\nAchieved 99.9% test coverage...": "بناء بروتوكول اتصال فوري WebSocket...\\nتحقيق تغطية اختبارات بنسبة 99.9%...",
+  "Architected real-time WebSocket protocol...\nAchieved 99.9% test coverage...": "بناء بروتوكول اتصال فوري WebSocket...\nتحقيق تغطية اختبارات بنسبة 99.9%...",
   "Responsibilities & Achievements (one per line)": "المسؤوليات والإنجازات (سطر لكل عنصر)",
   "Completion Date": "تاريخ الإنجاز",
   "e.g. Lead Engineer": "مثال: المهندس الرئيسي",

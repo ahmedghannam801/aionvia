@@ -8,9 +8,9 @@
 export const volunteerAr: Record<string, string> = {
   "Leadership, Public Speaking, Conflict Resolution, Event Planning": "القيادة، التحدث أمام الجمهور، حل النزاعات، تنظيم الفعاليات",
   "Skills Demonstrated (comma separated)": "المهارات المكتسبة (مفصولة بفواصل)",
-  "Recruited and trained 50+ members\\nIncreased outreach engagement by 40%...": "استقطبت ودربت أكثر من 50 عضواً\\nزادت نسبة التفاعل بنسبة 40%...",
+  "Recruited and trained 50+ members\nIncreased outreach engagement by 40%...": "استقطبت ودربت أكثر من 50 عضواً\nزادت نسبة التفاعل بنسبة 40%...",
   "Key Achievements (one per line)": "الإنجازات الرئيسية (سطر لكل عنصر)",
-  "Supervised team of 20 volunteers\\nOrganized community outreach campaign...": "أشرفت على فريق من 20 متطوعاً\\nنظمت حملة توعية مجتمعية...",
+  "Supervised team of 20 volunteers\nOrganized community outreach campaign...": "أشرفت على فريق من 20 متطوعاً\nنظمت حملة توعية مجتمعية...",
   "Key Responsibilities (one per line)": "المسؤوليات الرئيسية (سطر لكل عنصر)",
   "Summary of the mission and your contribution...": "ملخص المهمة ومساهمتك فيها...",
   "Description / Summary": "الوصف / الملخص",

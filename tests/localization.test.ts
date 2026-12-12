@@ -17,6 +17,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import { AR_STRINGS, missingArabicStrings } from '../src/translations/sourceStrings.ts';
+import { literalsIn } from '../scripts/lib/arabicCoverage.mjs';
 
 const SRC = join(import.meta.dirname, '..', 'src');
 
@@ -34,32 +35,29 @@ function collectSourceFiles(directory: string): string[] {
   return files;
 }
 
-/** The source strings passed to `t(...)` across the application. */
+/**
+ * The source strings passed to `t(...)` across the application.
+ *
+ * The scan and the unescaping live in `scripts/lib/arabicCoverage.mjs` so the
+ * build-time check and this test read the same strings. They used to carry a
+ * copy each, and the copies drifted: this one decoded `\uXXXX` but not `\n`,
+ * so three strings with a line break in them were looked up with a backslash
+ * in the key and reported missing while the page rendered them in Arabic.
+ */
 function collectTranslatableSources(): string[] {
   const sources = new Set<string>();
-  const pattern = /\bt\(\s*'((?:[^'\\]|\\.)*)'/g;
 
   for (const file of collectSourceFiles(SRC)) {
     const text = readFileSync(file, 'utf8');
-    for (const match of text.matchAll(pattern)) {
-      // The captured text is the raw source literal, so the escapes are
-      // still in it. The runtime key is the unescaped value, which is what
-      // the catalogue is keyed by.
-      //
-      // A unicode escape is a key like any other: the catalogue holds the
-      // character itself, so the escape has to be decoded here as well, or
-      // the string is reported as missing while the page renders it
-      // correctly.
-      const value = match[1]
-        .replace(/\\'/g, "'")
-        .replace(/\\\\/g, '\\')
-        .replace(/\\u([0-9a-fA-F]{4})/g, (_match, hex: string) =>
-          String.fromCharCode(parseInt(hex, 16))
-        );
-      if (!value) continue;
+    for (const value of literalsIn(text)) {
       // A legacy catalogue key is handled by the keyed translation object,
       // not by the source-string catalogue.
       if (/^[a-z][A-Za-z0-9]*$/.test(value) && !value.includes(' ')) {
+        continue;
+      }
+      // A token with no letters in it is not prose: `_` stands for an empty
+      // value, and `{percent}%` is a placeholder the component fills in.
+      if (!/\p{L}/u.test(value)) {
         continue;
       }
       sources.add(value);

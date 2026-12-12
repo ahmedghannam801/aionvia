@@ -100,4 +100,8 @@ export const interviewsAr: Record<string, string> = {
   'average of': 'متوسط',
   'interviews': 'مقابلات',
   'Mock interview': 'مقابلة تجريبية',
+  // The sentence that opens the technical round. It was shown in English
+  // inside the Arabic interface, cut off mid-sentence.
+  "Great. Now let's move to the Technical interview. The next questions are specific to":
+    'تمام. ننتقل الآن إلى المقابلة التقنية. الأسئلة التالية خاصة بـ',
 };

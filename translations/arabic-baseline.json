@@ -1,10 +1,4 @@
 {
-  "src/components/copilot/CopilotDrawer.tsx": [
-    "Today\\'s Next Step"
-  ],
-  "src/components/cv/JobDescriptionPanel.tsx": [
-    "Skills In The Job\\'s Order"
-  ],
   "src/components/layout/AppShell.tsx": [
     "Aionvia"
   ],
@@ -14,32 +8,17 @@
   "src/components/views/ApplicationsView.tsx": [
     "ATS"
   ],
-  "src/components/views/DashboardView.tsx": [
-    "Where the target role\\u2019s skills actually stand."
-  ],
-  "src/components/views/InterviewsView.tsx": [
-    "Great. Now let's move to the Technical interview. The next questions are specific to"
-  ],
   "src/components/views/JobDiscoveryView.tsx": [
     "{percent}%"
   ],
   "src/components/views/LandingView.tsx": [
-    "Aionvia",
-    "Aionvia helps you discover where you\\u2019re going, what you\\u2019re missing, and what to do next \\u2014 from your first skill to your next opportunity."
+    "Aionvia"
   ],
   "src/components/views/LearningCenterView.tsx": [
     "_"
   ],
-  "src/components/views/MyCareerView.tsx": [
-    "What\\'s Blocking You?"
-  ],
   "src/components/views/ProfileView.tsx": [
-    "CERT-12345",
-    "Click \\'Generate New Draft\\' or edit your summary text...",
-    "What You\\'re Building",
-    "What You\\'re Missing",
-    "Where You\\'re Applying",
-    "Where You\\'re Going"
+    "CERT-12345"
   ],
   "src/components/views/PublicProfileView.tsx": [
     "Aionvia"
@@ -49,9 +28,6 @@
   ],
   "src/components/views/SettingsView.tsx": [
     "Aionvia"
-  ],
-  "src/components/views/SkillAssessmentView.tsx": [
-    "mins"
   ],
   "src/components/views/SkillsCenterView.tsx": [
     "_"
