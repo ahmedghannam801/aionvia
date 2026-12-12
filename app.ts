@@ -8499,6 +8499,7 @@ app.get('/404', (_req: Request, res: Response) => {
 });
 
 app.get('/about', publicPageHandler);
+app.get('/about/ar', publicPageHandler);
 // The answers page: the questions a person types before they know the
 // product's name. Server-rendered like the documents above, so a crawler or
 // an assistant reads the answers instead of the application shell.

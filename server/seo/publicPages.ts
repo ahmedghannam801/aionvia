@@ -997,65 +997,152 @@ function appLink(href: string, label: string, secondary = false): string {
 /* -------------------------------------------------------------------------- */
 
 /** The about page. */
-function buildAboutPage(): PublicPage {
-  const path = '/about';
-  const description =
-    'Aionvia is an AI-powered career operating system: goals, skills, roadmaps, CVs, job applications, interview practice, learning resources and volunteering opportunities in one bilingual workspace.';
+function buildAboutPage(language: Language = 'en'): PublicPage {
+  const ar = language === 'ar';
+  const path = ar ? '/about/ar' : '/about';
+  const description = ar
+    ? 'Aionvia نظام تشغيل مهني مدعوم بالذكاء الاصطناعي: الأهداف والمهارات وخارطات الطريق والسير الذاتية والتقديم على الوظائف والتدريب على المقابلات ومصادر التعلّم وفرص التطوّع في مساحة عمل واحدة بلغتين.'
+    : 'Aionvia is an AI-powered career operating system: goals, skills, roadmaps, CVs, job applications, interview practice, learning resources and volunteering opportunities in one bilingual workspace.';
+
+  const cards = ar
+    ? [
+        [
+          'الأهداف وتهيئة المسار',
+          'حدّد الوظيفة المستهدفة والمجال والمستوى الذي تسعى إليه، وتبقي المنصة كل خطوة لاحقة مرتبطة بهذا الاختيار.',
+        ],
+        [
+          'المهارات وتحليل الفجوات',
+          'سجّل ما تجيده الآن، وقارنه بما تطلبه الوظيفة، وأبصر الفجوة التي تستحق الإغلاق فعلًا.',
+        ],
+        [
+          'خارطات الطريق',
+          'خطة على مراحل من المهارات والمشاريع والمعالم تنقلك من حيث أنت إلى حيث تريد.',
+        ],
+        [
+          'استوديو السيرة الذاتية',
+          'ابنِ سيرتك وخصّصها وافحصها مقابل وصف وظيفة حقيقي، مع تحليل ATS وسجل إصدارات.',
+        ],
+        [
+          'التقديم والمقابلات',
+          'تابع كل تقديم في مراحله وتدرّب بخطة مقابلة منظمة للوظيفة التي تسعى إليها.',
+        ],
+        [
+          'التعلّم والتطوّع',
+          'دليل مختار من الدورات المطابقة لفجواتك، مع فرص تطوّع تغلقها عمليًا.',
+        ],
+      ]
+    : [
+        [
+          'Goals and career setup',
+          'Define the target role, the domain and the level you are aiming at, and the platform keeps every later step tied to that choice.',
+        ],
+        [
+          'Skills and gap analysis',
+          'Record what you can already do, compare it with what the role expects, and see the gap that is actually worth closing.',
+        ],
+        [
+          'Roadmaps',
+          'A phased plan of the skills, projects and milestones that take you from where you are to where you want to be.',
+        ],
+        [
+          'CV studio',
+          'Build, tailor and check a CV against a real job description, with ATS analysis and version history.',
+        ],
+        [
+          'Applications and interviews',
+          'Track every application through its stages and practise with a structured interview plan for the role you are chasing.',
+        ],
+        [
+          'Learning and volunteering',
+          'A curated catalogue of courses matched to your gaps, plus volunteering opportunities that close them in practice.',
+        ],
+      ];
 
   const body = `      <section class="hero">
-        <h1>About ${escapeHtml(SITE_NAME)}</h1>
+        <p class="meta"><a href="${ar ? '/about' : '/about/ar'}" hreflang="${
+          ar ? 'en' : 'ar'
+        }" lang="${ar ? 'en' : 'ar'}">${ar ? 'English' : 'العربية'}</a></p>
+        <h1>${ar ? `عن ${escapeHtml(SITE_NAME)}` : `About ${escapeHtml(SITE_NAME)}`}</h1>
         <p class="lede">${escapeHtml(description)}</p>
       </section>
 
       <section>
-        <h2>What the platform does</h2>
-        <p>Most career decisions are made in fragments: a goal in one place, a CV in another, a course bookmarked somewhere else, and a list of jobs that never becomes a plan. ${escapeHtml(
-          SITE_NAME
-        )} puts the whole journey in one place and keeps it connected, so each step is grounded in what you have already done rather than in generic advice.</p>
+        <h2>${ar ? 'ما تفعله المنصة' : 'What the platform does'}</h2>
+        <p>${
+          ar
+            ? `تُتخذ معظم القرارات المهنية أشلاءً: هدف هنا، وسيرة ذاتية هناك، ودورة محفوظة في مكان آخر، وقائمة وظائف لا تصير خطة أبدًا. تجمع ${escapeHtml(
+                SITE_NAME
+              )} الرحلة كلها في مكان واحد وتبقيها مترابطة، فتستند كل خطوة إلى ما أنجزته فعلًا لا إلى نصيحة عامة.`
+            : `Most career decisions are made in fragments: a goal in one place, a CV in another, a course bookmarked somewhere else, and a list of jobs that never becomes a plan. ${escapeHtml(
+                SITE_NAME
+              )} puts the whole journey in one place and keeps it connected, so each step is grounded in what you have already done rather than in generic advice.`
+        }</p>
         <div class="grid">
-          <div class="card"><h3>Goals and career setup</h3><p>Define the target role, the domain and the level you are aiming at, and the platform keeps every later step tied to that choice.</p></div>
-          <div class="card"><h3>Skills and gap analysis</h3><p>Record what you can already do, compare it with what the role expects, and see the gap that is actually worth closing.</p></div>
-          <div class="card"><h3>Roadmaps</h3><p>A phased plan of the skills, projects and milestones that take you from where you are to where you want to be.</p></div>
-          <div class="card"><h3>CV studio</h3><p>Build, tailor and check a CV against a real job description, with ATS analysis and version history.</p></div>
-          <div class="card"><h3>Applications and interviews</h3><p>Track every application through its stages and practise with a structured interview plan for the role you are chasing.</p></div>
-          <div class="card"><h3>Learning and volunteering</h3><p>A curated catalogue of courses matched to your gaps, plus volunteering opportunities that close them in practice.</p></div>
+${cards.map(([heading, text]) => `          <div class="card"><h3>${escapeHtml(heading)}</h3><p>${escapeHtml(text)}</p></div>`).join('\n')}
         </div>
       </section>
 
       <section>
-        <h2>Built for the next step, in the language you think in</h2>
-        <p>The interface is bilingual: English and Arabic, in both reading directions, with right-to-left layout handled properly rather than as an afterthought. The AI guidance runs in the language you choose and is grounded in your own record — the role you are targeting, the skills you have, the roadmap you are following — rather than in a generic answer to a generic question.</p>
+        <h2>${
+          ar
+            ? 'مبنية للخطوة التالية، باللغة التي تفكّر بها'
+            : 'Built for the next step, in the language you think in'
+        }</h2>
+        <p>${
+          ar
+            ? 'الواجهة بلغتين: العربية والإنجليزية، في اتجاهي القراءة، مع تخطيط من اليمين إلى اليسار معالَج كما ينبغي لا كفكرة لاحقة. ويعمل الإرشاد بالذكاء الاصطناعي باللغة التي تختارها، ويستند إلى سجلك أنت — الوظيفة التي تستهدفها، والمهارات التي تملكها، وخارطة الطريق التي تتبعها — لا إلى إجابة عامة لسؤال عام.'
+            : 'The interface is bilingual: English and Arabic, in both reading directions, with right-to-left layout handled properly rather than as an afterthought. The AI guidance runs in the language you choose and is grounded in your own record — the role you are targeting, the skills you have, the roadmap you are following — rather than in a generic answer to a generic question.'
+        }</p>
       </section>
 
       <section>
-        <h2>Open the catalogue</h2>
-        <p>The career, learning and volunteering catalogues are public. You can read them without an account, and the platform itself will build a plan around them once you sign in.</p>
+        <h2>${ar ? 'افتح الكتالوج' : 'Open the catalogue'}</h2>
+        <p>${
+          ar
+            ? 'كتالوجات المسارات والتعلّم والتطوّع متاحة للجميع. تقرأها دون حساب، وتبني المنصة نفسها خطة حولها بعد أن تسجّل الدخول.'
+            : 'The career, learning and volunteering catalogues are public. You can read them without an account, and the platform itself will build a plan around them once you sign in.'
+        }</p>
         <div class="cta">
-          ${appLink('/careers', 'Browse career roles')}
-          ${appLink('/learning', 'Browse learning resources')}
-          ${appLink('/opportunities', 'Browse opportunities & activities')}
+          ${appLink(ar ? '/careers/ar' : '/careers', ar ? 'تصفّح المسارات المهنية' : 'Browse career roles')}
+          ${appLink(ar ? '/learning/ar' : '/learning', ar ? 'تصفّح مصادر التعلّم' : 'Browse learning resources')}
+          ${appLink(
+            ar ? '/opportunities/ar' : '/opportunities',
+            ar ? 'تصفّح الفرص والأنشطة' : 'Browse opportunities & activities'
+          )}
         </div>
       </section>`;
 
+  const home = ar ? 'الرئيسية' : 'Home';
+  const aboutLabel = ar ? 'عن المنصة' : 'About';
+
   return {
     path,
-    title: `About ${SITE_NAME} — Your AI Career Operating System`,
+    ...(ar ? { language, ...arabicNavigation() } : {}),
+    title: ar
+      ? `عن ${SITE_NAME} — نظام تشغيل مسارك المهني`
+      : `About ${SITE_NAME} — Your AI Career Operating System`,
     description,
     body,
     jsonLd: [
       organizationSchema(),
-      webPageSchema({ name: `About ${SITE_NAME}`, description, path, hasBreadcrumb: true }),
+      webPageSchema({
+        name: ar ? `عن ${SITE_NAME}` : `About ${SITE_NAME}`,
+        description,
+        path,
+        hasBreadcrumb: true,
+        language,
+      }),
       breadcrumbSchema(
         [
-          { name: 'Home', path: '/' },
-          { name: 'About', path },
+          { name: home, path: '/' },
+          { name: aboutLabel, path },
         ],
         path
       ),
     ],
     breadcrumb: [
-      { name: 'Home', path: '/' },
-      { name: 'About', path: path },
+      { name: home, path: '/' },
+      { name: aboutLabel, path },
     ],
   };
 }
@@ -2332,6 +2419,7 @@ ${facts
  * document in its own right. It gets its pair when that text is supplied.
  */
 const BILINGUAL_PAIRS: Array<[string, string]> = [
+  ['/about', '/about/ar'],
   ['/careers', '/careers/ar'],
   ['/learning', '/learning/ar'],
   ['/opportunities', '/opportunities/ar'],
@@ -2413,7 +2501,9 @@ export async function resolvePublicPage(
 
   let page: PublicPage | null = null;
 
-  if (path === '/about') {
+  if (path === '/about/ar') {
+    page = buildAboutPage('ar');
+  } else if (path === '/about') {
     page = buildAboutPage();
   } else if (path === '/terms') {
     page = buildTermsPage();

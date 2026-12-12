@@ -26,7 +26,8 @@ describe('the alternates between the two languages', () => {
   });
 
   test('a page with no twin says nothing', () => {
-    assert.equal(alternatesFor('/about'), undefined);
+    // The terms are published in English only, by design.
+    assert.equal(alternatesFor('/terms'), undefined);
   });
 });
 

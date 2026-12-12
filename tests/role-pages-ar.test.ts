@@ -237,3 +237,24 @@ describe('the Arabic record pages', () => {
     assert.match(source, /app\.get\('\/opportunities\/:id\/ar', publicPageHandler\)/);
   });
 });
+
+describe('the Arabic about page', () => {
+  test('is Arabic and names its English twin', async () => {
+    const page = await resolvePublicPage('/about/ar');
+    assert.ok(page, 'no page at /about/ar');
+    const html = page!.html;
+    assert.match(html, /<html lang="ar"/);
+    assert.match(html, /<h1>عن Aionvia<\/h1>/);
+    assert.match(html, /<h2>ما تفعله المنصة<\/h2>/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/aionvia\.site\/about\/ar" \/>/);
+    assert.match(html, /hreflang="en" href="https:\/\/aionvia\.site\/about"/);
+    assert.deepEqual(alternatesFor('/about'), [
+      { hreflang: 'en', path: '/about' },
+      { hreflang: 'ar', path: '/about/ar' },
+      { hreflang: 'x-default', path: '/about' },
+    ]);
+    const english = await resolvePublicPage('/about');
+    assert.match(english!.html, /<h1>About Aionvia<\/h1>/);
+    assert.match(english!.html, /hreflang="ar" href="https:\/\/aionvia\.site\/about\/ar"/);
+  });
+});

@@ -57,6 +57,7 @@ export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
   const entries: SitemapEntry[] = [
     { path: '/', priority: 1.0, changefreq: 'weekly' },
     { path: '/about', priority: 0.7, changefreq: 'monthly' },
+    { path: '/about/ar', priority: 0.7, changefreq: 'monthly' },
     { path: '/answers', priority: 0.8, changefreq: 'monthly' },
     { path: '/answers/ar', priority: 0.8, changefreq: 'monthly' },
     { path: '/faq', priority: 0.8, changefreq: 'monthly' },
