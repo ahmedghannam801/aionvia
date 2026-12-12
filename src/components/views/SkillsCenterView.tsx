@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, CheckCircle2, X, Target } from 'lucide-react';
+import { Plus, CheckCircle2, X, Target, ShieldCheck } from 'lucide-react';
 import { useCareer } from '../../context/CareerContext';
 import { SKILL_CATEGORIES } from '../../lib/routing';
 import { useRouteParam } from '../../lib/useRouteParams';
@@ -17,6 +17,7 @@ import {
 import { explainGapTranslated } from '../../lib/gapExplanation';
 import { cvReadinessFromVersions, skillProofFromSource } from '../../../shared/careerMetrics';
 import { WhyWeRecommend } from '../ui/WhyWeRecommend';
+import { levelNameFor, passedAssessment } from '../../../shared/assessment';
 import { useToast } from '../toast/ToastProvider';
 import { isSkillSectionHeader } from '../../../shared/cvDedupe';
 
@@ -272,6 +273,17 @@ export const SkillsCenterView: React.FC = () => {
             const gapEntry = gapAnalysis?.byName.get(normalizeSkillName(skill.name));
             const priority = gapEntry?.priority;
             const evidenceRec = skillEvidence[skill.name.toLowerCase()];
+            /**
+             * The badge a passed skill check earned.
+             *
+             * It sits beside the skill's name, not in a detail panel, because
+             * the point of the badge is to answer "did anyone check this?" at
+             * a glance. The level in the badge is the level the check
+             * measured, so it can never disagree with the result screen.
+             */
+            const assessedLevel = evidenceRec?.assessedLevel ?? null;
+            const assessedPassed =
+              assessedLevel !== null && passedAssessment(evidenceRec?.assessmentScore ?? 0);
 
             return (
               <div
@@ -291,6 +303,26 @@ export const SkillsCenterView: React.FC = () => {
                         }`}
                       >
                         {t(priority)}
+                      </span>
+                    )}
+                    {assessedLevel !== null && (
+                      <span
+                        data-skill-badge={assessedPassed ? 'verified' : 'checked'}
+                        title={
+                          assessedPassed
+                            ? t('Measured by a skill check')
+                            : t('Measured by a skill check, below the 60% badge line')
+                        }
+                        className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
+                          assessedPassed
+                            ? 'bg-[var(--color-success-surface)] text-[var(--color-success-strong)]'
+                            : 'bg-[var(--surface-secondary)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        <ShieldCheck className="h-3 w-3" />
+                        {assessedPassed
+                          ? t('Verified {level}').replace('{level}', t(levelNameFor(assessedLevel)))
+                          : t('Checked — {level}').replace('{level}', t(levelNameFor(assessedLevel)))}
                       </span>
                     )}
                     {skill.evidenceIds.length > 0 && (

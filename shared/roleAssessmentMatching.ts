@@ -3,6 +3,15 @@ import { normalizeSkillKey } from './skillNormalizer.ts';
 export interface AssessmentSkillDescriptor {
   skillName: string;
   aliases?: readonly string[];
+  /**
+   * The catalogue skills the check measures, when it declares them.
+   *
+   * A declaration is authoritative: it is the same list the finished result is
+   * written against, so a check can only appear for a role whose requirement
+   * it will actually move. The name relation below is the fallback for checks
+   * that declare nothing.
+   */
+  covers?: readonly string[];
 }
 
 /**
@@ -112,6 +121,16 @@ export function assessmentsForRole<T extends AssessmentSkillDescriptor>(
   if (roleIds.length === 0) return [];
 
   return assessments.filter((assessment) => {
+    // A check that says which catalogue skills it measures is matched on that
+    // declaration alone. It is the same list its result is written against, so
+    // a role can never be shown a check whose score would not count for it.
+    const declared = (assessment.covers ?? [])
+      .map((name) => canonicalSkillId(name))
+      .filter((id) => id.length > 0);
+    if (declared.length > 0) {
+      return roleIds.some((roleId) => declared.includes(roleId));
+    }
+
     const assessmentIds = [assessment.skillName, ...(assessment.aliases ?? [])]
       .map((name) => canonicalSkillId(name))
       .filter((id) => id.length > 0);
@@ -121,3 +140,4 @@ export function assessmentsForRole<T extends AssessmentSkillDescriptor>(
     );
   });
 }
+

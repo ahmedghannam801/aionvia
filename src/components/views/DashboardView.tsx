@@ -21,6 +21,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useCareer } from '../../context/CareerContext';
+import { SkillCheckInvite } from '../skills/SkillCheckInvite';
 import { buildRouteHash } from '../../lib/routing';
 import { isAtsAnalysisForRole } from '../../../shared/atsAnalysis';
 import { computeCareerMetrics, cvReadinessFromVersions, toMetricSkills, type CareerJourneyStage } from '../../../shared/careerMetrics';
@@ -483,6 +484,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, onOpen
           </button>
         </section>
       )}
+
+      {/* The optional first skill check, offered once the setup is done and
+          the candidate has a plan to look at. It is a card, not a gate: the
+          product never waits on an answer, and "not now" closes it for good. */}
+      <SkillCheckInvite onStart={() => onNavigate('assessment')} />
 
       {/* SECTION 1 — YOUR CAREER OVERVIEW
           *

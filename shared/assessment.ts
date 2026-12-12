@@ -82,6 +82,63 @@ export const ASSESSMENT_RUBRIC: readonly RubricBand[] = [
   },
 ];
 
+/**
+ * The plain name of a level.
+ *
+ * "3/5" is a number the candidate has to translate. The product says the
+ * level in the words people actually use — Beginner, Intermediate, Advanced —
+ * and this is the one place that decides which word a level gets, so the
+ * result screen, the badge on the skill and the tests cannot disagree.
+ */
+export type AssessmentLevelName = 'Beginner' | 'Intermediate' | 'Advanced';
+
+export const ASSESSMENT_LEVEL_NAMES: Readonly<Record<number, AssessmentLevelName>> = {
+  1: 'Beginner',
+  2: 'Beginner',
+  3: 'Intermediate',
+  4: 'Advanced',
+  5: 'Advanced',
+};
+
+/** The plain name of a level, clamped to the scale. */
+export function levelNameFor(level: number): AssessmentLevelName {
+  const clamped = Math.max(1, Math.min(VERIFIED_MASTERY_LEVEL, Math.round(level)));
+  return ASSESSMENT_LEVEL_NAMES[clamped] ?? 'Beginner';
+}
+
+/**
+ * The score a check has to reach to earn the badge.
+ *
+ * A badge says "this level was measured, not claimed". A score below 60% is a
+ * useful result — it is the starting point the roadmap builds from — but it is
+ * not a level anybody passed, so it earns no badge.
+ */
+export const ASSESSMENT_PASS_PERCENTAGE = 60;
+
+/** Whether a score is high enough to earn the verified badge. */
+export function passedAssessment(percentage: number): boolean {
+  return Number.isFinite(percentage) && percentage >= ASSESSMENT_PASS_PERCENTAGE;
+}
+
+/**
+ * The badge a passed check earns on the skill.
+ *
+ * It names the level the check actually measured, so a candidate reading
+ * "Verified Intermediate" knows exactly what was verified — and the wording
+ * stays inside the rubric's own promise: the check verified knowledge of that
+ * level, it did not certify mastery.
+ *
+ * The label is a template because the screens translate it: the level name is
+ * itself translated, so an Arabic interface reads "موثّق — متوسط" and not a
+ * half-English badge.
+ */
+export const VERIFIED_BADGE_LABEL = 'Verified {level}';
+
+/** The English form of the badge, for records that are not translated. */
+export function verifiedBadgeLabel(level: number): string {
+  return VERIFIED_BADGE_LABEL.replace('{level}', levelNameFor(level));
+}
+
 /** The level a diagnostic check alone can reach. */
 export const DIAGNOSTIC_CEILING = 4;
 
@@ -169,6 +226,42 @@ export function assessmentLevelExplanationValues(
     ceiling: String(DIAGNOSTIC_CEILING),
     mastery: String(VERIFIED_MASTERY_LEVEL),
   };
+}
+
+/* -------------------------------------------------------------------------- */
+/* When a new candidate is offered a check                                      */
+/* -------------------------------------------------------------------------- */
+
+/** What the product knows when it decides whether to offer a first check. */
+export interface SkillCheckInviteInput {
+  /** The guided setup is finished, so there is a role and a roadmap to look at. */
+  onboardingCompleted: boolean;
+  /** The candidate closed the offer once already. */
+  dismissed: boolean;
+  /** A target role is set, so a check can be matched to it. */
+  hasTargetRole: boolean;
+  /** A check has already measured at least one skill. */
+  hasAssessment: boolean;
+  /** How many checks match the candidate's role right now. */
+  availableChecks: number;
+}
+
+/**
+ * Whether to offer the optional first skill check.
+ *
+ * The offer is deliberately late and deliberately small. It appears only after
+ * setup is finished, only once, and only when there is a check that actually
+ * belongs to the role the candidate chose. Nothing in the product waits for an
+ * answer: skipping it closes the offer and changes nothing else.
+ */
+export function shouldOfferSkillCheck(input: SkillCheckInviteInput): boolean {
+  return (
+    input.onboardingCompleted &&
+    !input.dismissed &&
+    input.hasTargetRole &&
+    !input.hasAssessment &&
+    input.availableChecks > 0
+  );
 }
 
 /* -------------------------------------------------------------------------- */

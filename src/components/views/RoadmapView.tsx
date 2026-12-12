@@ -20,6 +20,7 @@ import {
   Target,
 } from 'lucide-react';
 import { useCareer } from '../../context/CareerContext';
+import { SkillCheckInvite } from '../skills/SkillCheckInvite';
 import { ROADMAP_STATUS_FILTERS } from '../../lib/routing';
 import { useRouteParam } from '../../lib/useRouteParams';
 import { isSafeExternalUrl } from '../../../shared/learningLinks';
@@ -655,6 +656,13 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({ onNavigate }) => {
           <span>{isUpdating ? t('Updating…') : t('Sync With Profile')}</span>
         </button>
       </div>
+
+      {/* Offered under the plan, not in front of it: the candidate has seen
+          the roadmap by the time this appears, and it costs them nothing to
+          ignore. */}
+      {onNavigate ? (
+        <SkillCheckInvite onStart={() => onNavigate('assessment')} />
+      ) : null}
 
       <RoadmapCommandCenter
         roleTitle={

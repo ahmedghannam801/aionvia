@@ -6,6 +6,24 @@
  */
 
 export const skillsAr: Record<string, string> = {
+  // The optional first skill check and the badge it earns.
+  'A short, optional skill check': 'فحص مهارة قصير، اختياري',
+  '{count} questions on {skill}, about {minutes} minutes. It measures your level instead of asking you to guess, and a pass puts a verified badge on that skill in your profile.':
+    '{count} أسئلة عن {skill}، حوالي {minutes} دقايق. بيقيس مستواك بدل ما يخليك تخمّن، ولو عدّيت بتظهر شارة موثّقة على المهارة دي في بروفايلك.',
+  'Optional. Nothing is locked if you skip it.': 'اختياري. مفيش حاجة مقفولة لو سيبته.',
+  'Start the check': 'ابدأ الفحص',
+  'Verified {level}': 'موثّق — {level}',
+  'Checked — {level}': 'تم الفحص — {level}',
+  'Not badged yet — 60% earns the badge': 'لسه من غير شارة — 60% بتجيب الشارة',
+  'Measured by a skill check': 'مقيس بفحص مهارة',
+  'Measured by a skill check, below the 60% badge line':
+    'مقيس بفحص مهارة، وتحت حد الشارة 60%',
+  'This level counts towards your {role} match: your skill gaps, and with them the opportunities matched to you, were recalculated from it.':
+    'المستوى ده بيدخل في مطابقة {role}: فجوات مهاراتك، ومعاها الفرص اللي بتتطابق معاك، اتحسبت من جديد على أساسه.',
+  'This skill is not one of your target role requirements, so your opportunity matches are unchanged.':
+    'المهارة دي مش من متطلبات الدور المستهدف، فمطابقة الفرص معاك ما اتغيرتش.',
+  'These are short diagnostic knowledge checks — five to eight questions, three to four minutes — not professional certifications. They place you on the 1-5 scale so your roadmap and readiness figures are measured against real evidence.':
+    'دي فحوص معرفية تشخيصية قصيرة — من 5 لـ 8 أسئلة في 3 أو 4 دقايق — مش شهادات مهنية. بتحدد مكانك على مقياس 1-5 علشان خريطتك ونسبة جاهزيتك تتحسب على دليل حقيقي.',
   'Meaning': 'المعنى',
   'No role-specific checks are available for this target role yet.': 'لا تتوفر اختبارات خاصة بهذا الدور المستهدف حتى الآن.',
   'Choose a target role to see matching assessments.': 'اختر دورًا مستهدفًا لعرض التقييمات المناسبة.',

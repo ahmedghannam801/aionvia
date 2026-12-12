@@ -135,8 +135,11 @@ describe('difficulty breakdown', () => {
 
 describe('the question catalogue', () => {
   const here = dirname(fileURLToPath(import.meta.url));
+  // The bank moved out of the screen and into its own data module, so that it
+  // can be read by a test without a browser. This reads the same questions the
+  // screen renders, from where they now live.
   const catalogue = readFileSync(
-    join(here, '..', 'src', 'components', 'views', 'SkillAssessmentView.tsx'),
+    join(here, '..', 'src', 'data', 'assessmentBank.ts'),
     'utf8'
   );
 
