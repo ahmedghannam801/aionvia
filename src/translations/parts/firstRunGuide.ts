@@ -183,4 +183,12 @@ export const firstRunGuideAr: Record<string, string> = {
   "Where You're Going": 'رايح فين',
   'Aionvia helps you discover where you’re going, what you’re missing, and what to do next — from your first skill to your next opportunity.':
     'أيونيفيا بتساعدك تعرف انت رايح فين، وناقصك إيه، وتعمل إيه بعد كده — من أول مهارة لحد فرصتك الجاية.',
+
+  // The paragraphs that were still raw text in the setup flow.
+  'Select the career persona that best matches your current life stage, and tell us your current title and where you are based.':
+    'اختار اللي يشبه وضعك دلوقتي، وقول لنا مسمّاك الحالي وانت مقيم فين.',
+  'A project and a volunteering stint are worth more on a CV than another certificate. Both are tracked here, and both feed your CV.':
+    'مشروع واحد وتطوع واحد بيفرقوا في السيرة أكتر من شهادة كمان. الاتنين بيتسجلوا هنا، والاتنين بيروحوا لسيرتك.',
+  'Assembled from the experience, skills, projects, volunteering and courses you have entered. Nothing is invented to fill a gap.':
+    'بتتبني من الخبرات والمهارات والمشاريع والتطوع والكورسات اللي انت دخّلتها. مفيش حاجة متألفة تملأ فراغ.',
 };

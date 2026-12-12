@@ -348,8 +348,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
                 {t('Where are you right now?')}
               </h2>
               <p className="text-sm text-[var(--text-secondary)]">
-                Select the career persona that best matches your current life stage, and tell us
-                your current title and where you are based.
+                {t("Select the career persona that best matches your current life stage, and tell us your current title and where you are based.")}
               </p>
             </div>
 
@@ -669,8 +668,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
                 {t('Prove it with work')}
               </h2>
               <p className="text-sm text-[var(--text-secondary)]">
-                A project and a volunteering stint are worth more on a CV than another
-                certificate. Both are tracked here, and both feed your CV.
+                {t("A project and a volunteering stint are worth more on a CV than another certificate. Both are tracked here, and both feed your CV.")}
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -725,8 +723,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
                 {t('Your CV, from your own data')}
               </h2>
               <p className="text-sm text-[var(--text-secondary)]">
-                Assembled from the experience, skills, projects, volunteering and courses you have
-                entered. Nothing is invented to fill a gap.
+                {t("Assembled from the experience, skills, projects, volunteering and courses you have entered. Nothing is invented to fill a gap.")}
               </p>
             </div>
             <BuiltCvPanel />
