@@ -8535,6 +8535,7 @@ app.get('/learning/course/:id', publicPageHandler);
 // The Arabic record page, a three-segment path the pattern above does not match.
 app.get('/learning/course/:id/ar', publicPageHandler);
 app.get('/learning/category/:slug', publicPageHandler);
+app.get('/learning/category/:slug/ar', publicPageHandler);
 app.get('/opportunities', publicPageHandler);
 app.get('/opportunities/:id', publicPageHandler);
 app.get('/opportunities/:id/ar', publicPageHandler);

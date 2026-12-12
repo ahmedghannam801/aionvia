@@ -1845,22 +1845,40 @@ ${categoryLinks}
 
 
 /** The page of one learning category. */
-function buildLearningCategoryPage(category: string, courses: PublicCourse[]): PublicPage {
-  const path = learningCategoryPath(category);
-  const description = `${courses.length} ${category} learning resources — courses, video playlists, tutorials and documentation you can start with today.`;
+function buildLearningCategoryPage(
+  category: string,
+  courses: PublicCourse[],
+  language: Language = 'en'
+): PublicPage {
+  const ar = language === 'ar';
+  const base = learningCategoryPath(category);
+  const path = ar ? `${base}/ar` : base;
+  const categoryName = learningCategoryLabel(category, language);
+  const description = ar
+    ? `${courses.length} مصدر تعلّم في ${categoryName} — دورات وقوائم فيديو وشروحات وتوثيق يمكنك البدء فيها اليوم.`
+    : `${courses.length} ${category} learning resources — courses, video playlists, tutorials and documentation you can start with today.`;
 
+  // The resource titles are names and stay in Latin; the level and the format
+  // around them read in Arabic.
   const cards = courses
     .map(
       (course) => `            <div class="card"><h3><a href="${escapeHtml(
-        coursePath(course.id)
+        ar ? `${coursePath(course.id)}/ar` : coursePath(course.id)
       )}">${escapeHtml(course.title)}</a></h3><p class="meta">${escapeHtml(course.provider)} · ${escapeHtml(
-        course.level
-      )} · ${escapeHtml(course.format.replace(/_/g, ' '))}</p></div>`
+        ar ? translate(course.level, 'ar') : course.level
+      )} · ${escapeHtml(
+        ar
+          ? COURSE_FORMAT_AR[course.format.replace(/_/g, ' ')] ?? ''
+          : course.format.replace(/_/g, ' ')
+      )}</p></div>`
     )
     .join('\n');
 
   const body = `      <section class="hero">
-        <h1>${escapeHtml(category)} learning resources</h1>
+        <p class="meta"><a href="${ar ? base : `${base}/ar`}" hreflang="${
+          ar ? 'en' : 'ar'
+        }" lang="${ar ? 'en' : 'ar'}">${ar ? 'English' : 'العربية'}</a></p>
+        <h1>${ar ? `مصادر ${escapeHtml(categoryName)}` : `${escapeHtml(category)} learning resources`}</h1>
         <p class="lede">${escapeHtml(description)}</p>
       </section>
 
@@ -1871,33 +1889,50 @@ ${cards}
       </section>
 
       <section>
-        <h2>Learn against your own gap</h2>
-        <div class="cta">${appLink('/#/learning', 'Open the Learning Hub')}</div>
+        <h2>${ar ? 'تعلّم مقابل فجوتك أنت' : 'Learn against your own gap'}</h2>
+        <div class="cta">${appLink(
+          '/#/learning',
+          ar ? 'افتح مركز التعلّم' : 'Open the Learning Hub'
+        )}</div>
       </section>`;
 
-  const items = courses.map((course) => ({ name: course.title, path: coursePath(course.id) }));
+  const items = courses.map((course) => ({
+    name: course.title,
+    path: ar ? `${coursePath(course.id)}/ar` : coursePath(course.id),
+  }));
+  const home = ar ? 'الرئيسية' : 'Home';
+  const learningLabel = ar ? 'التعلّم' : 'Learning';
 
   return {
     path,
-    title: `${category} Courses & Tutorials — ${courses.length} Resources | ${SITE_NAME}`,
+    ...(ar ? { language, ...arabicNavigation() } : {}),
+    title: ar
+      ? `دورات وشروحات ${categoryName} — ${courses.length} مصدرًا | ${SITE_NAME}`
+      : `${category} Courses & Tutorials — ${courses.length} Resources | ${SITE_NAME}`,
     description,
     body,
     jsonLd: [
-      webPageSchema({ name: `${category} learning resources`, description, path, hasBreadcrumb: true }),
+      webPageSchema({
+        name: ar ? `مصادر ${categoryName}` : `${category} learning resources`,
+        description,
+        path,
+        hasBreadcrumb: true,
+        language,
+      }),
       breadcrumbSchema(
         [
-          { name: 'Home', path: '/' },
-          { name: 'Learning', path: '/learning' },
-          { name: category, path },
+          { name: home, path: '/' },
+          { name: learningLabel, path: ar ? '/learning/ar' : '/learning' },
+          { name: categoryName, path },
         ],
         path
       ),
-      itemListSchema(`${category} learning resources`, items),
+      itemListSchema(ar ? `مصادر ${categoryName}` : `${category} learning resources`, items),
     ],
     breadcrumb: [
-      { name: 'Home', path: '/' },
-      { name: 'Learning', path: '/learning' },
-      { name: category, path: path },
+      { name: home, path: '/' },
+      { name: learningLabel, path: ar ? '/learning/ar' : '/learning' },
+      { name: categoryName, path },
     ],
   };
 }
@@ -2454,6 +2489,16 @@ export function alternatesFor(path: string): Array<{ hreflang: string; path: str
   }
   // The record pages are built from the catalogues, like the role pages, so
   // their pairs are recognised from the address rather than listed by hand.
+  const category = path.match(/^\/learning\/category\/([^/]+)(\/ar)?$/);
+  if (category) {
+    const english = `/learning/category/${category[1]}`;
+    return [
+      { hreflang: 'en', path: english },
+      { hreflang: 'ar', path: `${english}/ar` },
+      { hreflang: 'x-default', path: english },
+    ];
+  }
+
   const record = path.match(/^\/(learning\/course|opportunities)\/([^/]+)(\/ar)?$/);
   // `/opportunities/ar` is the index in Arabic, not a record called "ar".
   if (record && record[2] !== 'ar') {
@@ -2559,11 +2604,17 @@ export async function resolvePublicPage(
     const course = courses.find((candidate) => candidate.id === id);
     if (course) page = buildCoursePage(course, arabicRecord ? 'ar' : 'en');
   } else if (path.startsWith('/learning/category/')) {
-    const slug = decodeURIComponent(path.slice('/learning/category/'.length));
+    const rest = decodeURIComponent(path.slice('/learning/category/'.length));
+    const arabicCategory = rest.endsWith('/ar');
+    const slug = arabicCategory ? rest.slice(0, -'/ar'.length) : rest;
     const courses = await loadCourses();
     const inCategory = courses.filter((course) => slugify(course.category) === slug);
     if (inCategory.length > 0) {
-      page = buildLearningCategoryPage(inCategory[0].category, inCategory);
+      page = buildLearningCategoryPage(
+        inCategory[0].category,
+        inCategory,
+        arabicCategory ? 'ar' : 'en'
+      );
     }
   } else if (path === '/opportunities/ar') {
     page = buildOpportunitiesIndexPage(await loadOpportunities(), params, Date.now(), 'ar');

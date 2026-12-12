@@ -238,6 +238,16 @@ describe('the Arabic record pages', () => {
   });
 });
 
+describe('the Arabic category pages', () => {
+  test('the pair is recognised from the address', () => {
+    assert.deepEqual(alternatesFor('/learning/category/data/ar'), [
+      { hreflang: 'en', path: '/learning/category/data' },
+      { hreflang: 'ar', path: '/learning/category/data/ar' },
+      { hreflang: 'x-default', path: '/learning/category/data' },
+    ]);
+  });
+});
+
 describe('the Arabic about page', () => {
   test('is Arabic and names its English twin', async () => {
     const page = await resolvePublicPage('/about/ar');
@@ -276,6 +286,7 @@ describe('every Arabic public address reaches the handler', () => {
     '/careers/software-engineer/ar',
     '/learning/ar',
     '/learning/course/abc/ar',
+    '/learning/category/data/ar',
     '/opportunities/ar',
     '/opportunities/opp-1/ar',
   ];

@@ -97,6 +97,14 @@ export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
       changefreq: 'weekly',
       lastmod,
     });
+    // The Arabic category page, which lists the same resources with the level
+    // and the format in Arabic.
+    entries.push({
+      path: `${learningCategoryPath(category)}/ar`,
+      priority: 0.6,
+      changefreq: 'weekly',
+      lastmod,
+    });
   }
 
   for (const course of courses) {
