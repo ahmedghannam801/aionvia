@@ -1442,6 +1442,15 @@ function writePreferenceCache<T extends object>(key: string, value: T) {
   }
 }
 
+/**
+ * The key that carries a visitor's language choice across their signup.
+ *
+ * It is written at registration and read once, after the account's own
+ * settings have been loaded, so the language the person was already reading
+ * is the one they get in the product.
+ */
+const LANGUAGE_CARRY_KEY = 'aionvia_language_carry';
+
 export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   // Authentication State — Supabase Auth is the only identity source.
   // No demo fallback: an unauthenticated visitor has no session and no user.
@@ -3606,12 +3615,22 @@ export const CareerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
    */
   const carryInterfaceLanguageIntoNewAccount = async () => {
     if (settings.language !== 'ar') return;
+    // Two things have to happen, and the order matters. The account's own
+    // settings are read from the server a moment after the session exists,
+    // and they are English by default, so a write made here can be undone by
+    // that read. The flag is what survives the read: once hydration has
+    // finished, the effect below applies the language the visitor actually
+    // chose and writes it to the account.
+    try {
+      window.localStorage.setItem(LANGUAGE_CARRY_KEY, 'ar');
+    } catch {
+      // Without storage the write below is still attempted.
+    }
     try {
       await patchPreferences({ language: 'ar' });
       setSettings((prev) => ({ ...prev, language: 'ar' }));
     } catch {
-      // A failed write leaves the account on the default. The setup flow is
-      // still usable, and the language can be changed in Settings.
+      // The flag still applies it after hydration.
     }
   };
 
@@ -6550,6 +6569,28 @@ Skills: ${activeCV.skillsList.join(', ')}
       });
     }
   };
+
+  // The other half of `carryInterfaceLanguageIntoNewAccount`: once the
+  // account's own settings have been loaded, a language the visitor chose
+  // before signing up is applied and written, once, and the flag is cleared.
+  // It waits for hydration on purpose — before that the settings in state are
+  // the visitor's, and it is the account's that arrive and overwrite them.
+  useEffect(() => {
+    if (!currentUser || !isHydrated) return;
+    let carry: string | null = null;
+    try {
+      carry = window.localStorage.getItem(LANGUAGE_CARRY_KEY);
+    } catch {
+      carry = null;
+    }
+    if (carry !== 'ar') return;
+    try {
+      window.localStorage.removeItem(LANGUAGE_CARRY_KEY);
+    } catch {
+      // Nothing to clean up.
+    }
+    if (settings.language !== 'ar') updateSettings({ language: 'ar' });
+  }, [currentUser, isHydrated, settings.language]);
 
   /**
    * Translates a string for the current interface language.

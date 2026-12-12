@@ -160,5 +160,10 @@ describe('the first-run path speaks the language the visitor chose', () => {
     const calls = context.match(/await carryInterfaceLanguageIntoNewAccount\(\);/g) ?? [];
     assert.equal(calls.length, 2, 'both register success paths must carry the language');
     assert.match(context, /patchPreferences\(\{ language: 'ar' \}\)/);
+    // The write alone is not enough: the account's settings arrive a moment
+    // later and would overwrite it, so a flag has to survive that read.
+    assert.match(context, /LANGUAGE_CARRY_KEY = 'aionvia_language_carry'/);
+    assert.match(context, /if \(carry !== 'ar'\) return;/);
+    assert.match(context, /updateSettings\(\{ language: 'ar' \}\)/);
   });
 });
