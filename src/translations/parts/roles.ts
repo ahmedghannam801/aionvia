@@ -242,6 +242,64 @@ export const rolesAr: Record<string, string> = {
   'Senior AI Engineer': 'مهندس ذكاء اصطناعي أول',
   'Head of AI': 'رئيس الذكاء الاصطناعي',
 
+  'Data Scientist': 'عالم بيانات',
+  'Builds statistical and machine-learning models to answer open-ended business questions and translates model output into decisions people can act on.':
+    'يبني نماذج إحصائية وتعلّم آلي للإجابة عن أسئلة عمل مفتوحة، ويترجم مخرجات النموذج إلى قرارات يمكن للناس تنفيذها.',
+  'Design experiments and analyses that answer open-ended business questions':
+    'يصمّم تجارب وتحليلات تجيب عن أسئلة عمل مفتوحة',
+  'Build, validate and document predictive and causal models':
+    'يبني النماذج التنبؤية والسببية ويتحقق منها ويوثّقها',
+  'Quantify uncertainty and communicate model limitations honestly':
+    'يقيس عدم اليقين ويشرح حدود النموذج بصراحة',
+  'Partner with engineers to move models from analysis into production':
+    'يعمل مع المهندسين لنقل النماذج من التحليل إلى الإنتاج',
+  'Review analyses for methodology, bias and unintended consequences':
+    'يراجع التحليلات من حيث المنهجية والتحيز والآثار غير المقصودة',
+  '2-5 years in applied statistics, quantitative research or modelling':
+    'من سنتين إلى خمس سنوات في الإحصاء التطبيقي أو البحث القائم على البيانات أو النمذجة',
+  '$95,000 - $155,000 / year': '95,000 – 155,000 دولار سنوياً',
+  'Senior Data Scientist': 'عالم بيانات أول',
+  'Principal Data Scientist': 'عالم بيانات رئيسي',
+  'Head of Data Science': 'رئيس علوم البيانات',
+
+  'Analytics Engineer': 'مهندس تحليلات',
+  'Builds the modelled data layer that turns raw events and business definitions into reliable, tested, reusable metrics for every team.':
+    'يبني طبقة البيانات المُنمذجة التي تحوّل الأحداث الخام وتعريفات العمل إلى مقاييس موثوقة ومختبرة وقابلة لإعادة الاستخدام لكل فريق.',
+  'Model raw data into clean, documented and tested transformation layers':
+    'يحوّل البيانات الخام إلى طبقات تحويل نظيفة وموثّقة ومختبَرة',
+  'Implement business metric definitions once so every team reports the same number':
+    'ينفّذ تعريفات مقاييس العمل مرة واحدة ليبلغ كل فريق الرقم نفسه',
+  'Maintain data pipelines for freshness, correctness and cost':
+    'يحافظ على خطوط البيانات من حيث حداثتها وصحتها وتكلفتها',
+  'Partner with analysts and stakeholders to define and version core metrics':
+    'يعمل مع المحللين وفرق العمل لتحديد المقاييس الأساسية وإدارة إصداراتها',
+  'Build self-service datasets so teams can answer their own questions':
+    'يبني مجموعات بيانات جاهزة يستخدمها الفريق بنفسه للإجابة عن أسئلته',
+  '2-4 years in data engineering, analytics engineering or BI development':
+    'من سنتين إلى أربع سنوات في هندسة البيانات أو هندسة التحليلات أو تطوير ذكاء الأعمال',
+  'Senior Analytics Engineer': 'مهندس تحليلات أول',
+  'Lead Analytics Engineer': 'قائد هندسة تحليلات',
+  'Head of Data': 'رئيس البيانات',
+
+  'Business Intelligence Analyst': 'محلّل ذكاء أعمال',
+  'Turns organisational data into reporting and decision support through semantic models, dashboards and recurring performance reviews.':
+    'يحوّل بيانات المؤسسة إلى تقارير ودعم للقرار عبر نماذج دلالية ولوحات معلومات ومراجعات أداء دورية.',
+  'Model business data into semantic layers consumed by reporting tools':
+    'يحوّل بيانات العمل إلى طبقات دلالية تستهلكها أدوات التقارير',
+  'Build and maintain dashboards for recurring business reviews':
+    'يبني لوحات معلومات للمراجعات الدورية ويحافظ عليها',
+  'Reconcile figures against source systems and explain variances':
+    'يطابق الأرقام مع الأنظمة المصدرية ويشرح الفروق',
+  'Design scorecards that match how the business is actually managed':
+    'يصمّم بطاقات أداء تطابق طريقة إدارة العمل الفعلية',
+  'Partner with business owners to define and refine key performance indicators':
+    'يعمل مع مسؤولي العمل لتحديد مؤشرات الأداء الرئيسية وتحسينها',
+  '1-3 years in BI, reporting or commercial analysis':
+    'من سنة إلى ثلاث سنوات في ذكاء الأعمال أو التقارير أو التحليل التجاري',
+  '$65,000 - $105,000 / year': '65,000 – 105,000 دولار سنوياً',
+  'Junior BI Analyst': 'محلّل ذكاء أعمال مبتدئ',
+  'Senior BI Analyst': 'محلّل ذكاء أعمال أول',
+
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
   'Core skills': 'المهارات الأساسية',

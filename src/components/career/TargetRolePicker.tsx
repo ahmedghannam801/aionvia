@@ -215,7 +215,7 @@ export const TargetRolePicker: React.FC<TargetRolePickerProps> = ({
           <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0 mt-0.5 rtl:rotate-180" />
         </div>
         <p className="text-[11px] text-[var(--text-secondary)] mt-1.5 line-clamp-2 leading-relaxed">
-          {role.overview}
+          {t(role.overview)}
         </p>
       </button>
     );

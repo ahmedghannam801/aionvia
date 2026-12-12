@@ -709,7 +709,7 @@ const navLinks = [
                   </div>
 
                   <p className="mt-4 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {role.overview}
+                    {t(role.overview)}
                   </p>
 
                   <div className="mt-auto space-y-2 border-t border-[var(--color-border)] pt-4">

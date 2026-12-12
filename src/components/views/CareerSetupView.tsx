@@ -257,7 +257,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
                     </div>
 
                     <p className="text-xs text-[var(--text-secondary)] mt-2 line-clamp-2 leading-relaxed">
-                      {role.overview}
+                      {t(role.overview)}
                     </p>
 
                     <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)]/70 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
@@ -301,7 +301,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
             {/* Overview & Salary */}
             <div className="space-y-2">
               <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">{t('Role Overview')}</div>
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{selectedRole.overview}</p>
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{t(selectedRole.overview)}</p>
               <div className="flex flex-wrap gap-4 pt-2 text-xs text-[var(--text-secondary)]">
                 <div>
                   <span className="font-semibold text-[var(--text-primary)]">{t('Salary Expectation:')}</span>{' '}
