@@ -71,6 +71,8 @@ interface LearningItemRow {
 
 interface UserSkillNameRow {
   proficiency: number | null;
+  /** The level a diagnostic knowledge check measured (1-5). */
+  assessed_level?: number | null;
   skill_id: string;
 }
 
@@ -519,7 +521,15 @@ export interface UserSkillWithName {
   currentLevel: number;
 }
 
-/** Loads the user's skills with their catalogue names for gap scoring. */
+/**
+ * Loads the user's skills with their catalogue names for gap scoring.
+ *
+ * The level is the one the rest of the product uses: the stronger of what the
+ * candidate claims and what a knowledge check measured. Reading only the
+ * self-report made the Learning Hub offer a beginner Python course to someone
+ * the platform had just assessed at 4/5, and kept recommending a course to
+ * close a gap the assessment had already closed.
+ */
 export async function listUserSkillsWithNames(
   profileId: string
 ): Promise<UserSkillWithName[]> {
@@ -527,7 +537,7 @@ export async function listUserSkillsWithNames(
   const [userSkillsResult, skillsResult] = await Promise.all([
     supabase
       .from('user_skills')
-      .select('proficiency, skill_id')
+      .select('proficiency, assessed_level, skill_id')
       .eq('user_id', profileId),
     supabase.from('skills').select('id, name'),
   ]);
@@ -543,7 +553,9 @@ export async function listUserSkillsWithNames(
     .map((row) => ({
       skillId: row.skill_id,
       name: names.get(row.skill_id) ?? '',
-      currentLevel: row.proficiency ?? 0,
+      // A measurement never lowers a claim and a claim never overrules a
+      // measurement: the candidate's level is the stronger of the two.
+      currentLevel: Math.max(row.proficiency ?? 0, row.assessed_level ?? 0),
     }))
     .filter((row) => row.name.length > 0);
 }
