@@ -192,7 +192,13 @@ export function SkillLevelBar({
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
         <div className="flex items-center gap-1.5">
           <span className="text-[var(--text-primary)] font-semibold">
-            {t('Current:')} <AnimatedCounter value={clamped} duration={0.35} /> / 5
+            {t('Current:')}{' '}
+            {/* The pair is a left-to-right fact inside a right-to-left
+                sentence. Without the isolate the browser reorders the two
+                numbers around the slash and "4 / 5" is printed "5 / 4". */}
+            <span dir="ltr">
+              <AnimatedCounter value={clamped} duration={0.35} /> / 5
+            </span>
           </span>
           <MagnetButton
             type="button"

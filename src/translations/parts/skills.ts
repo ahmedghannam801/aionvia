@@ -12,6 +12,8 @@ export const skillsAr: Record<string, string> = {
     '{count} أسئلة عن {skill}، حوالي {minutes} دقايق. بيقيس مستواك بدل ما يخليك تخمّن، ولو عدّيت بتظهر شارة موثّقة على المهارة دي في بروفايلك.',
   'Optional. Nothing is locked if you skip it.': 'اختياري. مفيش حاجة مقفولة لو سيبته.',
   'Start the check': 'ابدأ الفحص',
+  'correct': 'صحيحة',
+  'Diagnostic Assessment': 'اختبار تشخيصي',
   'Verified {level}': 'موثّق — {level}',
   'Checked — {level}': 'تم الفحص — {level}',
   'Not badged yet — 60% earns the badge': 'لسه من غير شارة — 60% بتجيب الشارة',

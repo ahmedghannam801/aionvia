@@ -367,7 +367,8 @@ export const SkillsCenterView: React.FC = () => {
                           </span>
                         )}
                         <span className="text-[var(--text-muted)]">
-                          {t('Target:')} {skill.targetLevel} / 5
+                          {t('Target:')}{' '}
+                          <span dir="ltr">{skill.targetLevel} / 5</span>
                         </span>
                       </>
                     }

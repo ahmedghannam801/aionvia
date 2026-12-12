@@ -494,7 +494,10 @@ export const SkillAssessmentView: React.FC<SkillAssessmentViewProps> = ({ onNavi
               </span>
             )}
             <span className="rounded-lg bg-[var(--color-surface-secondary)] px-3 py-1 font-semibold text-[var(--text-secondary)]">
-              {t('Question')} {currentQuestionIndex + 1} / {totalQ}
+              {t('Question')}{' '}
+              <span dir="ltr">
+                {currentQuestionIndex + 1} / {totalQ}
+              </span>
             </span>
           </div>
         </div>
@@ -772,13 +775,14 @@ export const SkillAssessmentView: React.FC<SkillAssessmentViewProps> = ({ onNavi
                           {scorePct}%
                         </span>
                         <span className="text-sm font-semibold text-[var(--text-muted)]">
-                          ({score} / {totalQ} {t('correct')})
+                          (<span dir="ltr">{score} / {totalQ}</span> {t('correct')})
                         </span>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-center gap-3">
                         <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface-secondary)] px-3 py-1 text-xs font-bold text-[var(--text-primary)]">
-                          {t('Assessed Level')}: {computedLevel} / 5 ·{' '}
+                          {t('Assessed Level')}:{' '}
+                          <span dir="ltr">{computedLevel} / 5</span> ·{' '}
                           {t(levelNameFor(computedLevel))}
                         </span>
                         {/* The badge, and only when there is something to
@@ -1258,7 +1262,9 @@ export const SkillAssessmentView: React.FC<SkillAssessmentViewProps> = ({ onNavi
                       {formatDate(att.date)}
                     </td>
                     <td className="py-2.5 font-mono font-semibold text-[var(--color-primary-text)]">
-                      {att.score} / {att.total} ({att.percentage}%)
+                      <span dir="ltr">
+                        {att.score} / {att.total} ({att.percentage}%)
+                      </span>
                     </td>
                     <td className="py-2.5">
                       <span className="rounded bg-[var(--color-surface-secondary)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-primary)]">

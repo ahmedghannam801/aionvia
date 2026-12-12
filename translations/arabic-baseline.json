@@ -77,7 +77,6 @@
   ],
   "src/components/views/SkillAssessmentView.tsx": [
     "answered",
-    "correct",
     "mins",
     "questions"
   ]
