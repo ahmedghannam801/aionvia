@@ -32,11 +32,16 @@ const BASELINE_PATH = join(ROOT, 'translations', 'arabic-baseline.json');
 /** Every `t('…')` and `t("…")` literal in a source file. */
 function literalsIn(source) {
   const found = new Set();
-  const pattern = /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")\s*\)/g;
+  const pattern =
+    /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`)\s*\)/g;
   let match;
   while ((match = pattern.exec(source)) !== null) {
-    const text = match[1] ?? match[2];
+    const text = match[1] ?? match[2] ?? match[3];
     if (!text || !text.trim()) continue;
+    // A template with a placeholder is built at render time, so its Arabic
+    // cannot be looked up by the finished sentence. Those are reported by the
+    // translated-with-placeholders path below instead.
+    if (text.includes('${')) continue;
     // A key that is a catalogue name rather than a sentence is still text the
     // candidate reads, so it is checked like any other.
     found.add(text);
