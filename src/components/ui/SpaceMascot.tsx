@@ -178,11 +178,18 @@ export const SpaceMascot: React.FC<SpaceMascotProps> = ({ view }) => {
       return;
     }
 
+    const regionLeft = left + region.col * SPACE_MASCOT_CELL;
     const regionRight = left + (region.col + region.cols) * SPACE_MASCOT_CELL;
     const regionBottom = top + (region.row + region.rows) * SPACE_MASCOT_CELL;
+    // The character stands at the trailing corner of the region, so the
+    // offset is measured from the page's trailing edge: the right edge in a
+    // left-to-right page, the left edge in Arabic.
+    const rtl = window.getComputedStyle(page).direction === 'rtl';
     setPlacement({
       top: Math.round(regionBottom - inset - size - bounds.top),
-      insetInlineEnd: Math.round(bounds.right - regionRight + inset),
+      insetInlineEnd: Math.round(
+        (rtl ? regionLeft - bounds.left : bounds.right - regionRight) + inset
+      ),
       size,
     });
   }, []);
