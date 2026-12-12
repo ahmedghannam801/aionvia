@@ -77,6 +77,49 @@ const BORDER = '#E7E8EB';
 const PAGE = '#F5F6F8';
 const FONT = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
+/** The horizontal logo lockup, served from the site so mail clients can load it. */
+const LOGO_PATH = '/brand/aionvia-logo-email.png';
+const LOGO_WIDTH = 150;
+const LOGO_HEIGHT = 35;
+
+/**
+ * The character, by template.
+ *
+ * The poses are the ones the site already serves under /mascot. A template
+ * without an entry renders no character rather than a random one, and the
+ * header keeps its shape because the cell is only added when there is an
+ * image to put in it.
+ */
+const MASCOT_POSE: Partial<Record<EmailTemplateId, string>> = {
+  welcome: 'celebrate',
+  verify_email: 'thumbs-up',
+  password_reset: 'thinking',
+  password_changed: 'thumbs-up',
+  email_changed: 'thinking',
+  security_alert: 'arms-crossed',
+  subscription_activated: 'celebrate',
+  subscription_expired: 'sad',
+  payment_confirmed: 'thumbs-up',
+  payment_failed: 'sad',
+  opportunity_alert: 'cheer',
+  learning_update: 'reading',
+  volunteering_update: 'clap',
+  project_update: 'laptop',
+  assessment_result: 'thinking',
+  application_update: 'laptop',
+  interview_update: 'thumbs-up',
+  roadmap_update: 'jump',
+  digest_daily: 'reading',
+  digest_weekly: 'reading',
+  announcement: 'cheer',
+  generic_notification: 'thumbs-up',
+};
+
+function mascotUrl(template: EmailTemplateId): string {
+  const pose = MASCOT_POSE[template];
+  return pose ? `${BRAND_ORIGIN}/mascot/${pose}-192.png` : '';
+}
+
 function escapeHtml(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -116,6 +159,10 @@ interface Copy {
   font: string;
   greeting: (name: string) => string;
   button: (label: string) => string;
+  /** The line under the logo. */
+  tagline: string;
+  /** Tracking for headings. Arabic letters connect, so it stays normal there. */
+  titleSpacing: string;
   manage: string;
   unsubscribe: string;
   transactionalFooter: string;
@@ -132,6 +179,8 @@ const COPY: Record<EmailLocale, Copy> = {
     font: FONT,
     greeting: (name) => (name ? `Hello ${name},` : 'Hello,'),
     button: (label) => label,
+    tagline: 'Career operating system',
+    titleSpacing: '-.5px',
     manage: 'Manage email preferences',
     unsubscribe: 'Unsubscribe from these emails',
     transactionalFooter:
@@ -170,6 +219,8 @@ const COPY: Record<EmailLocale, Copy> = {
     font: "'Segoe UI', Tahoma, Arial, sans-serif",
     greeting: (name) => (name ? `مرحباً ${name}،` : 'مرحباً،'),
     button: (label) => label,
+    tagline: 'منصّة مسارك المهني',
+    titleSpacing: 'normal',
     manage: 'إدارة تفضيلات البريد',
     unsubscribe: 'إلغاء الاشتراك في هذه الرسائل',
     transactionalFooter:
@@ -231,20 +282,49 @@ const SUBJECTS: Record<EmailTemplateId, Record<EmailLocale, string>> = {
 };
 
 function brandHeader(copy: Copy): string {
+  const logoAlign = copy.dir === 'rtl' ? 'right' : 'left';
   return `
     <tr>
-      <td style="padding:26px 30px 6px 30px;background:#ffffff;">
+      <td class="email-pad" style="padding:24px 30px 0 30px;background:#ffffff;">
+        <a href="${BRAND_ORIGIN}" target="_blank" style="display:inline-block;text-decoration:none;border:0;">
+          <img src="${BRAND_ORIGIN}${LOGO_PATH}" width="${LOGO_WIDTH}" height="${LOGO_HEIGHT}" alt="${escapeHtml(BRAND)}" style="display:block;width:${LOGO_WIDTH}px;height:${LOGO_HEIGHT}px;border:0;outline:none;text-decoration:none;">
+        </a>
+        <div style="margin-top:9px;font-family:${copy.font};font-size:10px;font-weight:700;letter-spacing:.8px;color:#9AA0AA;" align="${logoAlign}">${escapeHtml(copy.tagline)}</div>
+        <div style="height:3px;width:44px;background:${ACCENT};border-radius:2px;margin-top:14px;"></div>
+      </td>
+    </tr>`;
+}
+
+/**
+ * The character and the opening of the message, side by side.
+ *
+ * The first block of every template is the greeting followed by its heading,
+ * so the heading is lifted into the row beside the character and the rest of
+ * the body follows underneath. A template whose content has no heading keeps
+ * the plain flow, and the character is dropped on narrow screens where it
+ * would squeeze the heading into three lines.
+ */
+function heroRow(copy: Copy, template: EmailTemplateId, head: string): string {
+  const mascot = mascotUrl(template);
+  if (!mascot || !head) return '';
+  const mascotAlign = copy.dir === 'rtl' ? 'right' : 'left';
+  const textGap = copy.dir === 'rtl' ? 'padding-right' : 'padding-left';
+  return `
+    <tr>
+      <td class="email-pad" style="padding:20px 30px 0 30px;background:#ffffff;">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
           <tr>
-            <td align="${copy.dir === 'rtl' ? 'right' : 'left'}" style="font-family:${copy.font};font-size:20px;font-weight:800;letter-spacing:-.4px;color:${TEXT};">
-              Aion<span style="color:${ACCENT};">via</span>
+            <td class="email-hero-mascot" width="104" align="${mascotAlign}" valign="top" style="width:104px;">
+              <img src="${mascot}" width="92" height="92" alt="" style="display:block;width:92px;height:92px;border:0;">
             </td>
-            <td align="${copy.dir === 'rtl' ? 'left' : 'right'}" style="font-family:${copy.font};font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#9AA0AA;">
-              Career operating system
-            </td>
+            <td valign="middle" style="${textGap}:18px;">${head}</td>
           </tr>
         </table>
-        <div style="height:3px;width:44px;background:${ACCENT};border-radius:2px;margin-top:16px;"></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="email-pad" style="padding:16px 30px 0 30px;">
+        <div style="height:1px;background:${BORDER};line-height:1px;font-size:0;">&nbsp;</div>
       </td>
     </tr>`;
 }
@@ -323,13 +403,20 @@ function badge(label: string, copy: Copy, tone: 'accent' | 'success' | 'warning'
 
 function layout(input: {
   copy: Copy;
+  template: EmailTemplateId;
   preheader: string;
   content: string;
   transactional: boolean;
   preferencesUrl: string;
   unsubscribeUrl?: string;
 }): string {
-  const { copy, preheader, content, transactional, preferencesUrl, unsubscribeUrl } = input;
+  const { copy, template, preheader, content, transactional, preferencesUrl, unsubscribeUrl } = input;
+
+  // The heading is the first thing every template writes, so the row beside
+  // the character takes everything up to and including it.
+  const headingEnd = content.indexOf('</h1>');
+  const heroHead = headingEnd === -1 ? '' : content.slice(0, headingEnd + 5);
+  const heroBody = headingEnd === -1 ? content : content.slice(headingEnd + 5);
   const footerLink = transactional
     ? `<a href="${escapeHtml(preferencesUrl)}" target="_blank" style="color:${MUTED};text-decoration:underline;">${escapeHtml(copy.manage)}</a>`
     : unsubscribeUrl
@@ -356,6 +443,7 @@ function layout(input: {
       .email-pad{padding-left:20px !important;padding-right:20px !important;}
       .email-title{font-size:24px !important;line-height:1.28 !important;}
       .email-button a{display:block !important;padding:14px 16px !important;}
+      .email-hero-mascot{display:none !important;}
     }
     a{word-break:break-word;}
   </style>
@@ -367,9 +455,10 @@ function layout(input: {
       <td align="center">
         <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" class="email-shell" style="width:600px;max-width:100%;background:#ffffff;border:1px solid ${BORDER};border-radius:16px;overflow:hidden;">
           ${brandHeader(copy)}
+          ${heroRow(copy, template, heroHead)}
           <tr>
             <td class="email-pad" style="padding:8px 30px 8px 30px;background:#ffffff;">
-              ${content}
+              ${heroBody}
             </td>
           </tr>
           <tr>
@@ -468,7 +557,7 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
     case 'welcome': {
       content =
         greeting +
-        `<h1 class="email-title" style="margin:0 0 12px 0;font-family:${copy.font};font-size:30px;line-height:1.22;letter-spacing:-.6px;color:${TEXT};">${escapeHtml(
+        `<h1 class="email-title" style="margin:0 0 12px 0;font-family:${copy.font};font-size:30px;line-height:1.22;letter-spacing:${copy.titleSpacing};color:${TEXT};">${escapeHtml(
           locale === 'ar' ? 'حسابك جاهز للانطلاق' : 'Your career workspace is ready',
         )}</h1>` +
         paragraph(
@@ -495,7 +584,7 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
       const isVerify = template === 'verify_email';
       content =
         greeting +
-        `<h1 class="email-title" style="margin:0 0 12px 0;font-family:${copy.font};font-size:28px;line-height:1.25;letter-spacing:-.5px;color:${TEXT};">${escapeHtml(
+        `<h1 class="email-title" style="margin:0 0 12px 0;font-family:${copy.font};font-size:28px;line-height:1.25;letter-spacing:${copy.titleSpacing};color:${TEXT};">${escapeHtml(
           isVerify
             ? locale === 'ar'
               ? 'أكّد بريدك الإلكتروني'
@@ -549,7 +638,7 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
       content =
         greeting +
         badge(locale === 'ar' ? 'أمان الحساب' : 'Account security', copy, 'warning') +
-        `<h1 class="email-title" style="margin:14px 0 12px 0;font-family:${copy.font};font-size:27px;line-height:1.28;letter-spacing:-.4px;color:${TEXT};">${escapeHtml(heading)}</h1>` +
+        `<h1 class="email-title" style="margin:14px 0 12px 0;font-family:${copy.font};font-size:27px;line-height:1.28;letter-spacing:${copy.titleSpacing};color:${TEXT};">${escapeHtml(heading)}</h1>` +
         paragraph(escapeHtml(message || (locale === 'ar' ? 'تم تنفيذ التغيير على حسابك.' : 'A change was made to your account.')), copy) +
         detailTable([
           detailRow(copy.labels.summary, asText(payload.detail, 400), copy),
@@ -627,7 +716,7 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
       content =
         greeting +
         badge(template === 'volunteering_update' ? copy.labels.volunteering : copy.labels.opportunities, copy) +
-        `<h1 class="email-title" style="margin:14px 0 12px 0;font-family:${copy.font};font-size:27px;line-height:1.28;letter-spacing:-.4px;color:${TEXT};">${escapeHtml(title || SUBJECTS[template][locale])}</h1>` +
+        `<h1 class="email-title" style="margin:14px 0 12px 0;font-family:${copy.font};font-size:27px;line-height:1.28;letter-spacing:${copy.titleSpacing};color:${TEXT};">${escapeHtml(title || SUBJECTS[template][locale])}</h1>` +
         paragraph(escapeHtml(message || org), copy) +
         detailTable([
           detailRow(copy.labels.organization, org, copy),
@@ -722,7 +811,7 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
         .join('');
       content =
         greeting +
-        `<h1 class="email-title" style="margin:0 0 8px 0;font-family:${copy.font};font-size:28px;line-height:1.25;letter-spacing:-.5px;color:${TEXT};">${escapeHtml(
+        `<h1 class="email-title" style="margin:0 0 8px 0;font-family:${copy.font};font-size:28px;line-height:1.25;letter-spacing:${copy.titleSpacing};color:${TEXT};">${escapeHtml(
           asText(payload.title, 160) ||
             (template === 'digest_daily'
               ? locale === 'ar'
@@ -741,7 +830,7 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
     case 'announcement': {
       content =
         badge(copy.labels.announcements, copy) +
-        `<h1 class="email-title" style="margin:14px 0 12px 0;font-family:${copy.font};font-size:28px;line-height:1.25;letter-spacing:-.4px;color:${TEXT};">${escapeHtml(title || SUBJECTS.announcement[locale])}</h1>` +
+        `<h1 class="email-title" style="margin:14px 0 12px 0;font-family:${copy.font};font-size:28px;line-height:1.25;letter-spacing:${copy.titleSpacing};color:${TEXT};">${escapeHtml(title || SUBJECTS.announcement[locale])}</h1>` +
         paragraph(escapeHtml(message).replace(/\n/g, '<br>'), copy) +
         button(actionUrl, actionLabel || copy.labels.viewAll, copy);
       break;
@@ -757,6 +846,7 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
 
   const html = layout({
     copy,
+    template,
     preheader,
     content,
     transactional,
