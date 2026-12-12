@@ -104,7 +104,7 @@ function holdsContent(start: Element | null, page: Element): boolean {
 }
 
 /** How far from the drawing a control has to stay, in CSS pixels. */
-const CONTROL_CLEARANCE = 32;
+const CONTROL_CLEARANCE = 16;
 
 /** Whether the element under a point is something a person can press. */
 function isControl(element: Element | null): boolean {
