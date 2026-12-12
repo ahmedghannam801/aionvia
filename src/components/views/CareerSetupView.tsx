@@ -8,6 +8,7 @@ import {
   GitBranch
 } from 'lucide-react';
 import { useCareer } from '../../context/CareerContext';
+import { roleTitleWithEnglish } from '../../translations/sourceStrings';
 import { TARGET_ROLES } from '../../data/rolesData';
 import { TargetRole } from '../../types/career';
 import { Reveal, Stagger, StaggerItem } from '../motion/Motion';
@@ -18,7 +19,7 @@ interface CareerSetupViewProps {
 }
 
 export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) => {
-  const { targetRole, savedRoles, setPrimaryTargetRole, saveRole, removeSavedRole, skills, t} = useCareer();
+  const { targetRole, savedRoles, setPrimaryTargetRole, saveRole, removeSavedRole, skills, settings, t} = useCareer();
   // The selected role starts as the candidate's current target, or as the
   // first catalogue entry when they have not chosen one yet — this screen is
   // where a candidate without a role picks their first one.
@@ -277,7 +278,7 @@ export const CareerSetupView: React.FC<CareerSetupViewProps> = ({ onNavigate }) 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
               <div>
                 <div className="text-xs text-[var(--text-muted)]">{selectedRole.category} · {selectedRole.level} {t('Level')}</div>
-                <h2 className="text-xl font-bold text-[var(--text-primary)] mt-0.5">{selectedRole.title}</h2>
+                <h2 className="text-xl font-bold text-[var(--text-primary)] mt-0.5">{roleTitleWithEnglish(selectedRole.title, settings.language === 'ar' ? 'ar' : 'en')}</h2>
               </div>
 
               <div className="flex items-center gap-2">

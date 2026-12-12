@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { translate } from '../src/translations/sourceStrings.ts';
+import { roleTitleWithEnglish, translate } from '../src/translations/sourceStrings.ts';
 import { CAREER_ROLES } from '../shared/careerRoles.ts';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -88,4 +88,28 @@ describe('the screens read the role fields through t()', () => {
       assert.match(read(path), pattern);
     });
   }
+});
+
+describe('a role page carries the English title in brackets', () => {
+  test('Arabic first, English after it', () => {
+    assert.equal(
+      roleTitleWithEnglish('Frontend Engineer', 'ar'),
+      'مهندس واجهات أمامية (Frontend Engineer)'
+    );
+  });
+
+  test('English mode is just the title', () => {
+    assert.equal(roleTitleWithEnglish('Frontend Engineer', 'en'), 'Frontend Engineer');
+  });
+
+  test('a role with no Arabic yet is not wrapped in brackets', () => {
+    assert.equal(roleTitleWithEnglish('Backend Engineer', 'ar'), 'Backend Engineer');
+  });
+
+  test('a title that has no Arabic keeps its Latin name inside the Arabic text', () => {
+    // Staff Engineer and SDET stay Latin, by decision: a description in their
+    // place would be a title the reader cannot search for.
+    assert.equal(translate('SDET', 'ar'), 'SDET');
+    assert.equal(translate('Staff Engineer', 'ar'), 'Staff Engineer');
+  });
 });

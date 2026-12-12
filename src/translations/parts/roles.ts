@@ -76,6 +76,92 @@ export const rolesAr: Record<string, string> = {
   'Sets the analytics strategy and grows the team.':
     'يضع استراتيجية التحليلات وينمّي الفريق.',
 
+
+  // --- Technology domain, approved 12 December ---------------------------
+  'Frontend Engineer': 'مهندس واجهات أمامية',
+  'Builds responsive, high-performance, accessible user interfaces using modern web technologies like React, TypeScript, and state management architectures.':
+    'يبني واجهات متجاوبة وعالية الأداء وسهلة الوصول بتقنيات الويب الحديثة مثل React وTypeScript وأنماط إدارة الحالة.',
+  'Architect, develop, and maintain responsive web applications':
+    'يصمّم تطبيقات ويب متجاوبة ويطوّرها ويحافظ عليها',
+  'Translate design wireframes and UX flows into clean, modular components':
+    'يحوّل مخططات التصميم ومسارات تجربة المستخدم إلى مكوّنات نظيفة قابلة لإعادة الاستخدام',
+  'Optimize application performance, core web vitals, and network latency':
+    'يحسّن أداء التطبيق ومؤشرات Core Web Vitals وزمن استجابة الشبكة',
+  'Implement robust automated tests (unit, integration, and e2e)':
+    'يكتب اختبارات آلية قوية: وحدة وتكامل واختبارات من طرف إلى طرف',
+  'Collaborate with product designers, backend engineers, and product managers':
+    'يعمل مع مصممي المنتج ومهندسي الخلفية ومديري المنتج',
+  '2-4 years of professional web development experience or equivalent demonstrable production projects':
+    'من سنتين إلى أربع سنوات في تطوير الويب، أو مشاريع إنتاجية موثّقة تعادل ذلك',
+  '$85,000 - $135,000 / year': '85,000 – 135,000 دولار سنوياً',
+  'Junior Frontend Developer': 'مطوّر واجهات مبتدئ',
+  'Mid Frontend Engineer': 'مهندس واجهات',
+  'Senior Frontend Engineer': 'مهندس واجهات أول',
+  'Lead UI Architect': 'قائد تصميم واجهات',
+  'Staff Engineer / Engineering Manager': 'Staff Engineer أو مدير هندسة',
+
+  'Software Engineer': 'مهندس برمجيات',
+  'A generalist software engineering role covering application design, implementation, testing and maintenance across a product or platform.':
+    'دور عام في هندسة البرمجيات يشمل تصميم التطبيق وتنفيذه واختباره وصيانته داخل منتج أو منصة.',
+  'Implement and maintain application features across the stack':
+    'ينفّذ ميزات التطبيق ويحافظ عليها عبر طبقات النظام',
+  'Write automated tests and keep the build green':
+    'يكتب اختبارات آلية ويحافظ على نجاح البناء',
+  'Review code and raise the quality bar across the team':
+    'يراجع الكود ويرفع مستوى الجودة في الفريق',
+  'Diagnose and fix production defects with clear root-cause analysis':
+    'يشخّص عيوب الإنتاج ويصلحها بتحليل واضح للسبب الجذري',
+  'Participate in design reviews and technical planning':
+    'يشارك في مراجعات التصميم والتخطيط التقني',
+  '0-2 years of professional engineering experience, or a strong portfolio and degree/project evidence':
+    'من صفر إلى سنتين من الخبرة الهندسية، أو ملف أعمال قوي مع شهادة أو مشاريع موثّقة',
+  '$75,000 - $120,000 / year': '75,000 – 120,000 دولار سنوياً',
+  'Graduate Software Engineer': 'مهندس برمجيات حديث التخرج',
+  'Senior Software Engineer': 'مهندس برمجيات أول',
+  'Engineering Manager': 'مدير هندسة',
+
+  'Quality Assurance Engineer': 'مهندس ضمان الجودة',
+  'Protects product quality through test strategy, automated test suites, exploratory testing and defect analysis that reaches root cause.':
+    'يحمي جودة المنتج بخطة اختبار ومجموعات اختبارات آلية واختبار استكشافي وتحليل للعيوب يصل إلى السبب الجذري.',
+  'Design and maintain automated regression suites across the product':
+    'يصمّم مجموعات اختبارات انحدار آلية ويحافظ عليها في كل المنتج',
+  'Plan and execute test cycles covering functional, integration and acceptance criteria':
+    'يخطّط دورات الاختبار وينفّذها، ويغطي فيها الشروط الوظيفية والتكامل ومعايير القبول',
+  'Investigate defects, isolate root causes and guard against recurrence':
+    'يحقّق في العيوب ويعزل أسبابها الجذرية ويمنع تكرارها',
+  'Define quality gates and release readiness criteria with the delivery team':
+    'يحدّد مع فريق التسليم بوابات الجودة ومعايير جاهزية الإصدار',
+  'Coach developers on testing practices and testability':
+    'يدرّب المطوّرين على ممارسات الاختبار وقابلية الاختبار',
+  '1-3 years in software testing, or a strong QA portfolio':
+    'من سنة إلى ثلاث سنوات في اختبار البرمجيات، أو ملف أعمال قوي في ضمان الجودة',
+  '$65,000 - $110,000 / year': '65,000 – 110,000 دولار سنوياً',
+  'QA Engineer': 'مهندس ضمان جودة',
+  'Senior QA Engineer': 'مهندس ضمان جودة أول',
+  'QA Lead': 'قائد ضمان الجودة',
+  'Head of Quality': 'رئيس الجودة',
+
+  'Cloud & DevOps Engineer': 'مهندس سحابة وDevOps',
+  'Automates cloud infrastructure provisioning, CI/CD deployment pipelines, system observability, and security posture across enterprise environments.':
+    'يبني البنية السحابية آلياً وخطوط النشر CI/CD ومراقبة الأنظمة والوضع الأمني في بيئات المؤسسات.',
+  'Define infrastructure as code using Terraform or CloudFormation':
+    'يعرّف البنية التحتية ككود باستخدام Terraform أو CloudFormation',
+  'Maintain Kubernetes clusters, container registries, and networking':
+    'يحافظ على عناقيد Kubernetes وسجلات الحاويات والشبكات',
+  'Construct automated CI/CD pipelines with security scanning and rollbacks':
+    'يبني خطوط CI/CD آلية تتضمن فحص الأمان والرجوع السريع عن الإصدار',
+  'Implement central logging, metrics alerting, and distributed tracing':
+    'ينفّذ تسجيلاً مركزياً وتنبيهات للمقاييس وتتبّعاً موزّعاً',
+  'Ensure high availability, disaster recovery, and cloud cost governance':
+    'يضمن توفّراً عالياً واستعادة بعد الكوارث وضبطاً لتكاليف السحابة',
+  '2-5 years in infrastructure engineering, sysadmin, or backend development':
+    'من سنتين إلى خمس سنوات في هندسة البنية التحتية أو إدارة الأنظمة أو تطوير الخلفية',
+  '$105,000 - $160,000 / year': '105,000 – 160,000 دولار سنوياً',
+  'Systems Administrator': 'مدير أنظمة',
+  'DevOps Engineer': 'مهندس DevOps',
+  'Senior Cloud Architect': 'مهندس سحابة أول',
+  'Director of Infrastructure': 'مدير البنية التحتية',
+
   // --- The labels of a role card ------------------------------------------
   'Responsibilities': 'المسؤوليات',
   'Core skills': 'المهارات الأساسية',

@@ -117,6 +117,20 @@ export function translate(source: string, language: 'en' | 'ar'): string {
  * Used by the localisation test, which fails when a string is missing, and
  * by the settings screen, which shows the user what is still untranslated.
  */
+/**
+ * A role title as a role page shows it.
+ *
+ * The card keeps the Arabic alone so the list reads cleanly. A role page adds
+ * the English in brackets, because students search and apply in English and an
+ * interviewer may use the English title. A role with no Arabic yet is shown as
+ * its English, unchanged.
+ */
+export function roleTitleWithEnglish(source: string, language: 'en' | 'ar'): string {
+  if (language !== 'ar') return source;
+  const arabic = translate(source, 'ar');
+  return arabic === source ? source : `${arabic} (${source})`;
+}
+
 export function missingArabicStrings(sources: string[]): string[] {
   return sources.filter((source) => !AR_STRINGS[source]);
 }
