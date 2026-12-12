@@ -49,6 +49,8 @@ import {
 } from '../../../shared/assessment';
 import { assessmentsForRole } from '../../../shared/roleAssessmentMatching';
 import { canonicalSkillId } from '../../../shared/canonicalSkills';
+import { roleReadinessFromSkills } from '../../../shared/careerMetrics';
+import { cvReadinessFromVersions } from '../../../shared/careerMetrics';
 import {
   ASSESSMENT_DIFFICULTY_RULE,
   QUESTION_DIFFICULTY_DESCRIPTIONS,
@@ -116,11 +118,11 @@ export const SkillAssessmentView: React.FC<SkillAssessmentViewProps> = ({ onNavi
     t,
     skills,
     skillEvidence,
-    analysis,
     targetRole,
     updateSkillLevel,
     addCustomSkill,
     recordSkillAssessment,
+    cvVersions,
   } = useCareer();
   const { showToast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState<AssessmentCategory | null>(null);
@@ -201,7 +203,7 @@ export const SkillAssessmentView: React.FC<SkillAssessmentViewProps> = ({ onNavi
     setSelectedAnswers({});
     setIsFinished(false);
     setSyncState('idle');
-    setReadinessBefore(analysis.matchPercentage);
+    setReadinessBefore(currentReadiness());
     setTimeLeft(category.timeMinutes * 60);
     setIsTimerActive(true);
   };
@@ -222,6 +224,16 @@ export const SkillAssessmentView: React.FC<SkillAssessmentViewProps> = ({ onNavi
    * role asks for nothing this check covers, the level is recorded under the
    * check's own skill name, exactly as before.
    */
+  /**
+   * The role readiness figure, computed the way the dashboard computes it.
+   *
+   * One engine, one answer: the card on the result screen and the card on the
+   * dashboard are the same number because they are the same function over the
+   * same skills.
+   */
+  const currentReadiness = (): number =>
+    roleReadinessFromSkills(skills, cvReadinessFromVersions(cvVersions, targetRole?.title));
+
   const coveredSkillsForRole = (category: AssessmentCategory): string[] => {
     const askedFor = new Set(
       [
@@ -718,9 +730,21 @@ export const SkillAssessmentView: React.FC<SkillAssessmentViewProps> = ({ onNavi
                   );
                   const computedLevel = levelForScore(scorePct, practicalBacked);
                   const levelValues = assessmentLevelExplanationValues(scorePct, practicalBacked);
-                  const beforePct = readinessBefore ?? analysis.matchPercentage;
-                  const afterPct = analysis.matchPercentage;
-                  const deltaPct = afterPct - beforePct;
+                  /**
+                   * Readiness, from the one engine that decides what the word
+                   * means.
+                   *
+                   * This card used to compare the gap analysis' own percentage
+                   * against the recalculated one, which are two different
+                   * measurements: a check that raised three skills was shown as
+                   * "45% → 28%" while the dashboard said 39%. The candidate
+                   * cannot tell which number to believe, so the card now reads
+                   * the same figure the dashboard reads, from the same skills,
+                   * and only ever reports a rise.
+                   */
+                  const afterPct = currentReadiness();
+                  const beforePct = readinessBefore ?? afterPct;
+                  const deltaPct = Math.max(0, afterPct - beforePct);
                   /**
                    * Whether the skill this check measured is one the target
                    * role actually asks for. It decides whether the result
@@ -826,7 +850,7 @@ export const SkillAssessmentView: React.FC<SkillAssessmentViewProps> = ({ onNavi
                             <div className="text-[10px] text-[var(--text-muted)]">{t('Role Readiness')}</div>
                             <div className="font-bold font-mono text-[var(--text-primary)] mt-0.5">
                               {targetRole
-                                ? `${beforePct}% → ${afterPct}%${deltaPct > 0 ? ` (+${deltaPct}%)` : ''}`
+                                ? `${afterPct}%${deltaPct > 0 ? ` (+${deltaPct}%)` : ''}`
                                 : t('No target role')}
                             </div>
                           </div>
