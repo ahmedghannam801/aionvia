@@ -39,7 +39,7 @@ import {
   type CatalogueView,
   type FacetGroup,
 } from '../../shared/catalogueSearch.ts';
-import { renderCatalogueBrowser } from './cataloguePage.ts';
+import { ARABIC_CATALOGUE_LABELS, renderCatalogueBrowser } from './cataloguePage.ts';
 import { getSupabaseServer } from '../db/supabase.ts';
 import { SITE_NAME, clampDescription, slugify } from './config.ts';
 import {
@@ -383,6 +383,15 @@ const SALARY_LABELS: Record<(typeof SALARY_ORDER)[number], string> = {
   'not-stated': 'Not stated',
 };
 
+/** The same bands in Arabic, for the Arabic catalogue page. */
+const SALARY_LABELS_AR: Record<(typeof SALARY_ORDER)[number], string> = {
+  'under-60': 'أقل من 60 ألف دولار',
+  '60-90': '60 – 90 ألف دولار',
+  '90-120': '90 – 120 ألف دولار',
+  '120-plus': 'أكثر من 120 ألف دولار',
+  'not-stated': 'غير محدّد',
+};
+
 /**
  * The salary band of a role, from the range the catalogue holds.
  *
@@ -496,21 +505,27 @@ function opportunityEntry(opportunity: PublicOpportunity, now: number): Catalogu
 }
 
 /** A career role as a search entry. */
-function roleEntry(role: TargetRole): CatalogueEntry {
+function roleEntry(role: TargetRole, language: Language = 'en'): CatalogueEntry {
   const domain = getCareerDomain(role.domainId);
+  // The Arabic card reads from the Arabic catalogue, and searches the Arabic
+  // text as well as the English source, so a reader who types a role name in
+  // Arabic finds it. The facet values stay the English keys the filters match.
+  const tr = (value: string) => (language === 'ar' ? translate(value, 'ar') : value);
   return {
     id: role.id,
-    href: rolePath(role),
-    title: role.title,
-    subtitle: [domain?.label, role.level].filter(Boolean).join(' · '),
-    meta: role.salaryRange,
-    chip: role.level,
+    href: language === 'ar' ? rolePathAr(role) : rolePath(role),
+    title: tr(role.title),
+    subtitle: [domain ? tr(domain.label) : undefined, tr(role.level)].filter(Boolean).join(' · '),
+    meta: tr(role.salaryRange),
+    chip: tr(role.level),
     fields: [
+      { value: tr(role.title), weight: 3 },
       { value: role.title, weight: 3 },
       { value: role.aliases.join(' '), weight: 2 },
-      { value: domain?.label ?? '', weight: 2 },
+      { value: domain ? tr(domain.label) : '', weight: 2 },
+      { value: domain?.label ?? '', weight: 1 },
       { value: role.requiredSkills.map((skill) => skill.name).join(' '), weight: 2 },
-      { value: role.overview, weight: 1 },
+      { value: tr(role.overview), weight: 1 },
       { value: role.tools.join(' '), weight: 1 },
       { value: role.category, weight: 1 },
       { value: role.salaryRange, weight: 1 },
@@ -614,29 +629,36 @@ function opportunityFacetGroups(opportunities: PublicOpportunity[], now: number)
 }
 
 /** The facet groups of the career catalogue. */
-function careerFacetGroups(roles: TargetRole[]): FacetGroup[] {
+function careerFacetGroups(roles: TargetRole[], language: Language = 'en'): FacetGroup[] {
+  const ar = language === 'ar';
+  const tr = (value: string) => (ar ? translate(value, 'ar') : value);
   const domains = distinctValues(roles.map((role) => getCareerDomain(role.domainId)?.label));
   return [
     {
       id: 'domain',
-      label: 'Domain',
-      options: domains.map((value) => ({ value, label: value })),
+      label: ar ? 'المجال' : 'Domain',
+      options: domains.map((value) => ({ value, label: tr(value) })),
     },
     {
       id: 'level',
-      label: 'Seniority',
+      label: ar ? 'المستوى' : 'Seniority',
       options: distinctValues(roles.map((role) => role.level)).map((value) => ({
         value,
-        label: value,
+        label: tr(value),
       })),
     },
     {
       id: 'salary',
-      label: 'Salary band',
-      hint: 'USD per year, from the range the catalogue records',
+      label: ar ? 'نطاق الراتب' : 'Salary band',
+      hint: ar
+        ? 'بالدولار سنويًا، من النطاق المسجّل في الكتالوج'
+        : 'USD per year, from the range the catalogue records',
       options: SALARY_ORDER.filter((band) =>
         roles.some((role) => salaryBand(role.salaryRange) === band)
-      ).map((value) => ({ value, label: SALARY_LABELS[value] })),
+      ).map((value) => ({
+        value,
+        label: ar ? SALARY_LABELS_AR[value] : SALARY_LABELS[value],
+      })),
     },
   ];
 }
@@ -691,6 +713,11 @@ function cataloguePageMeta(options: {
   nounPlural: string;
   /** What the catalogue is called in a title, e.g. "career roles". */
   catalogue: string;
+  /** How a narrowed view names itself, when the page is not in English. */
+  narrowed?: {
+    title: (focus: string, matched: number, total: number) => string;
+    description: (focus: string, matched: number, total: number, facets: string) => string;
+  };
 }): Pick<PublicPage, 'title' | 'description' | 'noindex' | 'robots' | 'canonicalPath'> {
   if (!options.view.isFiltered) {
     return { title: options.title, description: options.description };
@@ -699,6 +726,16 @@ function cataloguePageMeta(options: {
     ? `\u201c${options.view.query}\u201d`
     : options.view.active.map((filter) => filter.label).join(', ');
   const matched = options.view.matched;
+  if (options.narrowed) {
+    const facets = options.view.facets.map((facet) => facet.label).join('، ');
+    return {
+      title: options.narrowed.title(focus, matched, options.view.total),
+      description: options.narrowed.description(focus, matched, options.view.total, facets),
+      noindex: true,
+      robots: 'noindex, follow',
+      canonicalPath: options.path,
+    };
+  }
   return {
     title: `${focus} \u2014 ${matched} of ${options.view.total} ${options.catalogue} | ${SITE_NAME}`,
     description: `${matched} of ${options.view.total} ${options.nounPlural} in the ${SITE_NAME} catalogue match ${focus}. Search by keyword and narrow by ${options.view.facets
@@ -1008,37 +1045,46 @@ function buildTermsPage(): PublicPage {
   };
 }
 
-/** The index of the career catalogue. */
-function buildCareersIndexPage(params: URLSearchParams): PublicPage {
-  const path = '/careers';
-  const entries = CAREER_ROLES.map((role) => roleEntry(role));
-  const groups = careerFacetGroups(CAREER_ROLES);
+/** The index of the career catalogue, in either language. */
+function buildCareersIndexPage(params: URLSearchParams, language: Language = 'en'): PublicPage {
+  const ar = language === 'ar';
+  const tr = (value: string) => (ar ? translate(value, 'ar') : value);
+  const path = ar ? '/careers/ar' : '/careers';
+  const entries = CAREER_ROLES.map((role) => roleEntry(role, language));
+  const groups = careerFacetGroups(CAREER_ROLES, language);
   const view = buildCatalogueView({ basePath: path, entries, groups, params });
   const browser = renderCatalogueBrowser(
     {
       basePath: path,
-      searchHeading: `Search ${CAREER_ROLES.length} career roles`,
-      inputLabel: 'Which role are you looking for?',
-      placeholder: 'data analyst, marketing, تصميم',
-      hint: 'Searches role titles, alternative titles, domains, skills and tools, in English or Arabic.',
-      noun: 'role',
-      nounPlural: 'roles',
+      labels: ar ? ARABIC_CATALOGUE_LABELS : undefined,
+      searchHeading: ar
+        ? `ابحث في ${CAREER_ROLES.length} مسارًا مهنيًا`
+        : `Search ${CAREER_ROLES.length} career roles`,
+      inputLabel: ar ? 'أي وظيفة تبحث عنها؟' : 'Which role are you looking for?',
+      placeholder: ar ? 'محلل بيانات، تسويق، تصميم' : 'data analyst, marketing, تصميم',
+      hint: ar
+        ? 'يبحث في أسماء الوظائف والأسماء البديلة والمجالات والمهارات والأدوات، بالعربية أو الإنجليزية.'
+        : 'Searches role titles, alternative titles, domains, skills and tools, in English or Arabic.',
+      noun: ar ? 'دور' : 'role',
+      nounPlural: ar ? 'أدوار' : 'roles',
       groups,
-      relatedSearches: relatedSearchLinks(path, [
-        'data analyst',
-        'marketing',
-        'nurse',
-        'accountant',
-        'designer',
-      ]),
+      // The related searches are English terms the catalogue matches on, so an
+      // Arabic page offers the domain links instead of English suggestions.
+      relatedSearches: ar
+        ? []
+        : relatedSearchLinks(path, ['data analyst', 'marketing', 'nurse', 'accountant', 'designer']),
       browseLinks: topBrowseLinks(entries, groups[0], path),
-      allHeading: `All ${CAREER_ROLES.length} career roles`,
+      allHeading: ar
+        ? `كل المسارات المهنية (${CAREER_ROLES.length})`
+        : `All ${CAREER_ROLES.length} career roles`,
       resultsAlwaysVisible: false,
     },
     view
   );
 
-  const description = `Explore ${CAREER_ROLES.length} career roles across ${CAREER_DOMAINS.length} career domains. Each role lists the responsibilities, core skills, tools, interview topics, salary range and projects that make it real.`;
+  const description = ar
+    ? `استكشف ${CAREER_ROLES.length} مسارًا مهنيًا في ${CAREER_DOMAINS.length} مجالًا. كل مسار يعرض المسؤوليات والمهارات الأساسية والأدوات ومواضيع المقابلة ونطاق الراتب والمشاريع التي تجعله واقعًا.`
+    : `Explore ${CAREER_ROLES.length} career roles across ${CAREER_DOMAINS.length} career domains. Each role lists the responsibilities, core skills, tools, interview topics, salary range and projects that make it real.`;
 
   const sections = view.isFiltered
     ? ''
@@ -1047,16 +1093,23 @@ function buildCareersIndexPage(params: URLSearchParams): PublicPage {
         if (roles.length === 0) return '';
         const cards = roles
           .map(
-            (role) => `            <div class="card"><span class="chip">${escapeHtml(
-              role.level
-            )}</span><h3><a href="${escapeHtml(rolePath(role))}">${escapeHtml(
-              role.title
-            )}</a></h3><p>${escapeHtml(clampDescription(role.overview, 120))}</p></div>`
+            (role) =>
+              `            <div class="card"><span class="chip">${escapeHtml(
+                tr(role.level)
+              )}</span><h3><a href="${escapeHtml(
+                ar ? rolePathAr(role) : rolePath(role)
+              )}">${escapeHtml(tr(role.title))}</a></h3><p>${escapeHtml(
+                clampDescription(ar ? translate(role.overview, 'ar') : role.overview, 120)
+              )}</p></div>`
           )
           .join('\n');
+        // The domain summaries have no Arabic twin in the catalogue, so the
+        // Arabic index carries the heading and the roles rather than an
+        // English paragraph in the middle of an Arabic page.
+        const summary = ar ? '' : `<p class="meta">${escapeHtml(domain.summary)}</p>`;
         return `      <section>
-        <h2>${escapeHtml(domain.label)}</h2>
-        <p class="meta">${escapeHtml(domain.summary)}</p>
+        <h2>${escapeHtml(tr(domain.label))}</h2>
+        ${summary}
         <div class="grid">
 ${cards}
         </div>
@@ -1066,45 +1119,76 @@ ${cards}
         .join('\n');
 
   const body = `      <section class="hero">
-        <h1>Career roles</h1>
+        <p class="meta"><a href="${ar ? '/careers' : '/careers/ar'}" hreflang="${
+          ar ? 'en' : 'ar'
+        }" lang="${ar ? 'en' : 'ar'}">${ar ? 'English' : 'العربية'}</a></p>
+        <h1>${ar ? 'المسارات المهنية' : 'Career roles'}</h1>
         <p class="lede">${escapeHtml(description)}</p>
       </section>
 ${browser.html}
 ${sections}
       <section>
-        <h2>Build your own plan</h2>
-        <p>Pick a role inside the platform and it becomes the target every roadmap, learning plan and CV is built around.</p>
-        <div class="cta">${appLink('/#/dashboard', 'Open Aionvia')}</div>
+        <h2>${ar ? 'ابنِ خطتك بنفسك' : 'Build your own plan'}</h2>
+        <p>${
+          ar
+            ? 'اختر وظيفة داخل المنصة فتصبح الهدف الذي تُبنى حوله خارطة الطريق وخطة التعلّم والسيرة الذاتية.'
+            : 'Pick a role inside the platform and it becomes the target every roadmap, learning plan and CV is built around.'
+        }</p>
+        <div class="cta">${appLink('/#/dashboard', ar ? 'افتح Aionvia' : 'Open Aionvia')}</div>
       </section>`;
 
   const listed = view.isFiltered ? view.entries : entries;
   const items = listed.map((entry) => ({ name: entry.title, path: entry.href }));
 
+  const title = ar
+    ? `المسارات المهنية — ${CAREER_ROLES.length} مسارًا ومهارات وخارطة طريق | ${SITE_NAME}`
+    : `Career Roles — ${CAREER_ROLES.length} Paths, Skills & Roadmaps | ${SITE_NAME}`;
+  const home = ar ? 'الرئيسية' : 'Home';
+  const careersLabel = ar ? 'المسارات المهنية' : 'Careers';
+
   return {
     path,
+    language,
+    // The shared header and footer are English; a localised page carries its
+    // own, so the reader does not meet an English menu on an Arabic page.
+    ...(ar ? arabicNavigation() : {}),
     ...cataloguePageMeta({
       path,
-      title: `Career Roles — ${CAREER_ROLES.length} Paths, Skills & Roadmaps | ${SITE_NAME}`,
+      title,
       description,
       view,
-      nounPlural: 'roles',
-      catalogue: 'career roles',
+      nounPlural: ar ? 'مسارًا' : 'roles',
+      catalogue: ar ? 'مسارًا مهنيًا' : 'career roles',
+      narrowed: ar
+        ? {
+            title: (focus, matched, total) =>
+              `${focus} — ${matched} من ${total} مسارًا | ${SITE_NAME}`,
+            description: (focus, matched, total, facets) =>
+              `${matched} من ${total} مسارًا في كتالوج ${SITE_NAME} تطابق ${focus}. ابحث بكلمة وضيِّق بـ${facets}.`,
+          }
+        : undefined,
     }),
     body,
     jsonLd: [
-      webPageSchema({ name: 'Career Roles', description, path, hasBreadcrumb: true }),
+      webPageSchema({
+        name: ar ? 'المسارات المهنية' : 'Career Roles',
+        description,
+        path,
+        hasBreadcrumb: true,
+        language,
+      }),
       breadcrumbSchema(
         [
-          { name: 'Home', path: '/' },
-          { name: 'Careers', path },
+          { name: home, path: '/' },
+          { name: careersLabel, path },
         ],
         path
       ),
-      itemListSchema('Career roles', items),
+      itemListSchema(ar ? 'المسارات المهنية' : 'Career roles', items),
     ],
     breadcrumb: [
-      { name: 'Home', path: '/' },
-      { name: 'Careers', path: path },
+      { name: home, path: '/' },
+      { name: careersLabel, path },
     ],
   };
 }
@@ -1775,6 +1859,7 @@ ${facts.map(([label, value]) => `          <li><strong>${escapeHtml(label)}:</st
  * document in its own right. It gets its pair when that text is supplied.
  */
 const BILINGUAL_PAIRS: Array<[string, string]> = [
+  ['/careers', '/careers/ar'],
   ['/contact', '/contact/ar'],
   ['/business-information', '/business-information/ar'],
   ['/refund-policy', '/refund-policy/ar'],
@@ -1872,6 +1957,8 @@ export async function resolvePublicPage(
     page = buildFaqPage('en');
   } else if (path === '/faq/ar') {
     page = buildFaqPage('ar');
+  } else if (path === '/careers/ar') {
+    page = buildCareersIndexPage(params, 'ar');
   } else if (path === '/careers') {
     page = buildCareersIndexPage(params);
   } else if (path.startsWith('/careers/')) {

@@ -74,3 +74,52 @@ describe('the route to it', () => {
     assert.match(source, /app\.get\('\/careers\/:slug\/ar', publicPageHandler\)/);
   });
 });
+
+describe('the Arabic career index', () => {
+  test('is Arabic from the heading to the filters', async () => {
+    const page = await resolvePublicPage('/careers/ar');
+    assert.ok(page, 'no page at /careers/ar');
+    const html = page!.html;
+    assert.match(html, /<html lang="ar"/);
+    assert.match(html, /dir="rtl"/);
+    assert.match(html, /<h1>المسارات المهنية<\/h1>/);
+    assert.match(html, /<form class="browse-search" method="get" action="\/careers\/ar"/);
+    assert.match(html, /<button class="button" type="submit">ابحث<\/button>/);
+    assert.match(html, /<h3 id="facet-domain">المجال<\/h3>/);
+    assert.match(html, /<h3 id="facet-level">المستوى<\/h3>/);
+    assert.match(html, /<h3 id="facet-salary">نطاق الراتب<\/h3>/);
+  });
+
+  test('carries none of the browser chrome in English', async () => {
+    const page = await resolvePublicPage('/careers/ar');
+    const html = page!.html;
+    for (const english of ['>Search<', '>Filters<', '>Clear all<', 'Skip to results', 'Remove this filter']) {
+      assert.ok(!html.includes(english), `English chrome left on the Arabic index: ${english}`);
+    }
+  });
+
+  test('a search answers in Arabic and the cards lead to the Arabic pages', async () => {
+    const page = await resolvePublicPage('/careers/ar', 'q=' + encodeURIComponent('بيانات'));
+    assert.ok(page);
+    const html = page!.html;
+    assert.match(html, /<h2 id="results-heading">\d+ دورًا تطابق «بيانات»<\/h2>/);
+    assert.match(html, /يعرض \d+ من \d+ نتيجة مطابقة/);
+    assert.match(html, /href="\/careers\/data-analyst\/ar"/);
+    assert.match(html, /noindex/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/aionvia\.site\/careers\/ar" \/>/);
+  });
+
+  test('the pair names each other and the switch leads across', async () => {
+    assert.deepEqual(alternatesFor('/careers/ar'), [
+      { hreflang: 'en', path: '/careers' },
+      { hreflang: 'ar', path: '/careers/ar' },
+      { hreflang: 'x-default', path: '/careers' },
+    ]);
+    const arabic = await resolvePublicPage('/careers/ar');
+    assert.match(arabic!.html, /href="\/careers"[^>]*lang="en"[^>]*>English</);
+    const english = await resolvePublicPage('/careers');
+    assert.match(english!.html, new RegExp(`hreflang="ar" href="${SITE}/careers/ar"`));
+    assert.match(english!.html, /href="\/careers\/ar"[^>]*lang="ar"[^>]*>العربية</);
+    assert.match(english!.html, /<h1>Career roles<\/h1>/);
+  });
+});

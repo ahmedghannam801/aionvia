@@ -62,6 +62,7 @@ export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
     { path: '/faq', priority: 0.8, changefreq: 'monthly' },
     { path: '/faq/ar', priority: 0.8, changefreq: 'monthly' },
     { path: '/careers', priority: 0.9, changefreq: 'weekly' },
+    { path: '/careers/ar', priority: 0.9, changefreq: 'weekly' },
     { path: '/learning', priority: 0.9, changefreq: 'weekly' },
     { path: '/opportunities', priority: 0.8, changefreq: 'daily' },
     { path: '/contact', priority: 0.8, changefreq: 'monthly' },

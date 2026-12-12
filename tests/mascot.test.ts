@@ -416,8 +416,19 @@ describe('where the mascot appears', () => {
     const catalogue = read('server/seo/cataloguePage.ts');
     const empty = catalogue.slice(catalogue.indexOf('function renderEmptyState'));
     assert.match(empty, /\/mascot\/thinking-192\.png/);
-    assert.match(empty, /alt="Aionvia's cartoon character with a hand on his chin, thinking"/);
-    assert.match(empty, /<p class="mascot-line">Nothing matched that\./);
+    // The alt text and the line are labels, because a catalogue page can be
+    // served in Arabic; English keeps the sentences it has always had.
+    assert.match(empty, /alt="\$\{escapeHtml\(labels\.mascotAlt\)\}"/);
+    assert.match(empty, /<p class="mascot-line">\$\{escapeHtml\(labels\.emptyLine\)\}<\/p>/);
+    const english = catalogue.slice(catalogue.indexOf('export const ENGLISH_CATALOGUE_LABELS'));
+    assert.match(
+      english,
+      /mascotAlt: "Aionvia's cartoon character with a hand on his chin, thinking"/
+    );
+    assert.match(
+      english,
+      /emptyLine: 'Nothing matched that\. Try a shorter word, or the English name of the skill\.'/
+    );
   });
 
   it('carries one character on every public page, and never two', () => {

@@ -26,7 +26,7 @@ describe('the alternates between the two languages', () => {
   });
 
   test('a page with no twin says nothing', () => {
-    assert.equal(alternatesFor('/careers'), undefined);
+    assert.equal(alternatesFor('/about'), undefined);
   });
 });
 
