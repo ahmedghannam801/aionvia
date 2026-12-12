@@ -132,7 +132,7 @@ export const careerAr: Record<string, string> = {
   'Where are you right now?': 'أين أنت الآن؟',
   'Current title': 'المسمى الوظيفي الحالي',
   'e.g. Support Specialist': 'مثال: أخصائي دعم',
-  'e.g. Manchester, UK': 'مثال: مانشستر، المملكة المتحدة',
+  'e.g. Cairo, Egypt': 'مثال: القاهرة، مصر',
   'What are you working towards?': 'ما الذي تعمل على تحقيقه؟',
   'This shapes the advice the assistant gives you.': 'هذا يوجّه النصائح التي يعطيها لك المساعد.',
   'Your goal': 'هدفك',

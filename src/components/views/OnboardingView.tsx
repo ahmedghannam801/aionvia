@@ -389,7 +389,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
                 <input
                   value={location}
                   onChange={(event) => setLocation(event.target.value)}
-                  placeholder={t('e.g. Manchester, UK')}
+                  placeholder={t('e.g. Cairo, Egypt')}
                   className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-main)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)]"
                 />
               </label>

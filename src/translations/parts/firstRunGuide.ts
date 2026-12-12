@@ -140,7 +140,7 @@ export const firstRunGuideAr: Record<string, string> = {
   'Recent graduate bridging academic knowledge to industry expectations.':
     'لسه متخرج، وبتقرب اللي درسته في الكلية من اللي السوق بيطلبه.',
   'Currently employed and looking for promotion, higher impact, or specialization.':
-    'شغّال دلوقتي، وبتحاول تترقى أو تتعمق في تخصص.',
+    'شغّال دلوقتي، وعايز تترقى أو تتعمق في تخصص.',
   'Transitioning from another domain with valuable transferable skills.':
     'جاي من مجال تاني، ومهاراتك القديمة ليها قيمة هنا.',
   'Unsure of your final direction and looking to compare viable career paths.':
