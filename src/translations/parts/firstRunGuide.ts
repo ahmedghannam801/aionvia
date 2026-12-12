@@ -92,7 +92,6 @@ export const firstRunGuideAr: Record<string, string> = {
   'One CV per job': 'سيرة لكل وظيفة',
   'Tailor a copy for a role without ever overwriting the original.':
     'ظبّط نسخة لوظيفة معينة من غير ما تلمس الأصل.',
-
   // The setup flow: the step names and the welcome step. The rest of the
   // fifteen steps' body copy is still English and is the next piece of work.
   "Let's build your career path": 'لنبنِ مسارك المهني',
@@ -194,4 +193,26 @@ export const firstRunGuideAr: Record<string, string> = {
 
   'This will irreversibly purge your profile, skills, roadmap milestones, project evidence, applications, and interview data from the persistent server database.':
     'ده هيمسح نهائيًا ملفك ومهاراتك ومحطات خارطة طريقك وإثباتات مشاريعك وتقديماتك وبيانات المقابلات من قاعدة البيانات.',
+
+  // The tour's step copy. It was English inside the Arabic interface: the
+  // coverage check could not see it because each line reaches t() through a
+  // ternary rather than as a bare literal, so nothing flagged it.
+  'Start at Dashboard, then open Roadmap or Progress for the detailed view.':
+    'ابدأ من لوحة النظرة العامة، وبعد كده افتح خارطة الطريق أو الإنجازات والتقدم لو حابب تشوف التفاصيل.',
+  'Your Dashboard and Progress views help you see completed roadmap tasks, current priorities, and practical next actions. Update progress as you build evidence.':
+    'لوحة النظرة العامة وشاشة الإنجازات والتقدم بيوروك مهام خارطة الطريق اللي خلّصتها، وأولوياتك دلوقتي، والخطوات العملية اللي بعدها. وحدّث تقدمك كل ما تجمع دليل.',
+  'Open Jobs from the main navigation.': 'افتح الوظايف من القائمة الرئيسية.',
+  'Browse the Jobs area for opportunities that fit your target role. Save roles you want to return to and compare them against your skills and CV.':
+    'اتفرج على قسم الوظايف للفرص اللي تناسب الوظيفة اللي مستهدفها. واحفظ أي وظيفة عايز ترجع لها وقارنها بمهاراتك وسيرتك.',
+  'Open Applications from the main navigation; cover letters are available in the application workflow.':
+    'افتح التقديمات من القائمة الرئيسية؛ وخطابات التقديم موجودة جوه مسار التقديم.',
+  'Track each application in Applications, and create a cover letter for a specific role. Keep the job description with the application so you can revisit your preparation.':
+    'تابع كل تقديم في التقديمات، واعمل خطاب تقديم لوظيفة معيّنة. وسيب وصف الوظيفة مع التقديم عشان ترجع لتحضيرك بعدين.',
+  'Use the AI assistant from the Copilot button when you want help planning, understanding a skill gap, or preparing career materials. Review its suggestions before using them.':
+    'استخدم المساعد الذكي من زر المساعد لما تحتاج مساعدة في التخطيط، أو تفهم فجوة في مهاراتك، أو تجهز موادك المهنية. وراجع اقتراحاته قبل ما تستخدمها.',
+  'Use the Copilot button in the app shell.': 'استخدم زر المساعد في واجهة التطبيق.',
+  'Open Notifications or Settings from the app navigation.':
+    'افتح الإشعارات أو الإعدادات من قائمة التطبيق.',
+  'Notifications keep important account updates visible. Settings is where you can manage preferences and reopen this tour using “Show me around again”.':
+    'الإشعارات بتخليك شايف تحديثات حسابك المهمة. ومن الإعدادات تدير تفضيلاتك وتفتح الجولة دي تاني من «أرشدني مجدداً».',
 };

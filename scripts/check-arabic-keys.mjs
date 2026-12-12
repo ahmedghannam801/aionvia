@@ -29,22 +29,56 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE_PATH = join(ROOT, 'translations', 'arabic-baseline.json');
 
-/** Every `t('…')` and `t("…")` literal in a source file. */
+/**
+ * Every string literal that is handed to `t()` in a source file.
+ *
+ * The first version of this matched `t('…')` only when the literal was the
+ * whole argument. That missed the common shape `t(condition ? 'a' : 'b')`, and
+ * three sentences of the AI processing modal shipped with no Arabic because of
+ * it. So the scan now finds each `t(` and reads to its matching bracket,
+ * collecting every string literal inside — quoted or template, one line or
+ * several.
+ */
 function literalsIn(source) {
   const found = new Set();
-  const pattern =
-    /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`)\s*\)/g;
-  let match;
-  while ((match = pattern.exec(source)) !== null) {
-    const text = match[1] ?? match[2] ?? match[3];
-    if (!text || !text.trim()) continue;
-    // A template with a placeholder is built at render time, so its Arabic
-    // cannot be looked up by the finished sentence. Those are reported by the
-    // translated-with-placeholders path below instead.
-    if (text.includes('${')) continue;
-    // A key that is a catalogue name rather than a sentence is still text the
-    // candidate reads, so it is checked like any other.
-    found.add(text);
+  for (let i = 0; i < source.length; i += 1) {
+    if (source[i] !== 't' || source[i + 1] !== '(') continue;
+    const before = source[i - 1];
+    if (before && /[A-Za-z0-9_$.]/.test(before)) continue;
+    // Read to the matching bracket.
+    let depth = 0;
+    let end = -1;
+    for (let j = i + 1; j < source.length; j += 1) {
+      const ch = source[j];
+      if (ch === '(') depth += 1;
+      else if (ch === ')') {
+        depth -= 1;
+        if (depth === 0) {
+          end = j;
+          break;
+        }
+      }
+    }
+    if (end === -1) continue;
+    const inside = source.slice(i + 2, end);
+    // A literal that is the right-hand side of a comparison is a value being
+    // tested, not text being shown: `t(x === 'analyze' ? 'A' : 'B')` must not
+    // report 'analyze' as an untranslated sentence.
+    const isComparison = (index) => /(===|!==|==|!=)\s*$/.test(inside.slice(0, index));
+    const quoted = /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g;
+    let match;
+    while ((match = quoted.exec(inside)) !== null) {
+      const text = match[1] ?? match[2];
+      if (!text || !text.trim()) continue;
+      if (isComparison(match.index)) continue;
+      found.add(text);
+    }
+    // Template literals without a placeholder, which are looked up whole.
+    const template = /`((?:[^`\\]|\\.)*)`/g;
+    while ((match = template.exec(inside)) !== null) {
+      const text = match[1];
+      if (text && text.trim() && !text.includes('${')) found.add(text);
+    }
   }
   return found;
 }

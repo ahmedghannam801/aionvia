@@ -96,4 +96,19 @@ export const applicationWorkflowAr: Record<string, string> = {
   'Projects could not be recommended right now.': 'تعذّر توصية المشاريع حالياً.',
   'Your projects could not be analysed right now.': 'تعذّر تحليل مشاريعك حالياً.',
   'Reviewing your answer and preparing feedback…': 'جارٍ مراجعة إجابتك وإعداد الملاحظات…',
+  // The AI processing modal's own words. Three of these sentences had no
+  // Arabic at all, so they rendered as English inside an Arabic paragraph and
+  // the full stop jumped to the wrong end of the line.
+  'Analysing job requirements': 'تحليل متطلبات الوظيفة',
+  'Creating a tailored CV': 'إنشاء سيرة ذاتية مخصّصة',
+  'Writing your cover letter': 'كتابة خطاب التقديم',
+  'The requirements and match report are ready.': 'تقرير المتطلبات والمطابقة جاهز.',
+  'Your tailored CV draft is ready to review.': 'مسودة سيرتك الذاتية المخصّصة جاهزة للمراجعة.',
+  'Your cover letter draft is ready to edit.': 'مسودة خطاب التقديم جاهزة للتعديل.',
+  'Done.': 'تم.',
+  'Reading the job description and comparing it with your profile…':
+    'جارٍ قراءة وصف الوظيفة ومقارنته بملفك…',
+  'Drafting CV content from your existing records…': 'جارٍ صياغة محتوى السيرة من سجلاتك الحالية…',
+  'Preparing a letter from your profile and this job description…':
+    'جارٍ إعداد خطاب من ملفك ووصف الوظيفة هذا…',
 };

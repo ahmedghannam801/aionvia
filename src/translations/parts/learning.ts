@@ -238,4 +238,10 @@ export const learningAr: Record<string, string> = {
   'How far through each course you are': 'إلى أي مدى وصلت في كل دورة',
   'The courses you have started, with the progress each one records.':
     'الدورات التي بدأتها، مع نسبة التقدّم التي يسجّلها كل منها.',
+  'A certificate is available for an additional fee.': 'الشهادة متاحة مقابل رسوم إضافية.',
+  'The certificate is included at no extra cost.': 'الشهادة مشمولة دون تكلفة إضافية.',
+  'This resource teaches the material but does not hand over a certificate.':
+    'هذا المورد يعلّم المادة لكنه لا يمنح شهادة.',
+  'week': 'أسبوع',
+  'weeks': 'أسابيع',
 };

@@ -204,4 +204,14 @@ export const profileAr: Record<string, string> = {
   'The highest-value gap in your profile right now.': 'أعلى فجوة قيمة في ملفك الآن.',
   'Fix this gap': 'أغلق هذه الفجوة',
   'Other ways to improve:': 'طرق أخرى للتحسين:',
+  // The AI summary panel. The buttons and the paragraph were English inside
+  // the Arabic interface, and the paragraph read "()" when the candidate had
+  // no current job title to put in it.
+  'Generate New Draft': 'توليد مسودة جديدة',
+  'Generating...': 'جارٍ التوليد...',
+  'Approve & Save Summary': 'اعتماد الملخّص وحفظه',
+  'Gemini analyzes your career target ({role}), experience entries, and assessed skills to synthesize an authentic executive summary. You review and approve before saving.':
+    'يحلّل Gemini وظيفتك المستهدفة ({role})، وسجلات خبرتك، ومهاراتك المُقيَّمة لصياغة ملخّص تنفيذي أصيل. وأنت تراجع وتعتمد قبل الحفظ.',
+  'Gemini analyzes your experience entries and assessed skills to synthesize an authentic executive summary. You review and approve before saving.':
+    'يحلّل Gemini سجلات خبرتك ومهاراتك المُقيَّمة لصياغة ملخّص تنفيذي أصيل. وأنت تراجع وتعتمد قبل الحفظ.',
 };

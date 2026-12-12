@@ -63,6 +63,10 @@ export function aiButtonLabel(
   action: AICreditAction,
   t: Translate
 ): string {
+  // The label is source text like any other, so it is translated before the
+  // cost is appended. Passing it through untranslated is what left English
+  // buttons ("Generate New Draft") on an Arabic screen.
+  const translated = t(label);
   const costLabel = aiTokenCostLabel(action, t);
-  return costLabel ? `${label} ${costLabel}` : label;
+  return costLabel ? `${translated} ${costLabel}` : translated;
 }

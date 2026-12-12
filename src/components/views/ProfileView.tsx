@@ -78,11 +78,19 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
     deleteVolunteerExperience,
     careerIdentity,
     identity,
+    targetRole,
     t
   } = useCareer();
 
   const aiWritingEnabled =
     aiPreferences.writingAssistance && privacyPreferences.shareAnalyticsWithAi;
+
+  // The role the summary is written for. It used to be read from the profile's
+  // current title alone, which is empty for a candidate who has set a target
+  // role but never typed a current one, and the sentence then read
+  // "your career target ()" with nothing inside the brackets.
+  const summaryRole =
+    (profile.currentTitle ?? '').trim() || (targetRole?.title ?? '').trim();
 
   // The profile is one long page, so the section the reader is on is part of
   // the URL: a refresh lands on the same part of the profile, and a link can
@@ -2040,7 +2048,13 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
             </div>
 
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              Gemini analyzes your career target ({profile.currentTitle}), experience entries, and assessed skills to synthesize an authentic executive summary. You review and approve before saving.
+              {summaryRole
+                ? t(
+                    'Gemini analyzes your career target ({role}), experience entries, and assessed skills to synthesize an authentic executive summary. You review and approve before saving.'
+                  ).replace('{role}', summaryRole)
+                : t(
+                    'Gemini analyzes your experience entries and assessed skills to synthesize an authentic executive summary. You review and approve before saving.'
+                  )}
             </p>
 
             <div className="space-y-2">
@@ -2061,7 +2075,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                   <Sparkles className="w-3 h-3" />
                   <span>
                     {aiSummaryLoading
-                      ? 'Generating...'
+                      ? t('Generating...')
                       : aiButtonLabel('Generate New Draft', 'ai_assist_inline', t)}
                   </span>
                 </button>
@@ -2097,7 +2111,7 @@ export const ProfileView: React.FC<{ onNavigate: (view: string) => void }> = ({ 
                 disabled={!aiSummaryDraft.trim() || saving}
                 className="px-4 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-secondary)] text-[var(--color-on-primary)] text-xs font-semibold disabled:opacity-50"
               >
-                {saving ? 'Saving...' : 'Approve & Save Summary'}
+                {saving ? t('Saving...') : t('Approve & Save Summary')}
               </button>
             </div>
           </div>

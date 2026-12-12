@@ -54,6 +54,16 @@ export const AIProcessingModal: React.FC<AIProcessingModalProps> = ({
     const timer = window.setTimeout(() => setSlow(true), 15_000);
     return () => window.clearTimeout(timer);
   }, [open, status]);
+  // A finished job does not need the candidate to dismiss a box before they can
+  // read what it produced: the result is already on the page behind the modal,
+  // and until it was dismissed that page could not be touched. The
+  // confirmation stays long enough to be read, then the surface gets out of
+  // the way by itself. Closing it by hand is still possible, and still works.
+  useEffect(() => {
+    if (!open || status !== 'success') return;
+    const timer = window.setTimeout(() => onClose(), 1600);
+    return () => window.clearTimeout(timer);
+  }, [open, status, onClose]);
   useScrollLock(open);
   useFocusTrap(open, panelRef);
   useDismissOnEscape(open && status !== 'processing', onClose);

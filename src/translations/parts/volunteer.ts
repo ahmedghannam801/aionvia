@@ -148,4 +148,7 @@ export const volunteerAr: Record<string, string> = {
   'The skills named most often across your stints — the ones your record actually repeats.':
     'المهارات الأكثر ذكرًا في فترات تطوّعك — أي التي يتكرّر ذكرها في سجلك فعلًا.',
   'No skills are recorded on your volunteering stints yet.': 'لم تُسجَّل مهارات على فترات تطوّعك بعد.',
+  'Link checked': 'تم فحص الرابط',
+  'Not verified': 'غير موثّق',
+  'Verification pending': 'التحقق قيد الانتظار',
 };

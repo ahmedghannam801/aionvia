@@ -27,6 +27,9 @@
     "Aionvia",
     "Aionvia helps you discover where you\\u2019re going, what you\\u2019re missing, and what to do next \\u2014 from your first skill to your next opportunity."
   ],
+  "src/components/views/LearningCenterView.tsx": [
+    "_"
+  ],
   "src/components/views/MyCareerView.tsx": [
     "What\\'s Blocking You?"
   ],
@@ -41,10 +44,16 @@
   "src/components/views/PublicProfileView.tsx": [
     "Aionvia"
   ],
+  "src/components/views/RoadmapView.tsx": [
+    "_"
+  ],
   "src/components/views/SettingsView.tsx": [
     "Aionvia"
   ],
   "src/components/views/SkillAssessmentView.tsx": [
     "mins"
+  ],
+  "src/components/views/SkillsCenterView.tsx": [
+    "_"
   ]
 }
