@@ -32,14 +32,14 @@ export const SCREEN_TOURS: {
     key: 'tour_dashboard',
     steps: [
       {
-        target: '[data-guide="skill-gaps"]',
-        title: 'What you are missing',
-        line: 'Every skill your role needs, sorted by how much it is holding you back.',
-      },
-      {
         target: '[data-guide="next-action"]',
         title: 'Start here today',
         line: 'The one step worth doing today; the rest can wait.',
+      },
+      {
+        target: '[data-guide="skill-gaps"]',
+        title: 'What you are missing',
+        line: 'Every skill your role needs, sorted by how much it is holding you back.',
       },
     ],
   },

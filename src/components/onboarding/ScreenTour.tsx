@@ -39,17 +39,19 @@ export const ScreenTour: React.FC<{
 
   const measure = useCallback(() => {
     const element = document.querySelector(step.target);
-    if (!element) {
+    const box = element?.getBoundingClientRect();
+    if (!element || !box || box.width < 8 || box.height < 8) {
+      // A step whose element is not on this screen is skipped rather than
+      // shown in the wrong place: an empty account renders a shorter
+      // dashboard, and a tour that points at nothing is worse than a shorter
+      // tour. The last step missing means this screen has nothing to say, and
+      // the tour stays quiet without being marked as seen.
       setRing(null);
-      return;
-    }
-    const box = element.getBoundingClientRect();
-    if (box.width < 8 || box.height < 8) {
-      setRing(null);
+      if (index < steps.length - 1) setIndex(index + 1);
       return;
     }
     setRing({ top: box.top, left: box.left, width: box.width, height: box.height });
-  }, [step.target]);
+  }, [step.target, index, steps.length]);
 
   useEffect(() => {
     const timer = window.setTimeout(measure, 220);
