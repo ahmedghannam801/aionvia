@@ -506,3 +506,39 @@ export function hasRightToLeft(text: string): boolean {
   }
   return false;
 }
+
+/**
+ * The characters that have a mirrored form, and what they become when they are
+ * drawn in a right-to-left run.
+ *
+ * Rule N0 of the bidirectional algorithm pairs brackets and reverses them in a
+ * right-to-left context, which is why a reader of Arabic sees "(RAG)" with the
+ * opening bracket on the right. This renderer resolves a bracket as an
+ * ordinary neutral, so the pairing never happens and the brackets are painted
+ * as they were typed — "(RAG)" came out as "(RAG(", which reads as a bracket
+ * that was never closed.
+ *
+ * Mirroring the glyph is the whole of what a reader needs: the position of the
+ * bracket on the line is already decided by the run it sits in.
+ */
+const MIRRORED: Record<string, string> = {
+  '(': ')',
+  ')': '(',
+  '[': ']',
+  ']': '[',
+  '{': '}',
+  '}': '{',
+  '<': '>',
+  '>': '<',
+  '\u00ab': '\u00bb',
+  '\u00bb': '\u00ab',
+  '\u2039': '\u203a',
+  '\u203a': '\u2039',
+};
+
+/** The text of a right-to-left run, with its brackets turned the other way. */
+export function mirrorBrackets(text: string): string {
+  let out = '';
+  for (const character of text) out += MIRRORED[character] ?? character;
+  return out;
+}

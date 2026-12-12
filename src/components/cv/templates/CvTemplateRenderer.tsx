@@ -73,7 +73,11 @@ function headingStyleFor(spec: CvLayoutSpec): React.CSSProperties {
   const base: React.CSSProperties = {
     fontSize: '0.92em',
     fontWeight: decoration.fontWeight,
-    letterSpacing: decoration.letterSpacing,
+    // Arabic letters join into one word, so the tracking a Latin heading asks
+    // for splits the word on the paper — "المشاريع" came out as "المشا ريع".
+    // A right-to-left document is set without tracking, exactly as the PDF
+    // export sets it, so the preview and the file agree.
+    letterSpacing: spec.rtl ? 'normal' : decoration.letterSpacing,
     margin: 0,
     color: CV_INK.heading,
     fontFamily: decoration.font.css,
@@ -785,7 +789,7 @@ function Header({
     margin: '3px 0 0',
     color: header.titleColor === 'body' ? CV_INK.body : accent,
     fontWeight: 600,
-    letterSpacing: header.titleAllCaps ? '0.06em' : 'normal',
+    letterSpacing: header.titleAllCaps && !spec.rtl ? '0.06em' : 'normal',
     textTransform: header.titleAllCaps ? 'uppercase' : 'none',
     fontStyle: header.titleItalic ? 'italic' : 'normal',
     fontSize: '0.95em',
